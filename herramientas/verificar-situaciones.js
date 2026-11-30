@@ -152,5 +152,31 @@ test('los textos de la planilla reemplazan al original, con variables y en las t
   IDIOMA='pt';assert.equal(t3('Ganaste a pesar de «Pausa»: no te quedes con el resultado.','em pt','en'),'em pt','en otro idioma no toca nada');
  }finally{IDIOMA=idioma;L=Lprev;POOL[0][1]=orig;POOL[0][2][0][0]=opc;}
 });
+test('cierre de mercado, tensiones, suspensión, lado oscuro y amistosos',()=>{
+ const prevS=S,prevT=tmp;
+ S=nuevo();tmp={};S.nombre='Prueba';S.arq=ARQ[0];S.rng=mul32(77);S.club=CLUBES.find(c=>c.n==='Peñarol');S.formacion='4-3-3';S.sistemaPref='4-3-3';S.estilo='Posesion';S.modelo=modeloDeEstilo('Posesion');
+ S.plantel=generarPlantel(70,3,null,S.club.p,S.club.n);S.division=3;S.temporada=2;S.presupuesto=60;
+ try{
+  // la noche del cierre: todas las llamadas se arman y cada salida deja el plantel y la plata en orden
+  const ids=new Set();
+  for(let n=0;n<40;n++){tmp.cierre={eventos:armarNoche(),i:0,log:[],fichados:[]};assert.ok(tmp.cierre.eventos.length>=3);
+   tmp.cierre.eventos.forEach(ev=>{ids.add(ev.id);assert.ok(ev.txt.length>20&&ev.ops.length>=2&&ev.ops.some(o=>o.pasivo));
+    const k=n%ev.ops.length,o=ev.ops[k];if(o.puede&&!o.puede())return;const antes=S.plantel.length,res=o.f();
+    assert.ok(typeof res==='string'&&res.length>5);assert.ok(S.presupuesto>=0&&S.presupuesto<=120);assert.ok(Math.abs(S.plantel.length-antes)<=1);});
+   S.presupuesto=60;if(S.plantel.length<18)S.plantel=generarPlantel(70,3,null,S.club.p,S.club.n);}
+  ['grandePregunta','oportunidad','puja','revision','ultimoPrecio','vuelveIdolo','pideIrse','comision'].forEach(i=>assert.ok(ids.has(i),'aparece '+i));
+  // tensiones: cada una tiene salidas y la suspensión corta las órdenes desde el banco
+  Object.entries(TENSIONES).forEach(([k,T])=>{const R={riv:'Rival',gf:0,gc:2,gano:false,emp:false,racha:4,j:S.plantel[5]};assert.ok(T.txt(R).length>20);T.ops.forEach(o=>{assert.ok(typeof o.f(R)==='string');});});
+  S.suspensionDT=1;assert.equal(elegirSituacionPara({yo:{},el:{club:{n:'X'}}},'k'),null,'suspendido no hay problemas');S.suspensionDT=0;
+  // lado oscuro: aceptar deja una marca que puede salir a la luz
+  aceptarOscuro(S.plantel[3],'titular');assert.ok(S.oscuro&&S.fijos.includes(S.plantel[3]));
+  // amistosos: lo entrenado paga más
+  S.entrenado={progresion:S.temporada};const once=S.plantel.slice(0,11).map((j,i)=>({rol:['POR','DFC','DFC','LTD','LTI','MCD','MC','MC','EXD','EXI','DC'][i],rt:60,jug:j}));
+  const c={yo:{f:'4-3-3',attrs:[60,60,60,60],once,m:{ofe:'posicional',def:'medio'}},el:{club:{n:'Z'},f:'4-4-2',attrs:[55,55,55,55],m:{ofe:'directo',def:'bajo',tdef:'repliegue',tofe:'contra'}},crack:null};
+  const s=generarProgresion(c,'am|1'),kb=s.ops.findIndex(o=>o.L===1);let con=null,sin=null;
+  for(let i=0;i<30&&!(con&&con.mult>1);i++){con=resolverSituacion(s,c,kb,'am|'+i);if(con.mult>1){S.entrenado={};sin=resolverSituacion(s,c,kb,'am|'+i);S.entrenado={progresion:S.temporada};}}
+  if(con&&con.mult>1&&sin)assert.ok(con.mult>sin.mult&&con.entrenado,'entrenado paga más');
+ }finally{S=prevS;tmp=prevT;}
+});
 console.log('REGRESIÓN SITUACIONES V16: '+n+' pruebas.');
 `);
