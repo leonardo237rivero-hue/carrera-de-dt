@@ -139,5 +139,18 @@ test('el mundo responde: cambian los DT, el rival te lee, sin ayudante paga más
  assert.equal(porQueResultado({k:1,sit:{auto:true,mult:1.04},res:[]}),null);
  S.identR=prevI;S.dts=prevD;S.memoriaDT=prevM;S.noticiasDT=prevN;S.temp=prevT;S.sinAyudante=prevS;S.ultimaSituacion=prevU;
 });
+test('los textos de la planilla reemplazan al original, con variables y en las tablas de datos',()=>{
+ const codigo=require('fs').readFileSync(require('path').join(__dirname,'..','js','v26.js'),'utf8'),Lprev=L,idioma=IDIOMA;
+ const orig=POOL[0][1],opc=POOL[0][2][0][0];
+ (function(){const TEXTOS_LEO=[['T1','Ganaste a pesar de «{orden}»: no te quedes con el resultado.','Ganaste de rebote con «{orden}»: no te la creas.'],['T2',orig,'Tu 5 se agarró a los gritos con el profe adelante de todos.'],['T3',opc,'Lo sentás una fecha'],['T4','Sin cambio','Sin cambio']];eval(codigo);})();
+ try{
+  IDIOMA='es';
+  assert.equal(t3('Ganaste a pesar de «Pausa»: no te quedes con el resultado.','x','y'),'Ganaste de rebote con «Pausa»: no te la creas.','molde con variable');
+  assert.equal(POOL[0][1],'Tu 5 se agarró a los gritos con el profe adelante de todos.','tabla de decisiones');
+  assert.equal(POOL[0][2][0][0],'Lo sentás una fecha');
+  assert.equal(t3('Otro texto cualquiera de prueba','b','c'),'Otro texto cualquiera de prueba','lo que no está, no cambia');
+  IDIOMA='pt';assert.equal(t3('Ganaste a pesar de «Pausa»: no te quedes con el resultado.','em pt','en'),'em pt','en otro idioma no toca nada');
+ }finally{IDIOMA=idioma;L=Lprev;POOL[0][1]=orig;POOL[0][2][0][0]=opc;}
+});
 console.log('REGRESIÓN SITUACIONES V16: '+n+' pruebas.');
 `);
