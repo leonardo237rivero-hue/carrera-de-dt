@@ -71,7 +71,7 @@ function decorar(){
  const port=document.querySelector('#s-portada.on .cine-portada, #s-portada.on .portada');
  if(port&&arte('menu-pizarra')&&!port.querySelector('.v31-portada-capa')){if(getComputedStyle(port).position==='static')port.style.position='relative';port.insertAdjacentHTML('afterbegin',`<i class="v31-portada-capa" style="--img:url(${arte('menu-pizarra')})"></i>`);[...port.children].forEach(ch=>{if(!ch.classList.contains('v31-portada-capa')&&getComputedStyle(ch).position==='static'){ch.style.position='relative';ch.style.zIndex='1';}});}
  // creación del DT
- const ide=document.querySelector('#s-identidad');if(ide&&ide.classList.contains('on'))banner(ide,arte('creacion-dt'),t3('Tu historia empieza acá','Sua história começa aqui','Your story starts here'));
+ const ide=document.querySelector('#s-identidad');if(ide&&ide.classList.contains('on'))banner(ide,arte('ofertas','creacion-dt'),'');
  const ofe=document.querySelector('#s-ofertas');
  if(ofe&&ofe.classList.contains('on')){
   const C=S.candidatura,o=C&&S.ofertas?S.ofertas[C.i]:null;
