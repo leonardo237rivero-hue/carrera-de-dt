@@ -121,7 +121,7 @@ if(typeof confirmarIdea==='function'){
   const r=_c.apply(this,arguments);
   try{if(o&&typeof document!=='undefined'){document.querySelectorAll('.v31-delib').forEach(x=>x.remove());
    document.body.insertAdjacentHTML('beforeend',`<div class="v31-delib" aria-hidden="true"><div><span class="esc">${typeof escudo==='function'?escudo(o.club,84):''}</span><small>${t3('LA DIRECTIVA DELIBERA','A DIRETORIA DELIBERA','THE BOARD IS DECIDING')}</small><b>${escapeHTML(o.club.n)}</b></div></div>`);
-   setTimeout(()=>document.querySelectorAll('.v31-delib').forEach(x=>x.remove()),2600);}}catch(e){}
+   setTimeout(()=>document.querySelectorAll('.v31-delib').forEach(x=>x.remove()),2600);decorar();}}catch(e){}
   return r;
  };
 }
@@ -177,5 +177,20 @@ if(typeof abrirTension==='function'){
   try{const u=arte(...(TENSION_ARTE[tipo]||[]));const c=document.querySelector('#v28-cuerpo');if(u&&c){const v=c.querySelector(':scope > .v27-arte');if(v)v.style.background=`linear-gradient(180deg,rgba(10,14,13,0) 55%,rgba(10,14,13,.65)),url(${u}) center 30%/cover`;else c.insertAdjacentHTML('afterbegin',`<div class="v27-arte" style="height:clamp(120px,24vw,200px);margin:0 0 12px;border-radius:10px;background:linear-gradient(180deg,rgba(10,14,13,0) 55%,rgba(10,14,13,.65)),url(${u}) center 30%/cover"></div>`);}}catch(e){}
   return r;
  };
+}
+// final del partido: la imagen acompaña el resultado
+if(typeof finVivo==='function'){
+ const _fv=finVivo;
+ finVivo=function(){
+  const r=_fv.apply(this,arguments);
+  try{const V=tmp.vivo,caja=document.querySelector('#vvPanel .vf-caja');if(V&&caja&&V.marc){const yo=V.info.soyA?V.marc[0]:V.marc[1],el=V.info.soyA?V.marc[1]:V.marc[0];
+   banner(caja,yo>el?arte('festejo-banco'):yo<el?arte('derrota-silencio'):arte('revancha-saludo'),'');}}catch(e){}
+  return r;
+ };
+}
+// suspendido: mirás desde el palco
+if(typeof pintarTicker==='function'){
+ const _pt=pintarTicker;
+ pintarTicker=function(){const r=_pt.apply(this,arguments);try{const t=document.querySelector('#s-temporada');if(t&&(S.suspensionDT||0)>0)banner(t,arte('palco-suspendido'),t3('Suspendido · mirás desde el palco','Suspenso · você assiste do camarote','Banned · watching from the stand'));else{const b=t&&t.querySelector(':scope > .v31-banner');if(b)b.remove();}}catch(e){}return r;};
 }
 })();
