@@ -141,7 +141,7 @@ window.pararDictadoV30=pararVoz;
 
 /* ---------- 2. entrevista ---------- */
 const NOMBRES_DIR={
- 'España':[['Jordi','Josep','Xavier','Marc','Oriol','Albert'],['Puigdemunt','Roca','Ferrer','Vilaró','Soler','Casals']],
+ 'España':[['Jordi','Josep','Xavier','Marc','Oriol','Albert'],['Puigvert','Roca','Ferrer','Vilaró','Soler','Casals']],
  'Uruguay':[['Gustavo','Washington','Ruben','Néstor','Daniel','Álvaro'],['Pereyra','Silveira','Olivera','Techera','Barrios','Viera']],
  'Argentina':[['Horacio','Claudio','Marcelo','Gustavo','Rubén','Sergio'],['Ferraro','Pellegrini','Domínguez','Ledesma','Bustos','Aguirre']],
  'Brasil':[['Ricardo','Marcelo','Paulo','Rogério','Anderson','Luiz'],['Albuquerque','Pimentel','Siqueira','Moraes','Teixeira','Castro']],
@@ -153,7 +153,7 @@ const NOMBRES_DIR={
  'Arabia Saudita':[['Fahad','Abdullah','Saud','Majed','Turki','Nasser'],['Al-Harthi','Al-Qahtani','Al-Otaibi','Al-Shehri','Al-Mutairi','Al-Zahrani']]};
 function entrevistador(o){
  const N=NOMBRES_DIR[o.club.p]||NOMBRES_DIR['Uruguay'],k=h(o.club.n+'|dir');
- const nom=N[0][k%N[0].length]+' '+N[1][(k>>4)%N[1].length];
+ const nom=N[0][k%N[0].length]+' '+N[1][(k>>>4)%N[1].length];
  const cargo=o.div<3?t3('coordinador de formativas','coordenador da base','academy director'):o.club.niv>=4?t3('director deportivo','diretor esportivo','sporting director'):t3('presidente','presidente','chairman');
  return {nom,cargo,ini:nom.split(' ').map(x=>x[0]).join('')};
 }
