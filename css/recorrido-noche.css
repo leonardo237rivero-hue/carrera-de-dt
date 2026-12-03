@@ -1,0 +1,91 @@
+/* Paleta y tipografía comunes; los colores de equipos y estados mantienen su función. */
+body.recorrido-noche{--ambar:#d0ad64;--cine-acento:#d0ad64;--disp:'Segoe UI',Arial,sans-serif;--cond:'Segoe UI',Arial,sans-serif;font-family:'Segoe UI',Arial,sans-serif;background:#0a0d0c;color:#e9e6dc}
+body.recorrido-noche #app{max-width:1600px;background:#0a0d0c}
+body.recorrido-noche .disp,body.recorrido-noche h2{font-family:'Segoe UI',Arial,sans-serif;font-size:clamp(24px,2.4vw,32px);font-weight:500;line-height:1.25;letter-spacing:0;text-transform:none}
+body.recorrido-noche .btn{font:400 16px/1.45 'Segoe UI',Arial,sans-serif;background:transparent;color:#d8bb7b;border:0;border-left:2px solid #b99b5c;border-radius:0;box-shadow:none;min-height:44px;padding:10px 18px;text-transform:none;letter-spacing:0;transform:none}
+body.recorrido-noche .btn.sec{color:#d4d2c9;border-left-color:transparent}
+body.recorrido-noche .btn:hover:not(:disabled),body.recorrido-noche .btn:focus-visible{background:linear-gradient(90deg,#c4a05422,transparent);color:#f2d59a}
+body.recorrido-noche button:focus-visible,body.recorrido-noche summary:focus-visible{outline:2px solid #d0ad64;outline-offset:3px}
+body.recorrido-noche button:disabled{opacity:.45;cursor:not-allowed}
+body.recorrido-noche #app .btn{background:transparent!important;color:#ddc186!important;border:0!important;border-left:2px solid #ba9b5b!important;border-radius:0!important;box-shadow:none!important;font:400 16px/1.45 'Segoe UI',Arial,sans-serif!important;text-align:left;justify-content:flex-start;width:auto}
+body.recorrido-noche #app .btn.sec{color:#ddd9cf!important;border-left-color:transparent!important}
+body.recorrido-noche #app .btn:hover:not(:disabled),body.recorrido-noche #app .btn:focus-visible{background:linear-gradient(90deg,#c4a05422,transparent)!important}
+body.recorrido-noche .etq{font:400 11px/1.5 'Segoe UI',Arial,sans-serif;letter-spacing:.15em;color:#c9b783}
+body.noche-inmersiva #cab{background:#0b0e0d;border:0;box-shadow:none;position:relative}
+body.noche-inmersiva #cab .cine-masthead{background:none;min-height:0;padding:16px 5vw;border-bottom:1px solid #c3a26533}
+body.noche-inmersiva #cab .cine-marca b{font-size:16px;font-weight:400}
+body.noche-inmersiva #cab .cine-monograma,body.noche-inmersiva #cab .cine-marca>.escudo{display:none}
+body.noche-inmersiva main{padding:0}
+body.noche-inmersiva #cab[hidden]+main{padding-top:0}
+body.noche-inmersiva main>section.on{position:relative;isolation:isolate;padding:44px 5vw 60px;min-height:calc(100svh - 75px);background:#0a0d0c;color:#e9e6dc}
+body.noche-inmersiva main>section.on::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#070a09f5 0%,#070a09e8 35%,#070a0975 65%,#070a0930),var(--foto-noche) center/cover no-repeat;pointer-events:none}
+body.noche-inmersiva main>section.on>.v31-banner{display:none}
+body.noche-inmersiva #s-identidad .v32-prog{max-width:530px;gap:8px;margin:12px 0 34px}
+body.noche-inmersiva #s-identidad .v32-prog i{height:2px;background:#eee4}
+body.noche-inmersiva #s-identidad .v32-prog i.on,body.noche-inmersiva #s-identidad .v32-prog i.ok{background:#d0ad64}
+body.noche-inmersiva #s-identidad .v32-paso{grid-template-columns:minmax(0,580px) minmax(190px,250px);gap:clamp(30px,10vw,160px);justify-content:space-between}
+body.noche-inmersiva #s-identidad .v32-q{font-size:28px;font-weight:400;margin:0 0 20px;max-width:28ch}
+body.noche-inmersiva #s-identidad .v32-sub{font-size:16px;line-height:1.65;color:#d4d2c8}
+body.noche-inmersiva #s-identidad .v32-cartas{display:flex;flex-direction:column;gap:8px}
+body.noche-inmersiva #s-identidad .v32-carta{background:transparent;border:0;border-left:2px solid transparent;border-radius:0;padding:16px 18px;gap:8px;box-shadow:none;animation:none;transform:none;font:400 16px/1.45 'Segoe UI',Arial,sans-serif}
+body.noche-inmersiva #s-identidad .v32-carta b{font-size:18px;font-weight:400}
+body.noche-inmersiva #s-identidad .v32-carta.sel,body.noche-inmersiva #s-identidad .v32-carta:hover{border-left-color:#d0ad64;background:linear-gradient(90deg,#c3a05724,transparent)}
+body.noche-inmersiva #s-identidad .v32-nombre{background:#080c0bb3;border:0;border-bottom:1px solid #bda369;border-radius:0;color:#eeeade;font:400 22px/1.4 'Segoe UI',Arial,sans-serif;padding:14px 0}
+body.noche-inmersiva #s-identidad .v32-ficha{border:0;border-left:1px solid #c3a26555;border-radius:0;background:#080c0b99;padding:18px;position:static;font-size:13px}
+body.noche-inmersiva #s-identidad .v32-ficha .nom{font-size:18px;font-weight:400}
+body.noche-inmersiva #s-identidad .v32-club{border-radius:0;background:#080c0b99;font-weight:400;border-color:#e9e5d62b}
+body.noche-inmersiva #s-identidad .v32-club.sel{border-color:#d0ad64;background:#b99a5526}
+body.noche-inmersiva #s-identidad .pill{background:#0b100dcc;color:#dfddd2;border-radius:0;font:400 12px 'Segoe UI',Arial,sans-serif;min-height:44px}
+body.noche-inmersiva #s-identidad .pill.on{color:#edcc86;border-color:#d0ad64}
+body.noche-inmersiva #s-ofertas>h2,body.noche-inmersiva #s-ofertas>p,body.noche-inmersiva #s-ofertas>.v14-respuestas,body.noche-inmersiva #s-ofertas>.v14-campo{max-width:620px}
+body.noche-inmersiva #s-ofertas .v14-vacantes{display:block;max-width:620px}
+body.noche-inmersiva #s-ofertas .v14-vacante{background:none;border:0;border-radius:0;box-shadow:none;padding:0;animation:none;outline:0}
+body.noche-inmersiva #s-ofertas .v14-vacante[hidden]{display:none!important}
+body.noche-inmersiva #s-ofertas .v14-vacante p{font-size:16px;line-height:1.65}
+body.noche-inmersiva #s-ofertas .banner-club{background:none;border:0;box-shadow:none;border-radius:0;min-height:0;height:auto;overflow:visible}
+body.noche-inmersiva #s-ofertas .banner-club::before,body.noche-inmersiva #s-ofertas .banner-club::after,body.noche-inmersiva #s-ofertas .bc-franja{display:none}
+body.noche-inmersiva #s-ofertas .bc-cuerpo{padding:12px 0;background:none;align-items:center}
+body.noche-inmersiva #s-ofertas .bc-nombre{font:400 25px/1.3 'Segoe UI',Arial,sans-serif;text-transform:none}
+body.noche-inmersiva #s-ofertas .v14-vacante .btn{width:auto;text-align:left;justify-content:flex-start}
+.noche-oferta-nav{display:flex;gap:22px;align-items:center;margin:24px 0;color:#d0ad64;font-size:13px}
+.noche-oferta-nav button{border:0;background:none;color:inherit;min-width:44px;min-height:44px;font-size:22px;cursor:pointer}
+body.noche-inmersiva #s-ofertas>.v14-vacante.cerrada{max-width:620px;margin-top:40px;padding-top:20px;border-top:1px solid #c3a26544}
+body.noche-inmersiva #s-ofertas>.v14-escena{height:auto;min-height:0;background:none;border:0;box-shadow:none;margin-bottom:25px}
+body.noche-inmersiva #s-ofertas .v14-escena-fondo{display:none}
+body.noche-inmersiva #s-ofertas .v14-mesa{position:static;background:none;padding:0;border:0;box-shadow:none}
+body.noche-inmersiva #s-ofertas .v14-pregunta{font:400 26px/1.5 'Segoe UI',Arial,sans-serif;max-width:38ch;background:none;border:0;padding:0;margin:24px 0}
+body.noche-inmersiva #s-ofertas .v14-respuestas{display:flex;flex-direction:column}
+body.noche-inmersiva #s-ofertas .v14-respuestas .card{background:#080c0b99;border:0;border-left:2px solid #c3a26566;border-radius:0;box-shadow:none;padding:16px;font:400 16px/1.5 'Segoe UI',Arial,sans-serif;transform:none}
+body.noche-inmersiva #s-ofertas .v14-respuestas .card b{font-weight:400}
+body.noche-inmersiva #s-ofertas .v30-sello{background:none;color:#ddbf7d;border-radius:0;box-shadow:none;text-align:left;font:400 25px/1.4 'Segoe UI',Arial,sans-serif;padding:0;margin:20px 0;animation:none}
+body.noche-inmersiva #s-ofertas textarea{background:#0b100de8;color:#eeeade;border:1px solid #9c88574d;border-radius:0;max-width:100%}
+.noche-balance{min-height:65svh;max-width:580px;padding:30px 0 60px;display:flex;flex-direction:column;justify-content:center;gap:18px}
+.noche-balance h2{font-size:30px!important;font-weight:400;margin:0}.noche-balance p{line-height:1.65;margin:0}.noche-balance dl{display:flex;gap:40px}.noche-balance dt{color:#d0ad64;font-size:13px}.noche-balance dd{margin:8px 0;font-size:18px}
+body.noche-inmersiva #s-club[data-escena-noche=vestuario]>.v14-escena{background:none;border:0;box-shadow:none;height:auto;min-height:0}
+body.noche-inmersiva #s-club[data-escena-noche=vestuario] .v14-escena-fondo{display:none}
+body.noche-inmersiva #s-club[data-escena-noche=vestuario] .v14-ronda{display:none}
+body.noche-inmersiva #s-club[data-escena-noche=vestuario] .v14-mesa{position:static;background:none;box-shadow:none;padding:0;margin:0 0 24px}
+body.noche-inmersiva #s-club[data-escena-noche=vestuario] .v14-mesa b{font:400 22px 'Segoe UI',Arial,sans-serif}
+body.noche-inmersiva #s-club[data-escena-noche=vestuario] .v14-mesa span{display:block;margin-top:6px}
+body.noche-inmersiva #s-club[data-escena-noche=vestuario] .v14-guia{border:0;border-radius:0;background:#070c0980}
+body.noche-inmersiva #s-club[data-escena-noche=vestuario]>:not(.v14-escena){max-width:650px}
+body.noche-inmersiva #s-club[data-escena-noche=vestuario] textarea{background:#090d0bd9;color:#eeeade;border:0;border-bottom:1px solid #b99b5c;border-radius:0}
+body.noche-inmersiva #s-plantel::before{opacity:.4}
+body.noche-inmersiva #s-plantel .persona-fila{background:#0a100dd9;border-radius:0;border-bottom:1px solid #c4aa6333}
+body.noche-inmersiva #s-plantel .persona-datos>b{font-size:16px;font-weight:400}
+body.noche-inmersiva #s-plantel .cine-titulo h2{font-size:28px}
+body.noche-inmersiva #s-plantel .gestion-editorial{gap:26px}
+body.noche-inmersiva #s-plantel>.escena-club.inicio-temporada{display:none}
+body.noche-inmersiva #s-plantel .gestion-cancha{align-self:start}
+body.noche-inmersiva #s-plantel .cancha-cuaderno{max-height:560px}
+body.noche-inmersiva #s-plantel .lista-personas{max-height:410px}
+body.noche-inmersiva #s-plantel .noche-cantera{background:#0b100dcc;border:0;border-top:1px solid #bda26555;border-radius:0;padding:18px 0;margin-top:26px}
+body.noche-inmersiva #s-plantel .noche-cantera>summary{font:400 15px/1.5 'Segoe UI',Arial,sans-serif;color:#ddc186;min-height:44px}
+.noche-selector-once{padding:16px;background:#080d0bea;border-left:2px solid #d0ad64;margin-bottom:18px}.noche-selector-once button{display:block;margin:5px 0}
+body.noche-inmersiva #s-resolucion::before{background-size:auto,cover;background-attachment:scroll;max-height:850px}
+body.noche-inmersiva #s-resolucion .diario-edicion{margin-top:50px}
+body.noche-inmersiva #s-resolucion .noche-comunicado{margin:12px 0 24px;border-top:1px solid #bda26555;padding-top:12px}
+body.noche-inmersiva #s-resolucion .noche-comunicado>summary{color:#ddc186;min-height:44px;padding:12px 0;cursor:pointer;font-size:15px}
+body.noche-inmersiva #s-resolucion .v31-comunicado-foto{display:none}
+@media(max-width:850px){body.noche-inmersiva #s-identidad .v32-paso{grid-template-columns:1fr;gap:28px}body.noche-inmersiva #s-identidad .v32-ficha{order:2;max-width:580px}body.noche-inmersiva main>section.on::before{background-image:linear-gradient(90deg,#070a09ed,#070a09bd),var(--foto-noche)}body.noche-inmersiva main>section.on{padding:28px 24px 50px}body.noche-inmersiva #s-identidad .v32-q{font-size:25px}body.noche-inmersiva #s-ofertas .v14-pregunta{font-size:23px}}
+@media(prefers-reduced-motion:reduce){body.recorrido-noche *,body.recorrido-noche *::before,body.recorrido-noche *::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}}

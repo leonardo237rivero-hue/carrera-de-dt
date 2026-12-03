@@ -6,3 +6,6 @@ node_modules/
 .idea/
 herramientas/playtest-local.html
 herramientas/cine-dispositivos.html
+
+# Bocetos y propuestas de diseño: referencia local, no se publican
+assets/v32/propuestas/

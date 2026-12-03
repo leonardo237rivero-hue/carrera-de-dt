@@ -71,7 +71,24 @@ function decorar(){
  const port=document.querySelector('#s-portada.on .cine-portada, #s-portada.on .portada');
  if(port&&arte('menu-pizarra')&&!port.querySelector('.v31-portada-capa')){if(getComputedStyle(port).position==='static')port.style.position='relative';port.insertAdjacentHTML('afterbegin',`<i class="v31-portada-capa" style="--img:url(${arte('menu-pizarra')})"></i>`);[...port.children].forEach(ch=>{if(!ch.classList.contains('v31-portada-capa')&&getComputedStyle(ch).position==='static'){ch.style.position='relative';ch.style.zIndex='1';}});}
  // creación del DT
- const ide=document.querySelector('#s-identidad');if(ide&&ide.classList.contains('on'))banner(ide,arte('ofertas','creacion-dt'),'');
+ const ide=document.querySelector('#s-identidad');
+ if(ide&&ide.classList.contains('on')){
+  const favorito=typeof tmp!=='undefined'&&tmp.p32===3?CLUBES.find(c=>c.n===tmp.hincha):null;
+  if(favorito){
+   // El sueño es dirigir al primer equipo: mostrar estadio, nunca el predio juvenil.
+   const propio=!!(LUGARES_CLUB[favorito.n]||CANCHAS_ARTE[favorito.n]);
+   const url=propio?arteCancha(favorito,3):favorito.niv>=4?arteCancha(favorito,3):arte(favorito.niv===3?'estadio-medio':'estadio-chico','sueno-club');
+   const texto=favorito.n+' · '+(propio?nombreCancha(favorito,3):t3('Imagen de ambiente','Imagem de ambiente','Atmosphere image'));
+   banner(ide,url,'');
+   const b=ide.querySelector(':scope > .v31-banner');
+   if(b){
+    b.classList.add('v32-estadio-favorito');
+    b.setAttribute('aria-label',texto);
+    let etiqueta=b.querySelector('span');if(!etiqueta){etiqueta=document.createElement('span');b.appendChild(etiqueta);}
+    etiqueta.textContent=texto;
+   }
+  }else banner(ide,arte('ofertas','creacion-dt'),'');
+ }
  const ofe=document.querySelector('#s-ofertas');
  if(ofe&&ofe.classList.contains('on')){
   const C=S.candidatura,o=C&&S.ofertas?S.ofertas[C.i]:null;

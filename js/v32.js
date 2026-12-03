@@ -31,6 +31,10 @@ const css=`
 .v32-paises{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 .8em}
 .v32-resumen ul{margin:.4em 0 0 1.1em}
 #s-identidad .v31-banner{height:clamp(70px,11vw,120px)}
+#s-identidad .v31-banner.v32-estadio-favorito{height:clamp(150px,20vw,230px);border-radius:0;animation:v31fade .35s ease both}
+#s-identidad .v32-estadio-favorito::before{background-position:center 45%;animation:none;inset:0}
+#s-identidad .v32-estadio-favorito>span{font:400 13px/1.4 'Segoe UI',Arial,sans-serif;letter-spacing:.02em;text-transform:none;max-width:calc(100% - 32px)}
+@media(prefers-reduced-motion:reduce){#s-identidad .v31-banner.v32-estadio-favorito{animation:none}}
 .v32-acc{display:flex;gap:10px;flex-wrap:wrap;margin-top:1.3em}
 `;
 try{if(typeof document!=='undefined'&&document.createElement){const st=document.createElement('style');st.textContent=css;const pa=document.head||document.documentElement;if(pa&&pa.appendChild)pa.appendChild(st);}}catch(e){}
