@@ -1,6 +1,33 @@
 // Recorrido visual en revisión. No modifica resultados, probabilidades ni guardados.
 (function(){
  let pendiente=false;
+ // El nivel deportivo cambia con el plantel; la sede no se achica por una mala campaña.
+ const nivelVisual=club=>club?.nivHist??club?.niv??3;
+ const llegadasVistas=new Set();
+ function marcarPuestos(root){
+  const j=tmp.selBanco||tmp.vistaJugador;
+  const fichas=root.querySelectorAll('.cancha-cuaderno g[role="button"]');
+  fichas.forEach((g,i)=>{
+   const rol=window.__once?.[i]?.rol,vale=!!(j&&rol&&encaje(j,rol)<2);
+   g.classList.toggle('noche-puesto-posible',vale);
+   let aro=g.querySelector('.noche-aro');
+   if(vale&&!aro){const c=g.querySelector('circle');if(c){aro=document.createElementNS('http://www.w3.org/2000/svg','circle');aro.classList.add('noche-aro');aro.setAttribute('cx',c.getAttribute('cx'));aro.setAttribute('cy',c.getAttribute('cy'));aro.setAttribute('r','32');aro.setAttribute('aria-hidden','true');g.append(aro);}}
+   if(!vale&&aro)aro.remove();
+  });
+  let nota=root.querySelector('.noche-puestos-nota');
+  if(j&&!nota){nota=document.createElement('p');nota.className='noche-puestos-nota';nota.setAttribute('role','status');root.querySelector('.pizarra-titulares')?.append(nota);}
+  if(nota){const texto=j?t3('Puestos compatibles con ','Posições compatíveis com ','Compatible positions for ')+j.nom+' · '+posTxt(j):'';if(nota.textContent!==texto)nota.textContent=texto;nota.hidden=!j;}
+ }
+ function llegadaPlantel(root){
+  if(root.querySelector('.noche-llegada')||!S.plantel?.length||(tmp.pres?.paso||0)>0)return;
+  const fila=document.createElement('div');fila.className='noche-llegada';
+  const clave=S.club.n+'|'+S.division+'|'+S.temporada;
+  if(!llegadasVistas.has(clave)){fila.classList.add('noche-llegada-animada');llegadasVistas.add(clave);}
+  fila.setAttribute('aria-label',t3('El plantel llega al encuentro','O elenco chega ao encontro','The squad arrives for the meeting'));
+  const colores=paletaCine(S.club);
+  fila.innerHTML=S.plantel.slice(0,5).map((j,i)=>`<div style="--llegada:${i};--camiseta:${colores.principal};--ribete:${colores.secundario}"><svg class="noche-jugador-llega" viewBox="0 0 64 80" aria-hidden="true"><circle cx="32" cy="15" r="10"/><path d="M22 29L10 36L3 55L14 60L20 48L20 76H44V48L50 60L61 55L54 36L42 29L32 34Z"/></svg><span>${escapeHTML(apellido(j.nom))}</span></div>`).join('');
+  root.querySelector('.v14-escena.practica')?.after(fila);
+ }
  function pizarraHorizontal(root){
   const original=root.querySelector('#v14-cancha');if(!original)return;
   let svg=root.querySelector('.noche-pizarra');
@@ -22,8 +49,10 @@
  }
  function lugar(club,juveniles){
   if(LUGARES_CLUB[club.n])return juveniles?arteCantera(club):arteCancha(club,3);
-  if(juveniles)return club.niv>=4?'assets/v30/entrenamiento.jpg':club.niv===3?'assets/v31/ciudad-deportiva-media.jpg':'assets/v31/cantera-chica.jpg';
-  return (CANCHAS_ARTE[club.n]||club.niv>=4)?arteCancha(club,3):club.niv===3?'assets/v31/estadio-medio.jpg':'assets/v31/estadio-chico.jpg';
+  const nivel=nivelVisual(club);
+  if(juveniles)return nivel>=4?'assets/v30/entrenamiento.jpg':nivel===3?'assets/v31/ciudad-deportiva-media.jpg':'assets/v31/cantera-chica.jpg';
+  if(CANCHAS_ARTE[club.n])return arteCancha(club,3);
+  return nivel>=4?'assets/v15/noche-europea.jpg':nivel===3?'assets/v31/estadio-medio.jpg':'assets/v31/estadio-chico.jpg';
  }
  function actualizar(){
   pendiente=false;
@@ -62,11 +91,18 @@
     botones[0].setAttribute('aria-label',t3('Oferta anterior','Proposta anterior','Previous offer'));botones[1].setAttribute('aria-label',t3('Siguiente oferta','Próxima proposta','Next offer'));
    }else{
     escena=root.querySelector('.v30-sello')?'firma':'entrevista';
-    foto=escena==='firma'?'assets/v31/firma-contrato.jpg':candidata?.niv>=4?'assets/v30/entrevista-grande.jpg':'assets/v14/sala.jpg';
+    const clave=!!root.querySelector('#v14-porque');
+    foto=escena==='firma'?'assets/v31/firma-contrato.jpg':nivelVisual(candidata)>=4?'assets/v30/entrevista-grande.jpg':nivelVisual(candidata)===3?'assets/v31/oficina-media.jpg':'assets/v31/oficina-chica.jpg';
+    root.classList.toggle('noche-pregunta-clave',clave);
+    // La misma sede permanece reconocible; la pregunta personal cambia el encuadre.
+    // En grandes, la vitrina existente añade el contexto de la historia del club.
+    if(clave&&nivelVisual(candidata)>=4){const historia=typeof arteV31==='function'?arteV31('historia-'+slugClub(candidata.n)):null;if(historia)foto=historia;}
+    if(clave&&nivelVisual(candidata)<3)foto='assets/v14/sala.jpg';
    }
-  }else if(pant==='club'&&root.querySelector('.v14-escena.practica')){escena='vestuario';foto=S.division<3?'assets/v31/llegada-plantel.jpg':'assets/v14/vestuario-plantel.jpg';}
+  }else if(pant==='club'&&root.querySelector('.v14-escena.practica')){escena='vestuario';foto=S.division<3?'assets/v31/llegada-plantel.jpg':'assets/v14/vestuario-plantel.jpg';llegadaPlantel(root);}
   else if(pant==='plantel'){
    escena='plantel';foto=S.club?lugar(S.club,true):'assets/v30/entrenamiento.jpg';
+   marcarPuestos(root);
    const cantera=root.querySelector('.panel-cantera');
    if(cantera&&!cantera.closest('.noche-cantera')){
     const detalle=document.createElement('details');detalle.className='noche-cantera';

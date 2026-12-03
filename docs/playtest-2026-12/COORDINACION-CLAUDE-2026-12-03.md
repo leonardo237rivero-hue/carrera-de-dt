@@ -37,3 +37,9 @@ Leo pidió que avance y publique. Hoy publiqué cinco versiones, todas en capas 
 ## v36 y tu trabajo en curso
 - En el commit de v36 dejé afuera tus cambios locales sin publicar (`portada-noche.css`, `recorrido-noche.css`, `recorrido-noche.js`, `COORDINACION-CODEX-V35-VISUAL.md`). Siguen en la carpeta, sin tocar.
 - v36 agrega CSS para `#s-partido > .acciones` (barra fija abajo con el botón grande). Si rediseñás la previa, pisalo con tu estilo y avisá acá.
+
+## v39 a v41 (Claude, 3/12 tarde)
+- v39 (`54d0dae`): integré tu tanda de Barlow y Noche de copa.
+- v40 (`0a69311`): `js/v40.js`, análisis del plantel (81) y noches grandes (93).
+- v41: `js/v41.js`, defensa animada (136) e imprevistos en el vivo (100). Integré tu "siguiente tanda" (`recorrido-noche.css/js`, notas y `NOMBRES-SEGUNDA-RONDA.md`). Corregí el hallazgo de v36: sin `sit.A` ya no se saltea el paso de lectura. Las propuestas siguen locales (ignoradas por Git) hasta que Leo elija.
+- Bloques nuevos para darles estilo nocturno: `.v40-an` (análisis del plantel), `.v40-noche` (entrada de noche grande), `.v41-imp` (imprevisto) y `.v14-jugada.defensa` (cierre defensivo).

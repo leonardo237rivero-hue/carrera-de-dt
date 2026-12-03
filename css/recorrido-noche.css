@@ -151,3 +151,58 @@ body.noche-inmersiva #s-idea .v14-adn-panel{background:#0b100fbb;border-radius:0
 body.noche-inmersiva #s-idea .v14-adn-cab b{font:600 18px/1.3 'Archivo','Barlow',sans-serif;font-stretch:normal;letter-spacing:0}
 body.noche-inmersiva #s-idea .pill{text-transform:none;letter-spacing:0}
 .noche-direccion{font:500 13px/1.5 'Barlow',sans-serif;letter-spacing:.02em;color:#c5cbbb;margin:0 0 12px}
+
+/* v39: presentación de bloques v36–v38. Sus reglas y handlers quedan en Claude. */
+body.recorrido-noche :is(.v36-leer,.v37-intro,.v37-equipo,.v37-ritmo,.v38-hist){background:#0a110fe8;border:0;border-top:1px solid #bda26555;border-radius:0;box-shadow:none;color:#e4e7dd}
+body.recorrido-noche .v36-leer{border-top:0;border-left:2px solid #c9ab66;padding:12px 18px}
+body.recorrido-noche :is(.v36-paso,.v37-k){font:500 11px/1.5 'Barlow',sans-serif;letter-spacing:.12em;color:#d0b77d;opacity:1}
+body.recorrido-noche .v36-leer li{line-height:1.6;margin:8px 0}
+body.recorrido-noche .v36-tag{border-radius:0;padding:4px 8px;font-size:13px}
+body.recorrido-noche .v36-barra{border-radius:0;height:4px}
+body.recorrido-noche .v36-relato{padding:12px 0 0 18px;border-top:1px solid #bda26544;font-size:15px;line-height:1.6}
+body.recorrido-noche .v37-intro>summary{padding:14px 0;min-height:44px}
+body.recorrido-noche .v37-intro>summary span{font-weight:500;font-size:17px}
+body.recorrido-noche .v37-intro-cuerpo{padding:6px 0 18px;gap:24px}
+body.recorrido-noche .v37-3v2{max-width:190px}
+body.recorrido-noche .v37-3v2 rect{fill:#172a21;rx:0}
+body.recorrido-noche .v37-equipo{padding:18px 0}
+body.recorrido-noche .v37-fd li{border-left-width:2px;padding-left:12px}
+body.recorrido-noche .v37-fd li span{font-size:14px;opacity:1;color:#bac4bc}
+body.recorrido-noche .v37-reco{border:0;border-left:2px solid #c8a763;border-radius:0;background:#c8a7630c;padding:10px 14px}
+body.recorrido-noche .v37-focos .card{border-radius:0;padding:16px;background:#0c1211;border:1px solid #bda26533}
+body.recorrido-noche .v37-focos .card.sel{border-color:#d0b77d;box-shadow:inset 2px 0 #d0b77d}
+body.recorrido-noche .v37-ver{font:500 12px/1.4 'Barlow',sans-serif;border-radius:0;text-transform:none;letter-spacing:0}
+body.recorrido-noche .v37-badge{border-radius:0;font-weight:500;right:8px}
+body.recorrido-noche .v37-duelo b{font:600 22px/1.3 'Archivo',sans-serif!important}
+body.recorrido-noche .v37-ritmo{padding:18px 0}
+body.recorrido-noche .v37-ritmos .card{border:0;border-left:2px solid transparent;border-radius:0;padding:12px;background:transparent}
+body.recorrido-noche .v37-ritmos .card.sel{outline:0;border-left-color:#d0b77d;background:linear-gradient(90deg,#d0b77d1c,transparent)}
+body.recorrido-noche .v37-ritmos .card b{font-size:16px;font-weight:500}
+body.recorrido-noche .v38-hist{gap:12px;padding:16px 0;margin:12px 0}
+body.recorrido-noche .v38-hist p{font-size:16px;line-height:1.6;max-width:60ch}
+/* Plantel: tamaño contenido, sin reducir el área táctil de los puestos. */
+body.noche-inmersiva #s-plantel .gestion-editorial{grid-template-columns:minmax(260px,410px) minmax(0,1fr);gap:24px}
+body.noche-inmersiva #s-plantel .cancha-cuaderno{max-height:460px;width:100%}
+body.noche-inmersiva #s-plantel .lista-personas{max-height:330px}
+body.noche-inmersiva #s-plantel .persona-fila{min-height:58px;padding:8px;gap:10px}
+body.noche-inmersiva #s-plantel .persona-fila .retrato-jugador{width:40px;height:46px;min-width:40px}
+body.noche-inmersiva #s-plantel .persona-datos>b{font-size:15px}
+body.noche-inmersiva #s-plantel .ficha-persona{padding:14px;gap:14px;background:#0a110fe0;border-radius:0}
+body.noche-inmersiva #s-plantel .ficha-persona .retrato-jugador{width:76px;height:86px;min-width:76px}
+body.noche-inmersiva #s-plantel .ficha-persona h3{font-size:20px}
+body.noche-inmersiva #s-plantel .noche-aro{fill:none;stroke:#f1ce85;stroke-width:3;stroke-dasharray:6 4;pointer-events:none}
+body.noche-inmersiva #s-plantel .noche-puestos-nota{font-size:14px;color:#edcf8c;margin:10px 0}
+.noche-llegada{display:flex;gap:16px;padding:12px 0 22px;max-width:650px}
+.noche-llegada>div{min-width:0;flex:1;max-width:95px;display:flex;align-items:center;flex-direction:column;gap:6px}
+.noche-llegada .retrato-jugador{width:64px;height:72px;border:0;border-radius:0;background:transparent}
+.noche-llegada .retrato-escudo{display:none}
+.noche-llegada span:not(.retrato-jugador){font:400 12px/1.4 'Barlow',sans-serif;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.noche-llegada-animada>div{animation:noche-llegar .65s ease both;animation-delay:calc(var(--llegada)*.16s)}
+@keyframes noche-llegar{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+body.noche-inmersiva #s-ofertas.noche-pregunta-clave::before{background-size:auto,auto 125%;background-position:center,right center}
+@media(max-width:760px){body.noche-inmersiva #s-plantel .gestion-editorial{grid-template-columns:1fr}body.noche-inmersiva #s-plantel .cancha-cuaderno{max-height:390px}body.recorrido-noche .v37-intro-cuerpo{grid-template-columns:1fr}.noche-llegada{gap:8px}.noche-llegada .retrato-jugador{width:48px;height:56px}}
+@media(prefers-reduced-motion:reduce){.noche-llegada-animada>div{animation:none}body.recorrido-noche :is(.v36-aparece,.v36-relato li){animation:none;opacity:1}}
+.noche-jugador-llega{display:block;width:56px;height:70px;filter:drop-shadow(0 4px 6px #0006)}
+.noche-jugador-llega circle{fill:#313c36;stroke:#89968b;stroke-width:1}
+.noche-jugador-llega path{fill:var(--camiseta);stroke:var(--ribete);stroke-width:2}
+@media(max-width:760px){.noche-jugador-llega{width:44px;height:56px}}

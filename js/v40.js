@@ -47,7 +47,7 @@ if(typeof pintarPlantel==='function'){
  const _pp=pintarPlantel;
  pintarPlantel=function(){
   const r=_pp.apply(this,arguments);
-  try{const root=document.getElementById('s-plantel');if(root&&!root.querySelector('.v40-an')){const h=bloqueAnalisis();const ref=root.querySelector(':scope > p.mini')||root.querySelector(':scope > h2');if(h){if(ref)ref.insertAdjacentHTML('afterend',h);else root.insertAdjacentHTML('afterbegin',h);}}}catch(e){}
+  try{const root=document.getElementById('s-plantel');if(root&&!root.querySelector('.v40-an')){const h=bloqueAnalisis();const ref=root.querySelector(':scope > .contexto-club')||root.querySelector(':scope > .cine-titulo')||root.querySelector(':scope > p.mini')||root.querySelector(':scope > h2');if(h){if(ref)ref.insertAdjacentHTML('afterend',h);else root.insertAdjacentHTML('afterbegin',h);}}}catch(e){}
   return r;
  };
 }

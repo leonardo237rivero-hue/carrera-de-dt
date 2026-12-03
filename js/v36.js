@@ -28,7 +28,7 @@ if(typeof abrirSituacion==='function'){
    if(tmp.labActivo)return r;
    const caja=document.getElementById('v16-sit'),cuerpo=document.getElementById('v16-cuerpo'),der=caja&&caja.querySelector('.v16-der');
    if(!cuerpo||!der||der.querySelector('.v36-leer'))return r;
-   const nom=typeof nombreArquetipo==='function'?nombreArquetipo(sit.A):'';
+   let nom='';try{nom=(sit.A&&typeof nombreArquetipo==='function')?nombreArquetipo(sit.A):(sit.nombreA||(sit.n?t3(...[].concat(sit.n)):''));}catch(e){nom=sit.nombreA||'';}
    const pista=sit.pista?t3(...sit.pista):'';
    const ocultos=[cuerpo,...der.querySelectorAll('.v29-ayu,.v16-pista')];
    ocultos.forEach(e=>e.hidden=true);
