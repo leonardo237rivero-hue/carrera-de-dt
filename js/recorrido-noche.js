@@ -1,6 +1,25 @@
 // Recorrido visual en revisión. No modifica resultados, probabilidades ni guardados.
 (function(){
  let pendiente=false;
+ function pizarraHorizontal(root){
+  const original=root.querySelector('#v14-cancha');if(!original)return;
+  let svg=root.querySelector('.noche-pizarra');
+  if(!svg){
+   const ns='http://www.w3.org/2000/svg';svg=document.createElementNS(ns,'svg');
+   svg.classList.add('noche-pizarra');svg.setAttribute('viewBox','0 0 1050 680');svg.setAttribute('role','img');
+   svg.innerHTML='<rect x="20" y="20" width="1010" height="640" rx="2"/><path d="M525 20V660 M20 138H180V542H20 M1030 138H870V542H1030 M20 248H80V432H20 M1030 248H970V432H1030"/><circle class="linea" cx="525" cy="340" r="92"/>';
+   for(let i=0;i<11;i++){const g=document.createElementNS(ns,'g');g.dataset.jugador=i;g.innerHTML='<circle r="12"/><text y="-22" text-anchor="middle"></text>';svg.append(g);}
+   const pelota=document.createElementNS(ns,'circle');pelota.classList.add('balon');pelota.setAttribute('r','7');svg.append(pelota);original.after(svg);
+  }
+  const fase=tmp.faseIdea||'ofe',club=S.club||S.ofertas?.[S.candidatura?.i]?.club;
+  svg.style.setProperty('--camiseta',club?.c?.[0]||'#d0ad64');svg.style.setProperty('--ribete',club?.c?.[1]||'#111');
+  const nombre=t3('Tu equipo · atacás hacia la derecha','Seu time · ataca para a direita','Your team · attacking to the right');
+  let direccion=root.querySelector('.noche-direccion');if(!direccion){direccion=document.createElement('p');direccion.className='noche-direccion';svg.after(direccion);}if(direccion.textContent!==nombre+' →')direccion.textContent=nombre+' →';
+  svg.setAttribute('aria-label',nombre+' · '+t3(...FASES_IDEA.find(f=>f[0]===fase)[1]));
+  posIdea(tmp.f,tmp.m,fase).forEach((p,i)=>{const g=svg.querySelector(`[data-jugador="${i}"]`);g.style.transform=`translate(${20+p.y*10.1}px,${660-p.x*6.4}px)`;const t=g.querySelector('text');if(t.textContent!==p.rol)t.textContent=p.rol;});
+  const pe=PELOTA_IDEA[fase],balon=svg.querySelector('.balon');balon.style.transform=`translate(${20+pe[1]*10.1}px,${660-pe[0]*6.4}px)`;
+  root.querySelectorAll('#v14-fases button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f===fase)));
+ }
  function lugar(club,juveniles){
   if(LUGARES_CLUB[club.n])return juveniles?arteCantera(club):arteCancha(club,3);
   if(juveniles)return club.niv>=4?'assets/v30/entrenamiento.jpg':club.niv===3?'assets/v31/ciudad-deportiva-media.jpg':'assets/v31/cantera-chica.jpg';
@@ -19,6 +38,8 @@
    foto=tmp.p32===3&&club?lugar(club,false):'assets/v30/ofertas.jpg';
    // La ficha acompaña la pregunta; en móvil queda después de las acciones.
    const ficha=root.querySelector('.v32-ficha');if(ficha)ficha.setAttribute('aria-label',t3('Resumen de tu DT','Resumo do treinador','Coach summary'));
+  }else if(pant==='idea'){
+   escena='tactica';foto='assets/v14/practica.jpg';pizarraHorizontal(root);
   }else if(pant==='ofertas'){
    const lista=root.querySelector('.v14-vacantes');
    if(lista){
@@ -70,6 +91,10 @@
     root.prepend(hero);
    }
   }
+  if(!escena&&['temporada','partido','decision','prensa','club','planteo','mercado','persuasion','ruleta','banco','final'].includes(pant)){
+   escena=pant;
+   foto=pant==='prensa'?'assets/v31/sala-prensa-grande.jpg':pant==='club'&&root.querySelector('.v30-parada-balance')?'assets/v31/mitad-temporada.jpg':S.club?lugar(S.club,S.division<3):'assets/v14/practica.jpg';
+  }
   root.dataset.escenaNoche=escena;
   if(foto)root.style.setProperty('--foto-noche',`url("${new URL(foto,document.baseURI).href}")`);else root.style.removeProperty('--foto-noche');
   document.body.classList.toggle('noche-inmersiva',!!escena);
@@ -79,6 +104,8 @@
  new MutationObserver(()=>{if(S.pant!=='partido'&&S.pant!=='temporada')programar();}).observe(document.querySelector('main'),{childList:true,subtree:true});
  const anterior=ir;ir=function(){const r=anterior.apply(this,arguments);programar();return r;};
  window.actualizarRecorridoNoche=actualizar;
+ const moverAnterior=moverIdea;
+ moverIdea=function(){const r=moverAnterior.apply(this,arguments);if(S.pant==='idea')pizarraHorizontal(document.getElementById('s-idea'));return r;};
  // Plantel: elegir suplente y destino sin tapar el once con un modal.
  const selectorAnterior=mostrarSelectorOnce;
  mostrarSelectorOnce=function(slot){
