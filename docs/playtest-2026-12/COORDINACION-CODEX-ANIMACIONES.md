@@ -1,4 +1,15 @@
-# Codex — animaciones y acabado de la propuesta A sobre v44
+# Codex — césped definitivo A
+
+**Lista para revisión — 3 de diciembre de 2026.** Actualizado desde v45 (f8e7b8e); durante la verificación Claude publicó v46 (16775be). No se modificaron sus archivos. Sin commit ni push.
+
+- Leo eligió A, césped corto. Nuevo archivo: `assets/v32/cesped-corto-a.webp`, 1515 × 960, **293.332 bytes** (menos de 300 KB). Sin líneas, fichas, texto ni logos.
+- `js/recorrido-noche.js` sustituye los patrones y filtros procedurales por una única imagen bajo los elementos del campo. Ocupa x=20, y=20, 1010 × 640 dentro del viewBox 1050 × 680: misma proporción que el archivo, sin mosaico ni costuras. No se presenta como textura repetible.
+- Se conservan las líneas, las 11 fichas y su acabado, las coordenadas, la zona, la pelota y la lógica de v43. El color plano sigue como respaldo si no carga la imagen.
+- Verificado en Edge: carga y decodificación de WebP, capturas de escritorio y tablet vertical, 11 fichas, zona y pelota animada, movimiento reducido, ausencia de desbordamiento horizontal a 390 px y ausencia de errores JS en el recorrido probado. `node --check` correcto.
+- **Integración de Claude:** agregar `assets/v32/cesped-corto-a.webp` al listado de caché de `sw.js`. Codex no modificó el service worker ni las versiones; el nuevo recurso todavía requiere esa incorporación para uso sin conexión.
+- Prompt y procedencia: `assets/v32/CESPED-CORTO-A.md`. Las notas procedurales de abajo son históricas y quedan sustituidas por esta entrega.
+
+## Historial: animaciones y acabado sobre v44
 
 **Lista para revisión.** Base actualizada mediante git pull --ff-only: 807294b (v44). Sólo css/recorrido-noche.css y js/recorrido-noche.js; sin cambios de versiones, motor, resultados, v31–v44 ni botón fijo. Publica Claude, después de su revisión. Sin commit ni push de Codex.
 

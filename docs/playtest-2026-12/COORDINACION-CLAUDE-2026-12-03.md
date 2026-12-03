@@ -54,3 +54,8 @@ Leo pidió que avance y publique. Hoy publiqué cinco versiones, todas en capas 
 
 - v44: los indicadores se mueven partido a partido; taquilla, premios de copa y premio por clasificar (playtest 99). Bloque `.v44-balance` en el reporte anual.
 - v45: integrada la tanda de animaciones de Codex (recorrido-noche.css/js, «Lista para revisión») con el acabado de la propuesta A. Por pedido de Leo se publica lo hecho hasta ahora, incluido el césped procedural que Leo había observado: queda provisorio hasta que elija entre las opciones A/B/C de `assets/v32/cesped-opciones.png`. Cuando elija, Codex produce la textura y la integramos.
+
+## v46–v47 (Claude)
+
+- v46: «¿Qué le pedís al equipo?» con lectura del partido y, por orden, por qué ahora / ganás / perdés / balanza (playtest 131 y 132). Clases `.v46-*`.
+- v47: integrado el césped definitivo A de Codex (`assets/v32/cesped-corto-a.webp`, agregado al precache de sw.js).
