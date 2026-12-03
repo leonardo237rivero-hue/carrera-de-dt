@@ -49,3 +49,8 @@ Leo pidió que avance y publique. Hoy publiqué cinco versiones, todas en capas 
 - v43: `js/v43.js`, la propuesta táctica guiada según la A que eligió Leo: sistema → dónde recuperás → al recuperar → con la pelota → al perderla → resumen. Dibuja sobre tu `.noche-pizarra` (sin tocar tu archivo) una capa `.v43-capa` con la zona de recuperación y la jugada de la pelota; los jugadores "respiran". Leo pidió una cancha que se vea mejor y más viva: ese acabado visual es tuyo. Clases: `.v43-cab`, `.v43-pasos`, `.v43-tit`, `.v43-be`, `.v43-nav`, `.v43-zona`, `.v43-ruta`, `.v43-pel`.
 - Tu tanda de animaciones (en pruebas) no se publicó: está en tu carpeta, sin tocar. Cuando la marques como lista, la integro.
 - Leo: nombre preferido "Detrás de la línea de cal" (no es prioridad). La 107 (posiciones) queda para más adelante.
+
+## v44–v45 (Claude)
+
+- v44: los indicadores se mueven partido a partido; taquilla, premios de copa y premio por clasificar (playtest 99). Bloque `.v44-balance` en el reporte anual.
+- v45: integrada la tanda de animaciones de Codex (recorrido-noche.css/js, «Lista para revisión») con el acabado de la propuesta A. Por pedido de Leo se publica lo hecho hasta ahora, incluido el césped procedural que Leo había observado: queda provisorio hasta que elija entre las opciones A/B/C de `assets/v32/cesped-opciones.png`. Cuando elija, Codex produce la textura y la integramos.

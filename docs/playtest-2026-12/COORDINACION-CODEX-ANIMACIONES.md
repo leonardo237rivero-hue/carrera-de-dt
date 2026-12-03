@@ -1,0 +1,46 @@
+# Codex — animaciones y acabado de la propuesta A sobre v44
+
+**Lista para revisión.** Base actualizada mediante git pull --ff-only: 807294b (v44). Sólo css/recorrido-noche.css y js/recorrido-noche.js; sin cambios de versiones, motor, resultados, v31–v44 ni botón fijo. Publica Claude, después de su revisión. Sin commit ni push de Codex.
+
+Alcance: análisis y entradas nocturnas; indicadores con delta y conteo; reacción del vestuario; llegada de ofertas; revelado de ejecución táctica; marcadores, fecha y resultado reciente de la temporada. Animaciones decorativas y sin audio nuevo. Movimiento reducido y navegación durante el efecto deben funcionar sin bloquear controles.
+
+## Cabecera: resuelta la duplicación
+
+El contador y delta propios de Codex se retiraron. **v31 sigue siendo el único que cuenta y crea .v31-delta; no hay que quitarlo.** La tanda añade estilo al destello v31 y transición de anchura de barra. El valor definitivo se guarda como atributo del DOM, con etiqueta accesible. Con movimiento reducido se presenta ese valor estático, ocultando visualmente el contador de v31, cuyo bucle interno no se modifica. No se añade otro contador ni otro delta.
+
+## Animaciones
+
+- Análisis del plantel y entrada de noche grande: aparición breve, paleta nocturna, título contenido y botón inmediatamente disponible.
+- Imprevisto y cierre defensivo: panel y tipografía nocturnos; se conservan sus tiempos, botones y callbacks.
+- Discurso: reacción de 950 ms sobre los efectos ya calculados. El estado y la navegación no esperan a la animación.
+- Ofertas: cada tarjeta activa entra con desplazamiento de 10 px y fade de 480 ms; no se cambia su orden ni selección.
+- Problema táctico: suspenso de 950 ms sobre el titular de v30 y la ejecución; la lectura de la idea sigue disponible. El contenido queda en el mismo espacio, sin agregar una tercera celda al veredicto. No se recalcula el resultado ni se deshabilita Seguir.
+- Temporada: acento en el marcador al cambiar, entrada de nueva fecha y del resultado más reciente. No se añaden tiempos de espera a las jornadas.
+
+## Propuesta A y bloques nuevos
+
+- Cancha SVG con franjas de césped y gradiente de luz; fichas de radio 16 y etiquetas legibles con contorno. Se mantienen coordenadas y colores de equipo.
+- .v43-cab, pasos, Buscás/Exponés y navegación con jerarquía nocturna; zona y ruta de pelota refinadas sin modificar los puntos calculados por v43.
+- Se oculta la pelota estática cuando v43 dibuja la animada: una sola pelota visible.
+- Movimiento reducido pausa también animateMotion del SVG (CSS solo no lo detenía). Al reactivarlo, continúa; se respeta al entrar y al cambiar la preferencia en pantalla.
+- .v42-peli y .v44-balance tienen el mismo tratamiento editorial oscuro, conservando colores de ventaja, riesgo, subidas y bajadas.
+
+## Validación
+
+Pasaron sintaxis JS, verificar-cache (82 scripts/estilos) y git diff --check. Prueba de Edge con index.html completo: contador v31 y delta sin duplicados; estado de partida estable durante el efecto de indicadores y discurso; cambio de movimiento reducido con un efecto en marcha; orden táctica elegida y confirmada, veredicto y Seguir habilitado; marcador de prueba dentro del ticker real; entrada de previa y 11 fichas, zona y pelota de v43. Capturas en 768×1024 y 1440×900; sin desbordamiento horizontal a 390 px. SVG pausado con movimiento reducido y pelota estática oculta cuando hay recorrido animado.
+
+Límites: no se probó Safari/iPad físico, ni una temporada completa nueva en esta tanda. La comprobación del marcador usa un cambio controlado en el ticker, no reproduce todos los goles. El imprevisto y el cierre defensivo conservan la lógica de Claude y recibieron CSS; no se verificaron todos sus casos de juego. Audio no evaluado. La aprobación visual de Leo sigue pendiente.
+
+Capturas locales: v44-tactica-tablet.png, v44-tactica-escritorio.png y v44-cancha.png en C:/Users/Leona/.codex/visualizations/2026/11/10/01a1c798-ce7f-7ee1-a0b6-4ef308fac80a/.
+
+## Afinado solicitado por Leo — césped húmedo y fichas
+
+Añadidas fibras y grano estático al césped SVG, rocío discreto y luz rasante. Fichas con borde del segundo color del club, sombreado y reflejo superior, sin escudos nuevos. Se retiró su pulsación de escala para que se perciban como piezas estables: siguen moviéndose entre fases. Todo se genera en SVG nativo; no hay descarga de texturas ni nuevas entradas de caché, ni uso del generador aleatorio de la partida.
+
+Capturas actualizadas en v44-cancha.png y las dos vistas completas. Validación: sintaxis, caché, 11 fichas, zona v43, pelota única y movimiento reducido; sin desbordamiento a 390 px. Falta evaluación de rendimiento y apariencia en iPad físico.
+
+## Corrección de Leo: textura anterior rechazada
+
+Leo rechazó el acabado de césped procedural y fichas de la última iteración: no percibe pasto real. **No integrar ese afinado como aprobado.** La tanda anterior de animaciones se mantiene separada de esta revisión de arte.
+
+Se preparó assets/v32/cesped-opciones.png: comparación fotográfica A (césped corto), B (húmedo con rocío), C (más vivido), con vista completa y muestra cercana. Son referencias de dirección de arte generadas, no fondos finales listos para integrar (las líneas y proporciones deben conservarse desde el SVG del juego). No se modificó nuevamente la cancha en esta ronda. Pendiente elección de Leo; después producir la textura sin líneas, fichas ni texto para usarla bajo la pizarra.

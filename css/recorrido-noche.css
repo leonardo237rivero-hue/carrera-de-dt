@@ -206,3 +206,95 @@ body.noche-inmersiva #s-ofertas.noche-pregunta-clave::before{background-size:aut
 .noche-jugador-llega circle{fill:#313c36;stroke:#89968b;stroke-width:1}
 .noche-jugador-llega path{fill:var(--camiseta);stroke:var(--ribete);stroke-width:2}
 @media(max-width:760px){.noche-jugador-llega{width:44px;height:56px}}
+
+/* v41: ritmo y acentos, siempre subordinados a los datos del partido. */
+body.recorrido-noche .v40-an{border:0;border-top:1px solid #bda26555;border-radius:0;background:#0a110fe8;padding:18px 0;box-shadow:none}
+body.recorrido-noche .v40-k{font:500 11px/1.5 'Barlow',sans-serif;color:#cbb47d;letter-spacing:.12em}
+body.recorrido-noche .v40-ver{border-radius:0;font-weight:500}
+body.recorrido-noche .v40-noche{background:radial-gradient(ellipse at 60% 25%,#17221be8,#060908f5),url('../assets/v32/portada-noche.jpg') center/cover;text-align:left}
+body.recorrido-noche .v40-noche .v40-c{width:min(700px,100%);border-top:1px solid #ba9d5a77;padding:28px 0}
+body.recorrido-noche .v40-noche h1{font:600 clamp(28px,5vw,52px)/1.15 'Archivo','Barlow',sans-serif;letter-spacing:-.025em;text-shadow:none;animation:noche-titulo .65s ease both}
+body.recorrido-noche .v40-noche .v40-esc{justify-content:flex-start;gap:24px;margin:28px 0}
+body.recorrido-noche .v40-noche .v40-l{max-width:52ch;font-size:17px;line-height:1.6}
+body.recorrido-noche .v40-noche .btn{animation:none;opacity:1}
+body.recorrido-noche .v40-luces{opacity:.3;animation:none}
+body.recorrido-noche .v41-imp{background:#030706cf;backdrop-filter:blur(5px)}
+body.recorrido-noche .v41-caja{background:#0c1310;border:1px solid #c7a86655;border-top:2px solid #c7a866;border-radius:2px;color:#e9e6dc;padding:28px;box-shadow:0 30px 100px #0009;max-width:640px}
+body.recorrido-noche .v41-k{font:500 11px/1.5 'Barlow',sans-serif;color:#d3b977;letter-spacing:.14em}
+body.recorrido-noche .v41-t{font:500 clamp(20px,2.6vw,26px)/1.4 'Barlow',sans-serif;letter-spacing:0}
+body.recorrido-noche .v41-ops{gap:12px;margin-top:24px}
+body.recorrido-noche .v41-ef{color:#e2c588;font-size:16px}
+body.recorrido-noche .v14-jugada.defensa{background:radial-gradient(ellipse at 50% 30%,#16251ee8,#070b09f5)}
+body.recorrido-noche .v14-jugada.defensa .v14-jug-grito{color:#d9c28c;text-shadow:none;font:600 clamp(26px,5vw,48px)/1.2 'Archivo','Barlow',sans-serif;animation:noche-cierre .55s ease-out both}
+body.recorrido-noche .v14-jugada.defensa .v14-jug-pie{color:#d1d9cf;font-size:16px;line-height:1.5;max-width:55ch}
+body.recorrido-noche .hstat{position:relative;font-variant-numeric:tabular-nums}
+body.recorrido-noche .hstat>b{min-width:3ch;text-align:right}
+.noche-expectativa{font:500 13px/1.5 'Barlow',sans-serif;letter-spacing:.04em;color:#d9bf83;margin:8px 0}
+body.recorrido-noche #tkFeed .fd{border-radius:0;border-left:2px solid #bba264;padding:12px 14px;background:#0d1411}
+body.recorrido-noche #tkFeed .fd.g{border-left-color:#a4d9b5}
+body.recorrido-noche #tkFeed .fd.p{border-left-color:#efa397}
+body.recorrido-noche .tk-mar{font-variant-numeric:tabular-nums;border-radius:2px;display:inline-block}
+body.recorrido-noche #tkBar{transition:width .18s linear}
+@keyframes noche-titulo{from{opacity:.2;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes noche-cierre{from{opacity:.2;filter:blur(3px)}to{opacity:1;filter:none}}
+@media(max-width:620px){body.recorrido-noche .v41-caja{padding:20px}body.recorrido-noche .v40-noche .v40-esc{gap:16px}body.recorrido-noche .v40-noche .v40-esc .escudo{max-width:64px}}
+@media(prefers-reduced-motion:reduce){body.recorrido-noche :is(.v40-noche,.v40-noche *,.v41-imp,.v41-imp *,.v14-jugada.defensa,.v14-jugada.defensa *){animation:none!important;transition:none!important;filter:none}body.recorrido-noche #tkBar{transition:none}}
+
+/* v44: una sola cabecera animada (v31); aquí sólo se viste el efecto. */
+body.recorrido-noche .hstat.v31-sube{animation:noche-indicador-sube .85s ease-out}
+body.recorrido-noche .hstat.v31-baja{animation:noche-indicador-baja .85s ease-out}
+body.recorrido-noche .v31-delta{font:500 12px/1.4 'Barlow',sans-serif;top:auto;bottom:-15px}
+body.recorrido-noche .hstats:has(.v31-delta){padding-bottom:20px}
+@keyframes noche-indicador-sube{from{background:#66b58138}to{background:transparent}}
+@keyframes noche-indicador-baja{from{background:#ce6a5d38}to{background:transparent}}
+/* Propuesta A: luz y césped sin cambiar las coordenadas ni las decisiones. */
+body.noche-inmersiva #s-idea .v43-cab{margin:8px 0 24px;max-width:850px}
+body.noche-inmersiva #s-idea .v43-pasos{gap:8px;margin-bottom:18px}
+body.noche-inmersiva #s-idea .v43-pasos button{min-width:44px;min-height:44px;border:0;border-bottom:2px solid #b9ac882e;border-radius:0;font:500 13px 'Barlow',sans-serif;background:none;color:#b8beb4}
+body.noche-inmersiva #s-idea .v43-pasos li.on button{border-bottom-color:#d6ba7b;color:#f2d99d;background:linear-gradient(0deg,#d0ad641c,transparent)}
+body.noche-inmersiva #s-idea .v43-pasos li.ok button{color:#bec9b5;border-bottom-color:#bec9b577}
+body.noche-inmersiva #s-idea .v43-tit{font-size:clamp(24px,2.6vw,32px);max-width:36ch}
+body.noche-inmersiva #s-idea .v43-sub{line-height:1.6;font-size:16px;color:#c2cabf;opacity:1}
+body.noche-inmersiva #s-idea .v43-be{padding:18px 0;gap:20px;border-top:1px solid #cbb27a4d}
+body.noche-inmersiva #s-idea .v43-be b{font-weight:500;color:#dec58b}
+body.noche-inmersiva #s-idea .v43-be p{font-size:15px;line-height:1.55;color:#c9d0c5}
+body.noche-inmersiva #s-idea .v43-nav{border-top:1px solid #cbb27a33;padding-top:16px;margin-top:10px;justify-content:space-between}
+body.noche-inmersiva #s-idea .noche-pizarra{background:#09160f;box-shadow:0 16px 36px #0005,inset 0 0 0 1px #879b7622;border-radius:3px}
+body.noche-inmersiva #s-idea .noche-pizarra>rect:not(.noche-terreno):not(.noche-luz-campo),body.noche-inmersiva #s-idea .noche-pizarra>path,body.noche-inmersiva #s-idea .noche-pizarra>.linea{stroke:#d8e3c894;stroke-width:2}
+body.noche-inmersiva #s-idea :is(.noche-terreno,.noche-luz-campo){stroke:none;pointer-events:none}
+body.noche-inmersiva #s-idea .noche-pizarra g[data-jugador] circle{stroke-width:5;filter:drop-shadow(0 4px 3px #000b);animation-duration:3.8s}
+body.noche-inmersiva #s-idea .noche-pizarra g[data-jugador] text{font:500 18px 'Barlow',sans-serif;fill:#f0f1e5;paint-order:stroke fill;stroke:#0a1a10;stroke-width:3;stroke-linejoin:round}
+body.noche-inmersiva #s-idea .v43-capa{pointer-events:none}
+body.noche-inmersiva #s-idea .v43-zona{fill:#e6c779;fill-opacity:.13;stroke:#e8ce8a;stroke-opacity:.65;stroke-width:2;stroke-dasharray:5 8;rx:2}
+body.noche-inmersiva #s-idea .v43-zt{fill:#f0dda9;font:500 17px 'Barlow',sans-serif;letter-spacing:.07em;paint-order:stroke fill;stroke:#20351f;stroke-width:4}
+body.noche-inmersiva #s-idea .v43-ruta{stroke:#f3e4b8;stroke-width:3;stroke-opacity:.82;stroke-dasharray:8 8;stroke-linecap:round;stroke-linejoin:round;animation-duration:2.1s}
+body.noche-inmersiva #s-idea .v43-pel{fill:#fff8df;stroke:#152516;stroke-width:2;filter:drop-shadow(0 0 4px #f6e5b9b0)}
+body.noche-inmersiva #s-idea .noche-pizarra:has(.v43-pel)>.balon{display:none}
+/* Lectura del partido y balance: continuidad con el periódico y el banco. */
+body.recorrido-noche :is(.v42-peli,.v44-balance){background:#0b120fe8;border:0;border-top:1px solid #bda26555;border-radius:0;padding:20px 0;box-shadow:none}
+body.recorrido-noche :is(.v42-k,.v44-k){font:500 11px/1.5 'Barlow',sans-serif;letter-spacing:.12em;color:#d2b97d}
+body.recorrido-noche .v42-tabs{gap:6px;margin:18px 0}
+body.recorrido-noche .v42-tabs .pill{font:500 14px/1.4 'Barlow',sans-serif;text-transform:none;letter-spacing:0;border:0;border-bottom:2px solid transparent;border-radius:0!important;background:none;min-height:44px}
+body.recorrido-noche .v42-tabs .pill.on{border-bottom-color:#d0ad64!important;background:#d0ad6414!important;color:#efd192!important}
+body.recorrido-noche .v42-grid{gap:24px;grid-template-columns:minmax(0,260px) minmax(0,1fr)}
+body.recorrido-noche .v42-tit{font:600 19px/1.35 'Archivo',sans-serif;margin:6px 0 12px}
+body.recorrido-noche .v42-lee{line-height:1.65;color:#d3d9cf}
+body.recorrido-noche .v44-chip{border-radius:0;background:#ffffff05;padding:8px 12px;font:400 15px/1.5 'Barlow',sans-serif;border:1px solid #bda26533}
+body.recorrido-noche .v44-chip.sube{color:#a4d9b5;border-bottom-color:#a4d9b580}
+body.recorrido-noche .v44-chip.baja{color:#efa397;border-bottom-color:#efa39780}
+@media(max-width:640px){body.recorrido-noche .v42-grid{grid-template-columns:1fr}body.recorrido-noche .v42-mapa{max-width:300px;margin:auto}body.noche-inmersiva #s-idea .v43-be{gap:12px}body.noche-inmersiva #s-idea .noche-pizarra{margin:12px 0}}
+@media(prefers-reduced-motion:reduce){body.recorrido-noche .hstat b[data-final]{position:relative;visibility:hidden}body.recorrido-noche .hstat b[data-final]::after{content:attr(data-final);position:absolute;inset:0;visibility:visible}body.recorrido-noche .v31-delta{animation:none!important;opacity:1;transform:none}body.noche-inmersiva #s-idea :is(.v43-capa *,.noche-pizarra g[data-jugador] circle){animation:none!important;transition:none!important}body.recorrido-noche .v42-ruta{animation:none!important}}
+.noche-revela{position:relative}
+.noche-revela>.noche-expectativa{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;margin:0;padding:8px;background:#0b120fe8;pointer-events:none;z-index:1}
+.lec-chips>.noche-revela-contenido{display:flex;flex-wrap:wrap;gap:inherit}
+/* Césped húmedo: fibras y reflejos estáticos, fichas con borde y luz rasante. */
+body.noche-inmersiva #s-idea .noche-pizarra{background:linear-gradient(140deg,#183127,#07130c);padding:0;border:1px solid #758b6538;box-shadow:0 18px 48px #0007,inset 0 1px #c4d5a921}
+body.noche-inmersiva #s-idea :is(.noche-hierba,.noche-humedad){stroke:none!important;pointer-events:none}
+body.noche-inmersiva #s-idea .noche-pizarra g[data-jugador] circle{animation:none;filter:none}
+body.noche-inmersiva #s-idea .noche-pizarra .noche-ficha-sombra{fill:#020a05;opacity:.6;filter:blur(2px);stroke:none}
+body.noche-inmersiva #s-idea .noche-pizarra .noche-ficha-base{stroke:var(--ribete);stroke-width:3;filter:drop-shadow(0 1px 1px #000b)}
+body.noche-inmersiva #s-idea .noche-pizarra .noche-ficha-brillo{stroke:#fff;stroke-opacity:.28;stroke-width:1}
+body.noche-inmersiva #s-idea .noche-pizarra .noche-ficha-reflejo{fill:none;stroke:#fff;stroke-opacity:.5;stroke-width:1.2;stroke-linecap:round}
+body.noche-inmersiva #s-idea .noche-pizarra g[data-jugador] text{font-size:17px;stroke-width:3.5;stroke-opacity:.85;letter-spacing:.025em}
+body.noche-inmersiva #s-idea .v43-zona{fill-opacity:.08;stroke-opacity:.55}
+body.noche-inmersiva #s-idea .v43-zt{fill:#f0e4be}

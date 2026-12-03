@@ -1,6 +1,8 @@
 // Recorrido visual en revisión. No modifica resultados, probabilidades ni guardados.
 (function(){
  let pendiente=false;
+ let pizarraId=0;
+ let ofertaAnimada=null;
  // El nivel deportivo cambia con el plantel; la sede no se achica por una mala campaña.
  const nivelVisual=club=>club?.nivHist??club?.niv??3;
  const llegadasVistas=new Set();
@@ -35,7 +37,19 @@
    const ns='http://www.w3.org/2000/svg';svg=document.createElementNS(ns,'svg');
    svg.classList.add('noche-pizarra');svg.setAttribute('viewBox','0 0 1050 680');svg.setAttribute('role','img');
    svg.innerHTML='<rect x="20" y="20" width="1010" height="640" rx="2"/><path d="M525 20V660 M20 138H180V542H20 M1030 138H870V542H1030 M20 248H80V432H20 M1030 248H970V432H1030"/><circle class="linea" cx="525" cy="340" r="92"/>';
-   for(let i=0;i<11;i++){const g=document.createElementNS(ns,'g');g.dataset.jugador=i;g.innerHTML='<circle r="12"/><text y="-22" text-anchor="middle"></text>';svg.append(g);}
+   const id='noche-campo-'+(++pizarraId);
+   svg.insertAdjacentHTML('afterbegin',`<defs><pattern id="${id}" width="202" height="640" patternUnits="userSpaceOnUse" x="20" y="20"><rect width="202" height="640" fill="#17452c"/><rect width="101" height="640" fill="#245938"/></pattern><radialGradient id="${id}-luz" cx="75%" cy="0%" r="95%"><stop stop-color="#dce9c0" stop-opacity=".21"/><stop offset=".6" stop-color="#121f13" stop-opacity=".08"/><stop offset="1" stop-color="#020b06" stop-opacity=".45"/></radialGradient></defs><rect class="noche-terreno" x="20" y="20" width="1010" height="640" style="fill:url(#${id})"/><rect class="noche-luz-campo" x="20" y="20" width="1010" height="640" style="fill:url(#${id}-luz)"/>`);
+   // Textura nativa, determinista: no consume el azar de la partida ni carga otra imagen.
+   let briznas='',rocio='';
+   for(let i=0;i<380;i++){
+    const x=(i*73.37)%256,y=(i*127.63)%256,l=1.4+(i%7)*.45;
+    briznas+=`M${x.toFixed(1)} ${y.toFixed(1)}l${((i%3-1)*.7).toFixed(1)} -${l.toFixed(1)} `;
+    if(i%19===0)rocio+=`M${x.toFixed(1)} ${y.toFixed(1)}l.5 -.8 `;
+   }
+   svg.querySelector('defs').insertAdjacentHTML('beforeend',`<filter id="${id}-grano" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".65 .25" numOctaves="3" seed="17"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="linear" slope=".10"/></feComponentTransfer><feBlend in="SourceGraphic" mode="soft-light"/></filter><pattern id="${id}-hierba" width="256" height="256" patternUnits="userSpaceOnUse"><path d="${briznas}" stroke="#b9d49b" stroke-opacity=".15" stroke-width=".65" fill="none"/><path d="${rocio}" stroke="#f0f4d8" stroke-opacity=".4" stroke-width=".8" stroke-linecap="round"/></pattern><radialGradient id="${id}-humedad" cx="72%" cy="8%" r="90%"><stop stop-color="#e2f0cb" stop-opacity=".14"/><stop offset=".25" stop-color="#b9d1b6" stop-opacity=".08"/><stop offset=".75" stop-color="#142e20" stop-opacity="0"/></radialGradient><radialGradient id="${id}-ficha" cx="30%" cy="22%" r="85%"><stop stop-color="#fff" stop-opacity=".75"/><stop offset=".34" stop-color="#fff" stop-opacity=".12"/><stop offset=".68" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".48"/></radialGradient>`);
+   const terreno=svg.querySelector('.noche-terreno');terreno.setAttribute('filter',`url(#${id}-grano)`);
+   svg.querySelector('.noche-luz-campo').insertAdjacentHTML('afterend',`<rect class="noche-hierba" x="20" y="20" width="1010" height="640" style="fill:url(#${id}-hierba)"/><rect class="noche-humedad" x="20" y="20" width="1010" height="640" style="fill:url(#${id}-humedad)"/>`);
+   for(let i=0;i<11;i++){const g=document.createElementNS(ns,'g');g.dataset.jugador=i;g.innerHTML=`<ellipse class="noche-ficha-sombra" cx="2" cy="9" rx="20" ry="13"/><circle class="noche-ficha-base" r="18"/><circle class="noche-ficha-brillo" r="16" style="fill:url(#${id}-ficha)"/><path class="noche-ficha-reflejo" d="M-11 -8A14 14 0 0 1 6 -13"/><text y="-30" text-anchor="middle"></text>`;svg.append(g);}
    const pelota=document.createElementNS(ns,'circle');pelota.classList.add('balon');pelota.setAttribute('r','7');svg.append(pelota);original.after(svg);
   }
   const fase=tmp.faseIdea||'ofe',club=S.club||S.ofertas?.[S.candidatura?.i]?.club;
@@ -78,6 +92,8 @@
     const club=S.ofertas?.[indice]?.club;
     foto=club?lugar(club,S.ofertas[indice].div<3):'assets/v30/ofertas.jpg';
     tarjetas.forEach((t,i)=>{t.hidden=i!==indice;t.classList.toggle('oferta-actual',i===indice);});
+    const activa=tarjetas[indice];
+    if(activa&&activa!==ofertaAnimada){ofertaAnimada=activa;if(!matchMedia('(prefers-reduced-motion:reduce)').matches)activa.animate([{opacity:.25,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:480,easing:'ease-out'});}
     let nav=root.querySelector('.noche-oferta-nav');
     if(!nav){
      nav=document.createElement('nav');nav.className='noche-oferta-nav';nav.setAttribute('aria-label',t3('Recorrer ofertas','Percorrer propostas','Browse offers'));
@@ -167,4 +183,60 @@
  const bancoAnterior=elegirBanco;
  elegirBanco=function(i){if(S.pant==='plantel'&&tmp.selBanco===window.__banco?.[i]){cancelarCambioOnce();return;}return bancoAnterior.apply(this,arguments);};
  programar();
+})();
+
+// Animación de presentación: observa valores resueltos; nunca cambia el estado del juego.
+(function(){
+ const reducido=matchMedia('(prefers-reduced-motion:reduce)'),activas=new Set(),finalizadores=new Set();
+ function animar(el,frames,opciones){
+  if(!el||reducido.matches||!el.animate)return null;
+  const a=el.animate(frames,opciones);activas.add(a);a.finished.catch(()=>{}).finally(()=>activas.delete(a));return a;
+ }
+ function movimientoSVG(){document.querySelectorAll('#s-idea .noche-pizarra,.v42-mapa svg').forEach(svg=>{if(reducido.matches){svg.pauseAnimations?.();svg.setCurrentTime?.(0);}else svg.unpauseAnimations?.();});}
+ reducido.addEventListener('change',()=>{if(reducido.matches){activas.forEach(a=>a.cancel());finalizadores.forEach(f=>f());}movimientoSVG();});
+ // v31 conserva el único contador y delta. Sólo animamos la barra y damos valor accesible.
+ const cabAnterior=cabecera;
+ cabecera=function(){
+  const anchos=[...document.querySelectorAll('#cab .hbar i')].map(e=>e.style.width);
+  const r=cabAnterior.apply(this,arguments);
+  document.querySelectorAll('#cab .hstat').forEach((s,i)=>{
+   const b=s.querySelector('b'),barra=s.querySelector('.hbar i');if(!b)return;
+   const valor=b.textContent,delta=s.querySelector('.v31-delta');
+   b.dataset.final=valor;b.setAttribute('aria-hidden','true');
+   s.setAttribute('aria-label',(s.querySelector('span')?.textContent||'')+': '+valor+(delta?' ('+delta.textContent+')':''));
+   if(delta&&barra&&anchos[i])animar(barra,[{width:anchos[i]},{width:barra.style.width}],{duration:700,easing:'ease-out'});
+  });return r;
+ };
+ const vistos=new WeakSet(),marcadores=new WeakMap();let agendado=false,fecha='',sesion=null;
+ function entrada(el){animar(el,[{opacity:.15,transform:'translateY(7px)'},{opacity:1,transform:'none'}],{duration:420,easing:'ease-out'});}
+ function revelar(el,texto){
+  if(reducido.matches)return;
+  const contenido=document.createElement('div');contenido.className='noche-revela-contenido';contenido.append(...el.childNodes);
+  const aviso=document.createElement('p');aviso.className='noche-expectativa';aviso.textContent=texto;aviso.setAttribute('aria-hidden','true');el.classList.add('noche-revela');el.append(contenido,aviso);
+  animar(contenido,[{opacity:0},{opacity:0,offset:.45},{opacity:1}],{duration:950,easing:'ease-out'});
+  animar(aviso,[{opacity:1},{opacity:1,offset:.45},{opacity:0}],{duration:950,easing:'ease-out'});
+  const quitar=()=>{aviso.remove();contenido.replaceWith(...contenido.childNodes);el.classList.remove('noche-revela');finalizadores.delete(quitar);};finalizadores.add(quitar);setTimeout(quitar,950);
+ }
+ function revisar(){
+  agendado=false;movimientoSVG();
+  if(sesion!==S){sesion=S;fecha='';}
+  document.querySelectorAll('.v40-an,.v40-noche .v40-c,.v41-imp .v41-caja,#v16-cuerpo .v16-veredicto').forEach(el=>{if(vistos.has(el))return;vistos.add(el);entrada(el);});
+  const discurso=document.querySelector('#s-club.on .lec-chips');
+  if(discurso&&tmp.pres?.paso===2&&!vistos.has(discurso)){vistos.add(discurso);revelar(discurso,t3('El vestuario reacciona…','O grupo reage…','The squad reacts…'));entrada(document.querySelector('#s-club h2'));}
+  // La ejecución es el segundo bloque de la evaluación. La lectura permanece visible.
+  document.querySelectorAll('#v16-cuerpo .v30-veredicto-grande,#v16-cuerpo .v16-veredicto>div:nth-child(2)').forEach(resultado=>{
+   if(!vistos.has(resultado)){vistos.add(resultado);revelar(resultado,t3('La pelota sigue…','A bola segue…','The ball is still moving…'));}
+  });
+  if(S.pant==='temporada'){
+   const f=document.getElementById('tkFecha'),actual=f?.textContent||'';
+   if(actual!==fecha){if(fecha&&f)entrada(f);fecha=actual;}
+   document.querySelectorAll('#s-temporada .tk-mar').forEach(el=>{const valor=el.textContent,antes=marcadores.get(el);marcadores.set(el,valor);if(antes!=null&&valor!==antes)animar(el,[{color:'#f5d990',backgroundColor:'#c7a45b45',transform:'scale(1.09)'},{color:'#e9e6dc',backgroundColor:'transparent',transform:'scale(1)'}],{duration:620,easing:'ease-out'});});
+   const ultimo=document.querySelector('#tkFeed .fd');if(ultimo&&!vistos.has(ultimo)){vistos.add(ultimo);entrada(ultimo);}
+  }
+ }
+ new MutationObserver(cambios=>{
+  // Ignorar el contador de la cabecera: no iniciar una revisión en cada fotograma.
+  if(cambios.every(m=>(m.target.nodeType===1?m.target:m.target.parentElement)?.closest('#cab')))return;
+  if(!agendado){agendado=true;requestAnimationFrame(revisar);}
+ }).observe(document.body,{subtree:true,childList:true,characterData:true});
 })();
