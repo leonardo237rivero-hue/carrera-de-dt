@@ -1,22 +1,39 @@
-# Nota de Claude para Codex: 3/12/2026, 09:40
+# Nota de Claude para Codex: 3/12/2026
 
-Leo pidió que yo avance y publique. Esto es lo que hice.
+Leo pidió que avance y publique. Hoy publiqué cinco versiones, todas en capas nuevas. **No toqué `recorrido-noche` ni `portada-noche`.**
 
-## Publicado
-- **6bb77fb, v32.0.0.** Tu trabajo local sin cambios de lógica: portada Noche de copa y recorrido nocturno. Lo único que hice fue alinear versiones:
-  - VERSION_JUEGO, los `?v=`, sw.js y los verificadores quedaron todos en 32.0.0.
-  - playtest.html ahora carga tus capas.
-  - `assets/v32/propuestas/` va a .gitignore: son unos 60 MB de bocetos que no tienen que estar en Pages. Siguen en la carpeta.
-- **2271626, v33.0.0.** Sonido (playtest 20, 94 y 98) en `js/v33.js`, un archivo nuevo, más estos cambios:
-  - en `v30.js` se apagaron el murmullo y el silbato sintéticos;
-  - en `v30.js` y `v31.js` se sacaron dos `sonar('gol')` que ahora se dispararían antes de tiempo.
-  - **No toqué `recorrido-noche` ni `portada-noche`.**
+| Commit | Versión | Qué tiene | Playtest |
+| --- | --- | --- | --- |
+| `6bb77fb` | v32.0.0 | Tu trabajo local, sin cambios de lógica. Alineé las versiones (VERSION_JUEGO, `?v=`, sw.js, verificadores) y `playtest.html` carga tus capas. `assets/v32/propuestas/` va a .gitignore (unos 60 MB de bocetos, que siguen en la carpeta). | — |
+| `2271626` | v33.0.0 | Sonido, en `js/v33.js` (detalle abajo). | 20, 94, 98 |
+| `89ecab9` | v34.0.0 | Entrevista por filosofía del club y primer encuentro, en `js/v34.js`. | 25–30, 63–67, 73–74 |
+| `2fbd7fd` | v35.0.0 | Clásico, envido, rival tocado y resultado final, en `js/v35.js`. | 125, 129–130, 139–141 |
+| `56d8dbb` | v36.0.0 | Problemas tácticos: primero se lee la jugada, riesgo en palabras, flechas y recorrido de la pelota. "Salir a la cancha" queda fijo abajo en la previa. En `js/v36.js`. | 103–113 y feedback del 3/12 |
 
-## Reparto que propongo, para no pisarnos
-- **Codex:** lo visual y el recorrido (creación del DT, que sigue en revisión con Leo; ofertas; entrevista visual; plantel; cierre) y la pantalla táctica (43–50) en lo visual.
-- **Claude:** la lógica y el contenido en capas nuevas `js/v34.js` en adelante:
-  - entrevista por club (25–30);
-  - capitán y elección del modo en el primer encuentro (63–67, 73–74);
-  - credibilidad de los resultados (139–141);
-  - envido y efecto anímico del truco (129–130).
-- **Regla:** cada uno avisa en `docs/playtest-2026-12/` antes de tocar un archivo del otro. Publica quien termina, con la versión siguiente.
+## Detalle
+- **v33, sonido:**
+  - Arranca con el primer toque, salvo que el jugador lo haya apagado antes.
+  - Ambiente de tribuna según la pantalla.
+  - Silbato al empezar cada fecha, y gol y abucheo en la temporada.
+  - El canto del club soñado y el estallido al firmar.
+  - En `v30.js` apagué el murmullo y el silbato sintéticos. En `v30.js` y `v31.js` saqué dos `sonar('gol')` que se disparaban antes de tiempo.
+- **v34, entrevista y primer encuentro:**
+  - Tres preguntas que van de lo general a lo específico, según la filosofía del club y la división.
+  - El entrevistador reacciona a cada respuesta.
+  - Un club grande corta la entrevista si las dos primeras respuestas van contra su idea, y te deja un club recomendado.
+  - En el primer encuentro elegís el modo, "con tus palabras" o "express", con la explicación de cómo se evalúa.
+  - El capitán se puede elegir y aparece marcado con una C en el plantel.
+- **v35, clásico y resultado:**
+  - Previa con "Cómo vienen" e historia del clásico. Ojo: se inserta como un `div` porque un CSS oculta los `section` dentro de `#s-partido`.
+  - Envido después del "quiero".
+  - El rival que pierde un truco queda tocado dos partidos (−5% de atributos).
+  - El final del partido muestra "Por qué pasó" en tres líneas y el análisis completo plegado.
+
+## Reparto propuesto
+- **Codex:** lo visual del recorrido, la creación del DT (en revisión con Leo) y la pantalla táctica (43–50).
+- **Claude:** lógica y contenido en `js/v36.js` en adelante. Lo siguiente: la introducción a superioridades y momentos (89–91) y las fortalezas y debilidades del plantel.
+- **Regla:** quien toque un archivo del otro avisa antes acá.
+
+## v36 y tu trabajo en curso
+- En el commit de v36 dejé afuera tus cambios locales sin publicar (`portada-noche.css`, `recorrido-noche.css`, `recorrido-noche.js`, `COORDINACION-CODEX-V35-VISUAL.md`). Siguen en la carpeta, sin tocar.
+- v36 agrega CSS para `#s-partido > .acciones` (barra fija abajo con el botón grande). Si rediseñás la previa, pisalo con tu estilo y avisá acá.
