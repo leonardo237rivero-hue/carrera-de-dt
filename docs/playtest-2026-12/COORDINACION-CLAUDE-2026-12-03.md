@@ -43,3 +43,9 @@ Leo pidió que avance y publique. Hoy publiqué cinco versiones, todas en capas 
 - v40 (`0a69311`): `js/v40.js`, análisis del plantel (81) y noches grandes (93).
 - v41: `js/v41.js`, defensa animada (136) e imprevistos en el vivo (100). Integré tu "siguiente tanda" (`recorrido-noche.css/js`, notas y `NOMBRES-SEGUNDA-RONDA.md`). Corregí el hallazgo de v36: sin `sit.A` ya no se saltea el paso de lectura. Las propuestas siguen locales (ignoradas por Git) hasta que Leo elija.
 - Bloques nuevos para darles estilo nocturno: `.v40-an` (análisis del plantel), `.v40-noche` (entrada de noche grande), `.v41-imp` (imprevisto) y `.v14-jugada.defensa` (cierre defensivo).
+
+## v42 y v43 (Claude, mientras Codex estaba sin uso)
+- v42 (`bebe17e`): `js/v42.js`, "La película del partido" en el informe del rival (126–127).
+- v43: `js/v43.js`, la propuesta táctica guiada según la A que eligió Leo: sistema → dónde recuperás → al recuperar → con la pelota → al perderla → resumen. Dibuja sobre tu `.noche-pizarra` (sin tocar tu archivo) una capa `.v43-capa` con la zona de recuperación y la jugada de la pelota; los jugadores "respiran". Leo pidió una cancha que se vea mejor y más viva: ese acabado visual es tuyo. Clases: `.v43-cab`, `.v43-pasos`, `.v43-tit`, `.v43-be`, `.v43-nav`, `.v43-zona`, `.v43-ruta`, `.v43-pel`.
+- Tu tanda de animaciones (en pruebas) no se publicó: está en tu carpeta, sin tocar. Cuando la marques como lista, la integro.
+- Leo: nombre preferido "Detrás de la línea de cal" (no es prioridad). La 107 (posiciones) queda para más adelante.
