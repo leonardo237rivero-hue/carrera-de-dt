@@ -229,7 +229,6 @@ if(typeof confirmarIdea==='function'){
    const [c1,c2]=o.club.c;root.style.setProperty('--c1',c1);root.style.setProperty('--c2',c2);
    if(S.candidatura&&S.candidatura.aprobada){
     const t=root.querySelector('h2.disp');if(t&&!root.querySelector('.v30-sello'))t.insertAdjacentHTML('beforebegin',`<div class="v30-sello">${t3('¡Te eligieron!','Escolheram você!','They picked you!')}<small>${esc(o.club.n)} · ${t3('poné tu firma','assine','sign here')}</small></div>`);
-    if(typeof sonar==='function')try{sonar('gol');}catch(e){}
     root.querySelectorAll('button.btn.sec').forEach(b=>{if(/entrevistaDT/.test(b.getAttribute('onclick')||''))b.outerHTML=`<button class="btn sec" onclick="rechazarPropuestaV30()">${t3('Rechazar y ver otros clubes','Recusar e ver outros clubes','Decline and see other clubs')}</button>`;});
    }else if(!S.candidatura&&(S.rechazos||[]).some(r=>r.club===o.club.n)){
     const rec=sumarRecomendado(o,'');
@@ -362,6 +361,7 @@ function silbato(n){
 window.silbatoV30=silbato;
 let murmullo=null;
 function murmulloTemporada(on){
+ if(window.__sonidoV33)on=false;
  const c=ctx30();
  if(!on||!c){if(murmullo){try{murmullo.g.gain.setTargetAtTime(0,murmullo.c.currentTime,.3);const m=murmullo;setTimeout(()=>{try{m.s.stop();}catch(e){}},900);}catch(e){}murmullo=null;}return;}
  if(murmullo)return;
@@ -379,7 +379,7 @@ if(typeof tickerSiguiente==='function'){
  const _ts=tickerSiguiente;
  tickerSiguiente=function(){
   const antes=S&&S.temp?S.temp.j:null;const r=_ts.apply(this,arguments);
-  try{if(S.pant==='temporada'){murmulloTemporada(true);if(S.temp&&S.temp.j!==antes&&Date.now()-(window.__v30pito||0)>5000){window.__v30pito=Date.now();silbato(S.temp.j%2?1:3);}}}catch(e){}
+  try{if(S.pant==='temporada'){murmulloTemporada(true);if(!window.__sonidoV33&&S.temp&&S.temp.j!==antes&&Date.now()-(window.__v30pito||0)>5000){window.__v30pito=Date.now();silbato(S.temp.j%2?1:3);}}}catch(e){}
   return r;
  };
 }

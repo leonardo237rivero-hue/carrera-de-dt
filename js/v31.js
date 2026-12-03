@@ -122,7 +122,6 @@ function presentarOfertas(root){
   const marca=document.createComment('sueno');sueno.after(marca);
   lista.before(sueno);sueno.classList.add('v31-suenio-arriba');
   sueno.insertAdjacentHTML('afterbegin',`<span class="v31-suenio-tag">${t3('PRIMERO, TU SUEÑO','PRIMEIRO, SEU SONHO','FIRST, YOUR DREAM')}</span>`);
-  if(typeof sonar==='function')try{sonar('gol');}catch(e){}
   vac.forEach(v=>v.style.animationDelay=`calc(2.4s + ${v.style.getPropertyValue('--k')} * .55s)`);
   setTimeout(()=>{if(!sueno.isConnected)return;sueno.classList.remove('v31-suenio-arriba');const t=sueno.querySelector('.v31-suenio-tag');if(t)t.textContent=t3('TU SUEÑO · TODAVÍA NO','SEU SONHO · AINDA NÃO','YOUR DREAM · NOT YET');marca.replaceWith(sueno);sueno.style.animation='v31sube .7s ease both';},2300);
  }
