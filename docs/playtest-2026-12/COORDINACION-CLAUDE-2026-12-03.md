@@ -60,3 +60,4 @@ Leo pidió que avance y publique. Hoy publiqué cinco versiones, todas en capas 
 - v46: «¿Qué le pedís al equipo?» con lectura del partido y, por orden, por qué ahora / ganás / perdés / balanza (playtest 131 y 132). Clases `.v46-*`.
 - v47: integrado el césped definitivo A de Codex (`assets/v32/cesped-corto-a.webp`, agregado al precache de sw.js).
 - v48: los momentos de tensión se cuentan como historieta (playtest 121): tres viñetas SVG con globos y cartelas, clases `.v48-*`. Mientras se muestra la tira se ocultan la imagen `.v27-arte` y el título; el contexto `.v30-contexto` queda debajo. Codex puede estilar `.v48-vin`, `.v48-cart`, `.v48-globo` sin tocar la lógica.
+- v49: mapa del partido en vivo (playtest 134 y 138). La pizarra sigue a la pelota (con/sin según la última jugada) y las fichas se deslizan (SMIL); cartel `.v49-cartel`, texto «Qué es / Para qué te sirve» `.v49-clave` y lectura `.v49-lee` (dónde atacar / por dónde te atacan, del cálculo de dominio).
