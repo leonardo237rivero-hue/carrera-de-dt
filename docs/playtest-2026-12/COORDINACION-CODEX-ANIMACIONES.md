@@ -1,4 +1,38 @@
-# Codex — relieve cenital, historieta y clásico
+# Codex — cierre de pendientes y calidad en tablet
+
+**Lista para revisión — 5 de diciembre de 2026.** `git pull --ff-only` sobre v50 (`15dfbdf`). Durante la pasada Claude publicó v51 (`0fbcba2`); la verificación final incluye sus indicadores explicables. Sin commit ni push. Sólo se modificaron `css/recorrido-noche.css`, `js/recorrido-noche.js` y esta nota. No hay assets nuevos ni cambios de caché necesarios.
+
+## 1. Pendientes del playtest
+
+| Ítem | Estado comprobado | Resolución |
+| --- | --- | --- |
+| 005 · dos banners en creación | Resuelto en lo publicado; cabecera afinada en esta tanda | Los seis pasos usan una sola ambientación. `.v31-banner` está oculto y `.cine-masthead` no tiene foto. El fondo inicial sigue siendo `ofertas.jpg` (barrio a estadio); al elegir club pasa a su cancha. La cabecera queda en unos 62 px, sin contar una segunda imagen. |
+| 061 · cancha arriba y abajo en primer encuentro | Resuelto en lo publicado; espaciado afinado | `.v14-escena-fondo` está oculto; `.v14-escena.practica` conserva la información del lugar, no una segunda foto. Se reducen cabecera, separación de `.v14-mesa` y fila de llegada. La escena única queda de fondo. |
+| 078 · imagen recurrente de pretemporada | Resuelto en lo publicado | `#s-plantel > .escena-club.inicio-temporada` y el banner extra están ocultos. La instalación funciona como fondo tenue; no ocupa otra sección antes de los jugadores. |
+| 080 · flujo del plantel | Completado para revisión | El análisis `.v40-an` queda en un desplegable `.noche-analisis`, con título y veredicto originales visibles. El contenido no se elimina ni se recalcula. Banco y cancha aparecen antes, juntos; cancha de hasta 390 px, lista de hasta 300 px y ficha más compacta. Vínculos en dos columnas. El análisis sigue accesible mediante teclado y toque. |
+| 085 · reemplazo directo | Verificado en pretemporada; extendido al receso | Tocar suplente y tocar ficha del titular compatible sustituye sin modal. El wrapper visual antes sólo cubría `plantel`; ahora también cubre `club` cuando hay `.gestion-editorial`. Se conserva `reemplazar`, sus validaciones y el estado del once. Seleccionar primero al titular mantiene el selector en línea. No se modifica `edicion.js`. |
+| 115 · mitad de temporada demasiado grande | Completado para revisión | La gestión de `#s-club` recibe los mismos límites que el plantel. Balance con cifras y etiquetas compactas, ficha y vínculos reducidos. El parte físico conserva el desplegable de Claude. En tablet la cancha acompaña el desplazamiento, sin cubrir el banco. |
+
+## 2. Pasada final de calidad en tablet
+
+Edge local, viewport **1024 × 768** y **768 × 1024**, entrada táctil emulada y movimiento reducido. No es una prueba en hardware físico ni en Safari/iPadOS.
+
+**40 estados, sin fallos en la pasada final:** portada; los seis pasos de creación; ofertas; entrevista inicial y pregunta clave; propuesta táctica; firma tras el veredicto; primer encuentro; plantel; plan; temporada; receso; partido en vivo; entretiempo; cierre de una temporada simulada. Inspección de capturas completas y contactos de ambas orientaciones.
+
+- Sin desborde horizontal detectado en las pantallas activas. Las acciones finales habilitadas dentro de `.acciones` se desplazaron a la vista y se comprobó mediante hit testing que no estuvieran tapadas.
+- Cuatro sustituciones reales mediante `tap`: pretemporada y mitad de temporada en las dos orientaciones. Se verificó que el nombre del suplente apareciera en el puesto elegido y que no existiera `.selector-once` modal.
+- El receso mantiene sus datos y acciones; no se modificó la simulación para conseguir un resultado visual.
+- El cierre tenía el texto de `.noche-balance` y del balance anual pegado al borde. Se agregaron márgenes interiores al hero, comunicado y `.v44-balance` sin tocar el periódico ni el contenido de Claude.
+- La cancha de entretiempo queda limitada a 390 px en tablet; las órdenes y el editor permanecen disponibles al desplazar.
+- Sin errores de JavaScript registrados. `node --check js/recorrido-noche.js`, `git diff --check` de los archivos propios y `node herramientas/verificar-cache.js`: correctos (86 scripts/estilos).
+
+**Pendientes de archivos de Claude:** no se detectó un bloqueo de interfaz que requiera editar sus archivos en esta pasada. La espera de 2,6 s de `.v31-delib` se respetó antes de revisar la firma. No se cambió su temporización ni la lógica del veredicto.
+
+**Evidencia local:** `assets/v32/propuestas/revision-tablet-v50/` contiene capturas completas, seis hojas de contacto y `report.json`. Es el directorio de propuestas ignorado por Git; no hace falta publicarlo en el juego. Script reproducible local: `C:/Users/Leona/.codex/visualizations/2026/11/10/01a1c798-ce7f-7ee1-a0b6-4ef308fac80a/auditar-tablet-v50-final.cjs`. Las pruebas cargan fixtures en un contexto aislado de navegador, sin modificar las partidas de Leo.
+
+La tanda está lista para integrar y mostrarle a Leo; esto no sustituye su aprobación estética.
+
+## Historial — relieve cenital, historieta y clásico
 
 **Lista para revisión — 3 de diciembre de 2026.** Pull inicial sobre v48 (`6803d92`). Durante el trabajo Claude publicó v49 (`c250090`); las capturas y la última prueba incluyen su nueva lectura del partido. Sólo se editaron nuestros archivos: `css/recorrido-noche.css`, `js/recorrido-noche.js`, arte y documentación propia. Sin commit ni push; integra Claude.
 

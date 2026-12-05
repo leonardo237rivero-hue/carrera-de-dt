@@ -354,3 +354,39 @@ body.recorrido-noche #s-partido[data-fase="vivo"]>#vvPanel{grid-area:panel}
 @media(max-width:900px){body.recorrido-noche #s-partido.on[data-fase="vivo"]{grid-template-columns:minmax(0,1fr);grid-template-areas:'score' 'controls' 'feed' 'read' 'panel';gap:16px;padding-top:24px}body.recorrido-noche #s-partido[data-fase="vivo"] .banco-lectura :is(.pizarra-partido,.zonas){max-height:250px}body.recorrido-noche #s-partido[data-fase="vivo"]>.relato-editorial{min-height:150px;max-height:260px}}
 @media(max-width:480px){body.recorrido-noche #s-partido[data-fase="vivo"] .marcador-club{flex-direction:column;font-size:14px;text-align:center}body.recorrido-noche #s-partido[data-fase="vivo"] .marcador-club.visitante{flex-direction:column-reverse}body.recorrido-noche .v48-tira{gap:18px}}
 @media(prefers-reduced-motion:reduce){body.noche-inmersiva #s-idea .noche-pizarra g[data-jugador]{transition:none!important}}
+
+/* Cierre tablet: 005/061/078, una sola ambientación; 080/115, gestión compacta. */
+body.noche-inmersiva:has(:is(#s-identidad,#s-plantel,#s-club).on) #cab .cine-masthead{padding-block:8px}
+body.noche-inmersiva:has(:is(#s-plantel,#s-club).on) #cab .hstats{padding-block:8px}
+body.noche-inmersiva .noche-analisis{margin:12px 0;border:0;border-block:1px solid #c5aa7133;background:#0b110ed9}
+body.noche-inmersiva .noche-analisis>summary{padding:12px 8px;min-height:44px;font:500 14px/1.5 'Barlow',sans-serif;color:#ddc186;cursor:pointer}
+body.noche-inmersiva .noche-analisis .v40-an{margin:0;padding:12px;border:0}
+body.noche-inmersiva #s-plantel .noche-cantera{padding:8px 0;margin-top:12px}
+body.noche-inmersiva :is(#s-plantel,#s-club) .gestion-editorial{grid-template-columns:minmax(260px,1fr) minmax(280px,380px);gap:24px;margin-top:20px}
+body.noche-inmersiva :is(#s-plantel,#s-club) :is(.gestion-banco,.gestion-cancha){min-width:0}
+body.noche-inmersiva :is(#s-plantel,#s-club) .cancha-cuaderno{max-height:390px;width:100%}
+body.noche-inmersiva :is(#s-plantel,#s-club) .pizarra-rotulo{padding:8px 12px}
+body.noche-inmersiva :is(#s-plantel,#s-club) .lista-personas{max-height:300px;overscroll-behavior:contain}
+body.noche-inmersiva :is(#s-plantel,#s-club) .persona-fila{padding:8px;min-height:64px;gap:10px;grid-template-columns:42px minmax(0,1fr) 32px}
+body.noche-inmersiva :is(#s-plantel,#s-club) .persona-datos>b{font-size:16px;line-height:1.3;overflow-wrap:anywhere}
+body.noche-inmersiva :is(#s-plantel,#s-club) .persona-datos>small{margin:3px 0;font-size:12px;line-height:1.4}
+body.noche-inmersiva :is(#s-plantel,#s-club) .cine-posicion{width:40px;min-height:44px;font-size:12px}
+body.noche-inmersiva :is(#s-plantel,#s-club) .ficha-persona{padding:12px 0;margin-top:12px;gap:12px}
+body.noche-inmersiva :is(#s-plantel,#s-club) .ficha-persona h3{font-size:20px;overflow-wrap:anywhere}
+body.noche-inmersiva :is(#s-plantel,#s-club) .gd-vinculos{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px;margin:14px 0}
+body.noche-inmersiva :is(#s-plantel,#s-club) .gd-vinculos label{font-size:12px;line-height:1.4;min-width:0}
+body.noche-inmersiva #s-club .v30-parada-balance{padding:8px;gap:6px}
+body.noche-inmersiva #s-club .v30-parada-balance>div{padding:6px 8px;border:0;border-left:1px solid #c5aa7144;border-radius:0;font-size:13px}
+body.noche-inmersiva #s-club .v30-parada-balance b{font-size:18px}
+body.noche-inmersiva #s-club .parada-est>div{min-width:0;overflow-wrap:anywhere}
+body.noche-inmersiva #s-club[data-escena-noche=vestuario] .noche-llegada{padding-bottom:10px;margin:0}
+body.noche-inmersiva #s-club[data-escena-noche=vestuario] .v14-mesa{margin-bottom:12px}
+body.noche-inmersiva #s-resolucion .noche-balance{padding-inline:clamp(20px,4vw,48px);max-width:680px;box-sizing:border-box}
+body.noche-inmersiva #s-resolucion :is(.noche-comunicado,.v44-balance){padding-inline:clamp(20px,4vw,48px)}
+@media(min-width:701px) and (max-width:1100px){
+ body.noche-inmersiva :is(#s-plantel,#s-club) .gestion-cancha{position:sticky;top:12px;align-self:start}
+ body.noche-inmersiva #s-partido[data-fase=entretiempo] :is(.pizarra-partido,.zonas){width:100%;max-height:390px}
+ body.noche-inmersiva #s-partido[data-fase=entretiempo] .entretiempo-cuaderno{gap:24px}
+ body.noche-inmersiva #s-planteo .v37-fd{gap:12px}
+}
+@media(max-width:700px){body.noche-inmersiva :is(#s-plantel,#s-club) .gestion-editorial{grid-template-columns:minmax(0,1fr)}body.noche-inmersiva :is(#s-plantel,#s-club) .gestion-cancha{position:static}body.noche-inmersiva :is(#s-plantel,#s-club) .gd-vinculos{grid-template-columns:minmax(0,1fr)}}

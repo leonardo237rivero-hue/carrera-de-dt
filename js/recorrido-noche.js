@@ -114,6 +114,14 @@
   else if(pant==='plantel'){
    escena='plantel';foto=S.club?lugar(S.club,true):'assets/v30/entrenamiento.jpg';
    marcarPuestos(root);
+   // El once aparece antes: el diagnóstico sigue disponible, con su veredicto a la vista.
+   const analisis=root.querySelector('.v40-an');
+   if(analisis&&!analisis.closest('.noche-analisis')){
+    const detalle=document.createElement('details');detalle.className='noche-analisis';
+    const titulo=document.createElement('summary');
+    titulo.textContent=(analisis.querySelector('.v40-k')?.textContent||'')+' · '+(analisis.querySelector('.v40-ver')?.textContent||'');
+    analisis.before(detalle);detalle.append(titulo,analisis);
+   }
    const cantera=root.querySelector('.panel-cantera');
    if(cantera&&!cantera.closest('.noche-cantera')){
     const detalle=document.createElement('details');detalle.className='noche-cantera';
@@ -143,6 +151,7 @@
    foto=pant==='prensa'?'assets/v31/sala-prensa-grande.jpg':pant==='club'&&root.querySelector('.v30-parada-balance')?'assets/v31/mitad-temporada.jpg':S.club?lugar(S.club,S.division<3):'assets/v14/practica.jpg';
   }
   root.dataset.escenaNoche=escena;
+  if(pant==='club'&&root.querySelector('.gestion-editorial'))marcarPuestos(root);
   if(foto)root.style.setProperty('--foto-noche',`url("${new URL(foto,document.baseURI).href}")`);else root.style.removeProperty('--foto-noche');
   document.body.classList.toggle('noche-inmersiva',!!escena);
  }
@@ -156,8 +165,8 @@
  // Plantel: elegir suplente y destino sin tapar el once con un modal.
  const selectorAnterior=mostrarSelectorOnce;
  mostrarSelectorOnce=function(slot){
-  if(S.pant!=='plantel')return selectorAnterior.apply(this,arguments);
-  const root=document.getElementById('s-plantel');
+  const root=document.getElementById('s-'+S.pant);
+  if(!['plantel','club'].includes(S.pant)||!root?.querySelector('.gestion-editorial'))return selectorAnterior.apply(this,arguments);
   root.querySelector('.noche-selector-once')?.remove();
   if(tmp.selBanco){
    const destinos=root.querySelector('.cambio-destinos');
@@ -176,7 +185,7 @@
   root.querySelector('.gestion-banco').prepend(panel);panel.querySelector('button:not(:disabled)')?.focus({preventScroll:true});
  };
  const bancoAnterior=elegirBanco;
- elegirBanco=function(i){if(S.pant==='plantel'&&tmp.selBanco===window.__banco?.[i]){cancelarCambioOnce();return;}return bancoAnterior.apply(this,arguments);};
+ elegirBanco=function(i){if(['plantel','club'].includes(S.pant)&&tmp.selBanco===window.__banco?.[i]){cancelarCambioOnce();return;}return bancoAnterior.apply(this,arguments);};
  programar();
 })();
 
