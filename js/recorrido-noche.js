@@ -226,7 +226,7 @@
   if(sesion!==S){sesion=S;fecha='';}
   document.querySelectorAll('.v40-an,.v40-noche .v40-c,.v41-imp .v41-caja,#v16-cuerpo .v16-veredicto').forEach(el=>{if(vistos.has(el))return;vistos.add(el);entrada(el);});
   const discurso=document.querySelector('#s-club.on .lec-chips');
-  if(discurso&&tmp.pres?.paso===2&&!vistos.has(discurso)){vistos.add(discurso);revelar(discurso,t3('El vestuario reacciona…','O grupo reage…','The squad reacts…'));entrada(document.querySelector('#s-club h2'));}
+  if(discurso&&tmp.pres?.paso===2&&!vistos.has(discurso)){vistos.add(discurso);entrada(document.querySelector('#s-club h2'));}
   // La ejecución es el segundo bloque de la evaluación. La lectura permanece visible.
   document.querySelectorAll('#v16-cuerpo .v30-veredicto-grande,#v16-cuerpo .v16-veredicto>div:nth-child(2)').forEach(resultado=>{
    if(!vistos.has(resultado)){vistos.add(resultado);revelar(resultado,t3('La pelota sigue…','A bola segue…','The ball is still moving…'));}
@@ -243,4 +243,120 @@
   if(cambios.every(m=>(m.target.nodeType===1?m.target:m.target.parentElement)?.closest('#cab')))return;
   if(!agendado){agendado=true;requestAnimationFrame(revisar);}
  }).observe(document.body,{subtree:true,childList:true,characterData:true});
+})();
+
+// Acabado final v53: consume DOM y lecturas ya resueltas. No usa RNG ni decide resultados.
+(function(){
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)'),vistos=new WeakSet(),tiros=new WeakMap(),animaciones=new Set();
+ let pendiente=false,serial=0,entrevistaClave='',fotoAnterior='';
+ function mover(el,frames,duration=500,delay=0){
+  if(!el||reduce.matches)return null;
+  const a=el.animate(frames,{duration,delay,easing:'cubic-bezier(.2,.7,.2,1)',fill:'backwards'});animaciones.add(a);
+  a.finished.catch(()=>{}).finally(()=>animaciones.delete(a));return a;
+ }
+ function aparecer(el,delay=0,duration=480){return mover(el,[{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],duration,delay);}
+ reduce.addEventListener('change',()=>{if(reduce.matches)animaciones.forEach(a=>a.cancel());});
+ function persona(){return '<path d="M-16 -35L-25 -8L-10 -3L0 -21L10 -3L25 -8L16 -35Z" fill="currentColor" stroke="#111b18" stroke-width="3"/><path d="M-9 -6L-14 28" stroke="#182320" stroke-width="10" stroke-linecap="round"/><path class="noche-pierna" d="M9 -6L14 28" stroke="#182320" stroke-width="10" stroke-linecap="round"/><path d="M-17 -30L-35 -10M17 -30L35 -10" stroke="#d4b391" stroke-width="7" stroke-linecap="round"/><circle cy="-48" r="11" fill="#d4b391"/><path d="M-11 -50Q-9 -67 9 -55L11 -49" fill="#252721"/>';}
+ function escenaPenal(){
+  const id='noche-pen-'+(++serial);
+  return `<svg class="noche-penal" viewBox="0 0 840 420" aria-hidden="true"><defs><linearGradient id="${id}" x2="0" y2="1"><stop stop-color="#0a1417"/><stop offset="1" stop-color="#29362b"/></linearGradient><pattern id="${id}-red" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#c9d1bd" stroke-opacity=".35"/></pattern><radialGradient id="${id}-bal"><stop stop-color="#fff"/><stop offset=".65" stop-color="#edeedd"/><stop offset="1" stop-color="#7b8371"/></radialGradient></defs><rect width="840" height="420" fill="url(#${id})"/><path d="M0 92H840M0 110H840M0 128H840" stroke="#9c9c7944" stroke-width="3"/><path d="M0 240H840V420H0Z" fill="#224631"/><image href="assets/v32/cesped-corto-a.webp" x="0" y="240" width="840" height="180" preserveAspectRatio="none" opacity=".27"/><path d="M0 275H840M0 350H840" stroke="#adc397" stroke-opacity=".06" stroke-width="35"/><path d="M120 420L200 260H640L720 420" fill="none" stroke="#d8e1c1" stroke-opacity=".5" stroke-width="2"/><g class="noche-red"><path d="M220 80H620V260H220Z" fill="url(#${id}-red)"/><path d="M220 80L240 105H600L620 80M240 105V260M600 105V260" fill="none" stroke="#dae2d0" stroke-opacity=".4"/></g><path class="noche-postes" d="M220 260V80H620V260" fill="none" stroke="#e8e6d7" stroke-width="7"/><ellipse cx="420" cy="255" rx="34" ry="7" fill="#040a08" opacity=".5"/><g transform="translate(420 220)"><g class="noche-arquero" style="color:var(--pen-defensa)">${persona()}</g></g><ellipse cx="411" cy="391" rx="25" ry="8" fill="#040a08" opacity=".6"/><g transform="translate(395 355)"><g class="noche-pateador" style="color:var(--pen-ataque)">${persona()}</g></g><circle class="noche-pelota-penal" cx="0" cy="0" r="9" fill="url(#${id}-bal)" stroke="#162019" stroke-width="1.5"/><circle cx="420" cy="353" r="3" fill="#eee4cb"/></svg>`;
+ }
+ function penal(){
+  const caja=document.querySelector('#vvPanel .penales');if(!caja)return;
+  const P=tmp.vivo?.pen,tiro=caja.querySelector('.pn-tiro'),n=tiro?.dataset.n;
+  if(!P||vistos.has(caja))return;vistos.add(caja);
+  caja.classList.add('noche-penales');caja.dataset.fase=P.fase;
+  const vista=document.createElement('div');vista.className='noche-penal-vista';vista.innerHTML=escenaPenal();
+  const rival=tmp.vivo?.info?.rival?.club,pares=typeof coloresDuelo==='function'?coloresDuelo(S.club,rival):{a:'#ddc479',b:'#c7dce3'};
+  vista.style.setProperty('--pen-ataque',tiro?.dataset.lado==='el'?pares.b:pares.a);
+  vista.style.setProperty('--pen-defensa',tiro?.dataset.lado==='el'?pares.a:pares.b);
+  if(tiro)tiro.prepend(vista);else caja.querySelector('.pn-orden')?.before(vista);
+  const pelota=vista.querySelector('.noche-pelota-penal');pelota.style.transform='translate(420px,353px)';
+  if(!n){aparecer(vista);if(P.fase==='fin')aparecer(tiro?.querySelector('b'),120);return;}
+  const res=tiro.dataset.res,dir=tiro.dataset.dir,sgn=dir==='izq'?-1:dir==='der'?1:0;
+  const x=res==='palo'?(sgn<0?220:620):res==='afuera'?(sgn===0?420:420+sgn*290):420+sgn*150;
+  const y=res==='afuera'&&sgn===0?40:res==='gol'?180:195;
+  const end=res==='palo'?[420+sgn*105,310]:res==='atajada'?[x,255]:[x,y];
+  const final=`translate(${end[0]}px,${end[1]}px) scale(.66)`;
+  pelota.style.transform=final;
+  const keeper=vista.querySelector('.noche-arquero'),k=res==='atajada'?sgn:sgn===0?-1:-sgn;
+  const kFinal=`translate(${k*104}px,25px) rotate(${k*65}deg)`;keeper.style.transform=kFinal;
+  const ya=tiros.get(P)===n;tiros.set(P,n);
+  vista.dataset.resultado=res;vista.dataset.direccion=dir;
+  if(ya||reduce.matches||tmp.vivo.rapido)return;
+  mover(vista.querySelector('.noche-pateador'),[{transform:'translate(-13px,20px)'},{transform:'translate(8px,-8px)',offset:.65},{transform:'translate(4px,0)'}],650);
+  mover(vista.querySelector('.noche-pateador .noche-pierna'),[{transform:'none'},{transform:'rotate(-36deg)',offset:.45},{transform:'rotate(38deg)',offset:.7},{transform:'none'}],650);
+  mover(keeper,[{transform:'none',offset:0},{transform:'none',offset:.35},{transform:kFinal}],1100);
+  mover(pelota,[{transform:'translate(420px,353px) scale(1)',offset:0},{transform:'translate(420px,353px) scale(1)',offset:.32},{transform:`translate(${x}px,${y}px) scale(.66)`,offset:.76},{transform:final}],1400);
+  if(res==='gol')mover(vista.querySelector('.noche-red'),[{opacity:1},{opacity:.45},{opacity:1}],400,1000);
+  if(res==='palo')mover(vista.querySelector('.noche-postes'),[{transform:'none'},{transform:'translateX(2px)'},{transform:'none'}],180,1000);
+  aparecer(tiro.querySelector('.pn-res'),1200,420);
+ }
+ function oficina(){
+  const root=document.querySelector('#s-ofertas.on'),c=S.candidatura;
+  if(!root||!c||root.querySelector('.v14-vacantes')){root?.classList.remove('noche-entrevista');entrevistaClave='';fotoAnterior='';return;}
+  if(c.aprobada)return;
+  const firma=root.querySelector('.v30-entrevistador'),q=root.querySelector('.v14-pregunta');if(!q)return;
+  const key=S.ofertas?.[c.i]?.club?.n+'|'+c.resp.length;
+  if(key===entrevistaClave)return;
+  const primera=!entrevistaClave;entrevistaClave=key;
+  root.classList.add('noche-entrevista');
+  const foto=root.style.getPropertyValue('--foto-noche');
+  if(foto&&foto!==fotoAnterior){
+   const velo=document.createElement('div');velo.className='noche-umbral';velo.setAttribute('aria-hidden','true');
+   velo.style.backgroundImage=fotoAnterior?`linear-gradient(90deg,#070a09f5,#070a09b0),${fotoAnterior}`:'linear-gradient(#080c0b,#080c0b)';
+   root.prepend(velo);const a=mover(velo,[{opacity:1},{opacity:0}],primera?900:650);if(a)a.finished.finally(()=>velo.remove()).catch(()=>{});else velo.remove();fotoAnterior=foto;
+  }
+  aparecer(firma,primera?180:0);aparecer(root.querySelector('.v34-reaccion'),100);
+  aparecer(q,primera?350:160,520);aparecer(root.querySelector('.v14-respuestas')||root.querySelector('.v14-campo'),primera?520:280);
+ }
+ function discurso(){
+  const root=document.querySelector('#s-club.on');if(!root||!tmp.pres)return;
+  const leido=root.querySelector('.lec-devolucion');
+  if(leido&&!vistos.has(leido)){
+   vistos.add(leido);const l=lecturaDiscurso(tmp.pres.texto||'');
+   const pasos=document.createElement('ol');pasos.className='noche-lectura-pasos';
+   const filas=[t3('Tus palabras: lo subrayado es lo que reconoció el juego.','Suas palavras: o jogo reconheceu o que está marcado.','Your words: highlights show what the game recognised.'),
+    l.concreta?t3('Tarea concreta reconocida.','Tarefa concreta reconhecida.','Concrete task recognised.'):t3('No se reconoció una tarea concreta.','Nenhuma tarefa concreta reconhecida.','No concrete task recognised.'),
+    l.grupo?t3('Referencia al grupo reconocida.','Referência ao grupo reconhecida.','Reference to the group recognised.'):t3('No se reconoció una referencia al grupo.','Nenhuma referência ao grupo reconhecida.','No reference to the group recognised.'),
+    l.agresion?t3('Amenaza reconocida: afecta la confianza.','Ameaça reconhecida: afeta a confiança.','Threat recognised: affects trust.'):t3('Sin amenazas reconocidas.','Sem ameaças reconhecidas.','No threats recognised.')];
+   filas.forEach((txt,i)=>{const li=document.createElement('li');li.textContent=txt;pasos.append(li);aparecer(li,i*420);});leido.append(pasos);
+   leido.querySelectorAll('.lec-texto mark').forEach((m,i)=>mover(m,[{backgroundColor:'transparent'},{backgroundColor:getComputedStyle(m).backgroundColor}],450,Math.min(i*90,900)));
+   leido.querySelectorAll('.lec-barra b').forEach((b,i)=>mover(b,[{width:'0%'},{width:b.style.width}],650,400+i*120));
+  }
+  const efectos=root.querySelector('.lec-chips');
+  if(efectos&&tmp.pres.paso===2&&!vistos.has(efectos)){vistos.add(efectos);efectos.classList.add('noche-evaluacion');[...efectos.children].forEach((el,i)=>aparecer(el,Math.min(i*350,2100),450));}
+ }
+ function capitan(){
+  const el=document.querySelector('#v28-cuerpo .v30-reaccion');if(!el||vistos.has(el))return;vistos.add(el);
+  const txt=el.textContent,asiente=/asiente|concorda|nods/.test(txt),sonrie=/sonríe|ríe|sorri|ri no|smil|laugh/.test(txt);
+  // Sólo dibujar los gestos que ya narra v30. No inventar aprobación por una decisión.
+  if(asiente||sonrie){
+   const dibujo=document.createElement('span');dibujo.className='noche-capitan';dibujo.setAttribute('aria-hidden','true');
+   dibujo.style.setProperty('--camiseta',S.club?.c?.[0]||'#a6af99');
+   dibujo.innerHTML='<svg viewBox="0 0 120 140"><path d="M10 140L16 102Q32 84 60 85Q88 84 104 102L110 140Z" fill="var(--camiseta)" stroke="#d8c58d" stroke-width="2"/><path d="M26 107L30 140M94 107L90 140" stroke="#080e0c" stroke-width="3"/><path d="M17 117L32 120" stroke="#f2e5b7" stroke-width="8"/><g class="noche-cabeza"><path d="M49 72L48 90Q60 103 73 90L70 70" fill="#b7906b"/><path d="M36 38Q33 17 60 16Q86 17 84 43L80 69Q60 94 41 70Z" fill="#cfad84" stroke="#171f18" stroke-width="2"/><path d="M35 43Q27 13 57 11Q88 8 86 40L77 30L51 27L40 45Z" fill="#283027"/><path d="M44 49L53 48M67 48L76 49M60 48L57 62L64 63" fill="none" stroke="#343729" stroke-width="2"/><path class="noche-boca" d="M51 71Q61 75 70 70" fill="none" stroke="#563e2b" stroke-width="2"/></g></svg>';
+   el.prepend(dibujo);const head=dibujo.querySelector('.noche-cabeza');
+   if(asiente)mover(head,[{transform:'rotate(0deg)'},{transform:'translateY(5px) rotate(6deg)',offset:.35},{transform:'none',offset:.7},{transform:'translateY(2px)'},{transform:'none'}],1000,180);
+   else mover(dibujo,[{transform:'translateY(3px)'},{transform:'translateY(-2px)'},{transform:'none'}],700,150);
+  }
+  aparecer(el,80,550);
+ }
+ function acabados(){
+  document.querySelectorAll('.v52-recibe,.v51-ficha,.v30-notas,.v36-relato').forEach(el=>{
+   if(vistos.has(el)||!el.getClientRects().length)return;vistos.add(el);
+   if(el.matches('.v52-recibe')){
+    const demora=document.querySelector('.v31-delib')?2300:0;
+    aparecer(el.querySelector('.v52-voz'),demora+450);
+    el.querySelectorAll('.v52-cols>div,.v52-efectos').forEach((x,i)=>aparecer(x,demora+700+i*180));
+    const barra=el.querySelector('.v52-barra i');if(barra)mover(barra,[{width:'0%'},{width:barra.style.width}],900,demora);
+   }else if(el.matches('.v30-notas'))[...el.children].forEach((x,i)=>aparecer(x,i*180));
+   else if(el.matches('.v51-ficha'))aparecer(el,0,240);
+   else [...el.children].forEach((x,i)=>aparecer(x,i*600,400));
+  });
+ }
+ function revisar(){pendiente=false;animaciones.forEach(a=>{if(!a.effect?.target?.isConnected)a.cancel();});penal();oficina();discurso();capitan();acabados();}
+ function agendar(){if(!pendiente){pendiente=true;requestAnimationFrame(revisar);}}
+ new MutationObserver(agendar).observe(document.body,{subtree:true,childList:true});
+ document.addEventListener('toggle',e=>{if(e.target.matches?.('details'))agendar();},true);
+ agendar();
 })();

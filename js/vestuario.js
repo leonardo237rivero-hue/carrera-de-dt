@@ -293,7 +293,7 @@ function pintarPenales(){
       <div class="acciones" style="justify-content:center"><button class="btn" onclick="terminarPenales()">${T("seguir")}</button></div>`;
   }
   $("#vvPanel").innerHTML=`<div class="penales"><h3 class="disp">${t3("Penales","Pênaltis","Penalties")}</h3>${fila("yo","yo")}${fila("el","el")}${cuerpo}</div>`;
-  const p=$("#vvPanel"); if(p) p.scrollIntoView({behavior:"smooth",block:"start"});
+  const p=$("#vvPanel"); if(p) p.scrollIntoView({behavior:(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)?"instant":"smooth",block:"start"});
 }
 function elegirPateador(i){ const P=tmp.vivo.pen, o=P.cands[i]; if(P.orden.length<5&&!P.orden.includes(o)){ P.orden.push(o); pintarPenales(); } }
 function sacarPateador(k){ const P=tmp.vivo.pen; P.orden.splice(k,1); pintarPenales(); }

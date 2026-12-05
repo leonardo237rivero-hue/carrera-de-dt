@@ -1,3 +1,55 @@
+# Codex — animaciones finales sobre v53
+
+**Lista para revisión — 5 de diciembre de 2026.** Base `c4b44e7` (v53, pull comprobado). Sólo `css/recorrido-noche.css`, `js/recorrido-noche.js` y esta nota. Sin commit ni push. No se cambian motor, resultados, probabilidades, textos de Claude ni su contador v31. No hay assets nuevos para el caché: los penales reutilizan `assets/v32/cesped-corto-a.webp` y dibujan la escena mediante SVG.
+
+## Penales
+
+- Arco frontal con red, pateador con carrera y gesto de pierna, arquero, pelota y césped. Colores de ataque/defensa según el lado y `coloresDuelo`.
+- Consume los cuatro resultados y tres direcciones de v53. Gol en la red, atajada, afuera y rebote del palo tienen finales distintos. Se conserva el nombre y el grito original del tiro.
+- Pelota: 1,4 s; resultado revelado entre 1,2 y 1,62 s. Todo termina antes de los 2,4 s del siguiente tiro normal.
+- Previa y final con escena compacta; selección, cambio del quinto y continuar permanecen disponibles. Repintar el mismo tiro durante la pausa no repite la coreografía.
+- Modo rápido y movimiento reducido muestran la posición final, sin animar. No se consume RNG desde la presentación.
+
+## Entrevista
+
+Entrada desde «Ir a la entrevista»: fundido de la sala, entrevistador, pregunta y respuestas escalonados. Se suprime la entrada v31 superpuesta en esa pantalla. Transición de imagen en la pregunta clave conservando la selección de ambiente existente. Tipografía contenida, respuestas y campo de texto sin recortes; se permite desplazamiento vertical cuando el contenido lo necesita. Evaluación v52 con barra, voz y razones reveladas después de la deliberación original.
+
+## Tabla del pedido
+
+| Ítem | Entrega y comprobación |
+| --- | --- |
+| 018 | Se conserva la entrada nocturna de las ofertas; revisada en ambas orientaciones. |
+| 036 | Se mantiene la deliberación de Claude; acabado oscuro sin pulso repetido del escudo. Movimiento reducido omite la capa decorativa. |
+| 042 | Tratamiento nocturno de v52; barra de encaje, voz y razones en secuencia. Revisión de la firma y evaluación. |
+| 062 | Se conserva la llegada escalonada existente; revisión del primer encuentro. |
+| 075 | Cuatro pasos de lectura basados en `lecturaDiscurso`: palabras reconocidas, tarea concreta, grupo y amenazas. Barras originales animadas y efectos originales revelados uno a uno después de responder al capitán. Sin recalcular efectos ni inventar puntuaciones. |
+| 077 | Conteo/delta de v31 intactos, barra propia existente; ficha v51 con entrada breve y alineación derecha para los indicadores finales. |
+| 106 / 111 | Flechas y recorrido de pelota más legibles; relato revelado por pasos y expectativa del resultado conservada. Prueba de lectura, elección y veredicto. |
+| 123 | Reacción con capitán ficticio que asiente o sonríe sólo cuando el texto de v30 describe ese gesto. El resto de respuestas entra con fundido, sin representar aprobación inventada. |
+| 136 | **Corregido un fallo de nuestra composición anterior:** `.banco-escena{display:none}` ocultaba también las jugadas de v14/v41. Ahora el contenedor aparece únicamente durante `.v14-jugada.on`, como escena transitoria visible en tablet. Conserva las secuencias y tiempos originales de ataque y defensa; no captura los toques de los controles. |
+| 145 | Notas del comunicado reveladas en secuencia al abrirlo, con estilo nocturno y nota final destacada. Revisión sobre una temporada simulada. |
+| Temporada | Se conservan las transiciones de fecha y marcador existentes; comprobación de cambio de marcador y fecha mediante fixture DOM controlado. No se alteró el ticker. |
+
+## Validación
+
+Edge local con entrada táctil emulada: **1024 × 768 y 768 × 1024**. No equivale a prueba en hardware físico ni Safari/iPadOS.
+
+- 22 casos visuales de penal: cuatro desenlaces por dirección en ambas orientaciones, excluyendo palo al centro (v53 lo normaliza). Modo reducido sin animaciones SVG.
+- Tanda real desde orden sugerido hasta el resultado, primeros tiros con el tiempo normal y resto en rápido; pausa del quinto y continuación verificadas.
+- Recorrido real del botón de entrevista y sus tres respuestas hasta pregunta clave. Veredicto con datos de prueba. Discurso, efectos y tensión; capturas y comprobación de ausencia de desborde horizontal.
+- Repaso de los bloques de la tabla en ambas orientaciones. Cierre defensivo efectivamente visible tras corregir el contenedor oculto.
+- Movimiento reducido de la lectura del discurso sin animaciones; comparación del estado serializado antes/después de esperar: sin mutaciones por la presentación.
+- Sin errores JavaScript en las pasadas completadas. `node --check js/recorrido-noche.js`, `git diff --check` y `node herramientas/verificar-cache.js`: correctos (88 scripts/estilos).
+
+Evidencia local (ignorada por Git): `assets/v32/propuestas/animaciones-final/`, con capturas y reportes. Scripts reproducibles en `C:/Users/Leona/.codex/visualizations/2026/11/10/01a1c798-ce7f-7ee1-a0b6-4ef308fac80a/`: `verificar-animaciones-final.cjs`, `repaso-final.cjs`, `validar-cierre-final.cjs` y `validar-cierre-final-vertical.cjs`. Los fixtures son aislados: algunas capturas no representan una partida completa. Las capturas válidas de entrevista son las terminadas en `-real.png`.
+
+## Ajuste para Claude al integrar
+
+`js/vestuario.js`, final de `pintarPenales()` (aprox. línea 296): `scrollIntoView({behavior:"smooth",block:"start"})` fuerza desplazamiento suave aun con movimiento reducido. Cambiar `behavior` a `instant` cuando `matchMedia('(prefers-reduced-motion: reduce)').matches`. No lo edité por la regla de un responsable por archivo. La coreografía nueva sí respeta movimiento reducido.
+
+Lista para integrar y mostrar a Leo; queda su revisión estética. No se actualizó la planilla externa ni se publicó nada.
+
+---
 # Codex — cierre de pendientes y calidad en tablet
 
 **Lista para revisión — 5 de diciembre de 2026.** `git pull --ff-only` sobre v50 (`15dfbdf`). Durante la pasada Claude publicó v51 (`0fbcba2`); la verificación final incluye sus indicadores explicables. Sin commit ni push. Sólo se modificaron `css/recorrido-noche.css`, `js/recorrido-noche.js` y esta nota. No hay assets nuevos ni cambios de caché necesarios.

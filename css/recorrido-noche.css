@@ -390,3 +390,65 @@ body.noche-inmersiva #s-resolucion :is(.noche-comunicado,.v44-balance){padding-i
  body.noche-inmersiva #s-planteo .v37-fd{gap:12px}
 }
 @media(max-width:700px){body.noche-inmersiva :is(#s-plantel,#s-club) .gestion-editorial{grid-template-columns:minmax(0,1fr)}body.noche-inmersiva :is(#s-plantel,#s-club) .gestion-cancha{position:static}body.noche-inmersiva :is(#s-plantel,#s-club) .gd-vinculos{grid-template-columns:minmax(0,1fr)}}
+
+/* Animaciones finales v53: una sola coreografía por bloque, sin tapar controles. */
+body.recorrido-noche #s-ofertas.noche-entrevista{overflow:visible}
+body.recorrido-noche #s-ofertas.noche-entrevista.v31-entra>*{animation:none}
+body.recorrido-noche #s-ofertas.noche-entrevista .v14-escena{height:auto;min-height:0;margin:0 0 20px}
+body.recorrido-noche #s-ofertas.noche-entrevista .v14-pregunta{font-size:clamp(21px,2.3vw,26px);line-height:1.45;max-width:42ch;margin:20px 0}
+body.recorrido-noche #s-ofertas.noche-entrevista .v30-entrevistador{max-width:640px;padding:12px 0;border-block:1px solid #bca46a33;min-height:70px;align-items:center}
+body.recorrido-noche .v30-entrevistador .av{width:46px;height:46px;border-radius:2px;box-shadow:inset 0 1px #fff3,0 6px 20px #0004;font:500 16px 'Barlow',sans-serif}
+body.recorrido-noche .v30-entrevistador small{font-size:13px;line-height:1.45;color:#c3c9bc;opacity:1}
+body.recorrido-noche #s-ofertas.noche-entrevista .v34-reaccion{max-width:62ch;font-size:15px;line-height:1.5;margin:12px 0}
+.noche-umbral{position:fixed;inset:0;z-index:-1;background-position:center;background-size:cover;pointer-events:none}
+body.recorrido-noche .v52-recibe{border-top:1px solid #cbb07866;padding-top:20px;max-width:880px}
+body.recorrido-noche .v52-voz{animation:none;background:#0b130fce;border-radius:0;font-style:normal;font-size:17px;line-height:1.6}
+body.recorrido-noche .v52-barra i{animation:none;border-radius:0;background:linear-gradient(90deg,#647e55,#bfd49e)}
+body.recorrido-noche .v52-barra{height:6px;border-radius:0}
+body.recorrido-noche .v52-cols li{border-radius:0;background:#0b130fd9;padding:12px}
+body.recorrido-noche .v52-cols li span{opacity:1;color:#bdc6b8;font-size:14px}
+body.recorrido-noche .v52-d{border-radius:0}
+body.recorrido-noche .v31-delib .esc{animation:none}
+body.recorrido-noche .v31-delib{background:radial-gradient(ellipse at center,#19231bee,#060a08f2)}
+body.recorrido-noche .v51-ficha{border-radius:2px;animation:none}
+body.recorrido-noche .hstat:nth-of-type(n+3) .v51-ficha{left:auto;right:0}
+body.recorrido-noche .noche-lectura-pasos{counter-reset:lectura;list-style:none;padding:0;margin:18px 0;display:grid;gap:10px}
+body.recorrido-noche .noche-lectura-pasos li{counter-increment:lectura;display:flex;align-items:baseline;gap:12px;color:#e1e5d9;padding:8px 0;border-top:1px solid #c5aa7133;font-size:15px}
+.noche-lectura-pasos li::before{content:counter(lectura,decimal-leading-zero);color:#dec184;font-size:12px}
+body.recorrido-noche .noche-evaluacion{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;max-width:780px}
+body.recorrido-noche .noche-evaluacion .lec-chip{border-radius:0;padding:14px;text-align:left}
+body.recorrido-noche .v30-reaccion{display:flow-root;border-radius:0;background:#101913;border-left:2px solid #c6aa70;padding:16px;line-height:1.6}
+.noche-capitan{float:left;width:86px;height:100px;margin:0 18px 8px 0}
+.noche-capitan svg{width:100%;height:100%;overflow:visible}
+.noche-cabeza{transform-origin:60px 84px}
+body.recorrido-noche .v30-notas>div{border-radius:0;background:#111b16;color:#e5e9db}
+body.recorrido-noche .v30-notas .final{background:#d1b374;color:#111a13}
+body.recorrido-noche .v36-relato li{animation:none;opacity:1}
+body.recorrido-noche .v36-mov{stroke:#e8e3cc;stroke-width:3}
+body.recorrido-noche .v36-pelota{stroke-width:4.5}
+body.recorrido-noche .v14-jugada.defensa .v14-jug-grito{animation:noche-cierre .65s ease-out both}
+body.recorrido-noche .noche-penales{max-width:940px;margin:20px auto;border:1px solid #c3a56866;border-top:2px solid #c3a568;border-radius:2px;background:#0b130fee;padding:16px}
+body.recorrido-noche .noche-penales .pn-tiro{padding:12px 0;margin:8px 0;background:none;border-radius:0;animation:none}
+.noche-penal-vista{width:100%;max-width:840px;margin:12px auto;pointer-events:none}
+.noche-penal{display:block;width:100%;max-height:38svh;min-height:170px;border:1px solid #c5b58a44;background:#101a14}
+.noche-penales[data-fase=elegir] .noche-penal{max-height:140px;min-height:100px;opacity:.75}
+.noche-penales[data-fase=fin] .noche-penal{max-height:180px;min-height:120px}
+body.recorrido-noche .noche-penales .pn-res{font:600 clamp(24px,4vw,38px)/1.15 'Archivo',sans-serif;min-height:1.2em;margin:14px 0}
+body.recorrido-noche .noche-penales .pn-tiro>b{font:500 18px/1.4 'Barlow',sans-serif}
+body.recorrido-noche .noche-penales[data-fase=fin] .pn-tiro>b{font-size:clamp(23px,3vw,32px)}
+body.recorrido-noche .noche-penales .pn-fila{gap:8px;flex-wrap:wrap}
+body.recorrido-noche .noche-penales .pn-cand{border-radius:0;min-height:64px;grid-template-columns:32px minmax(0,1fr)}
+body.recorrido-noche .noche-penales .pn-x{min-width:44px;min-height:44px;top:0;right:0}
+body.recorrido-noche .noche-penales .pn-slot{padding:8px 6px 38px;border-radius:0;min-width:0}
+body.recorrido-noche .noche-penales .pn-slot b{white-space:normal;overflow-wrap:anywhere;font-size:13px}
+body.recorrido-noche .noche-penales .pn-x{top:auto;bottom:0}
+body.recorrido-noche #s-partido[data-fase=vivo]:has(.noche-penales){grid-template-columns:minmax(0,1fr);grid-template-areas:'score' 'panel';gap:12px}
+body.recorrido-noche #s-partido:has(.noche-penales)>:is(.vivo-editorial,.relato-editorial,.controles-banco){display:none}
+@media(max-width:800px){body.recorrido-noche .v52-cols{grid-template-columns:minmax(0,1fr)}body.recorrido-noche .noche-penales{padding:12px}body.recorrido-noche .noche-penales .pn-lista{grid-template-columns:repeat(2,minmax(0,1fr))}.noche-penal{max-height:32svh}}
+@media(max-width:480px){body.recorrido-noche .noche-penales .pn-lista{grid-template-columns:1fr}.noche-penal{min-height:140px}.noche-capitan{width:68px;height:80px;margin-right:12px}}
+@media(prefers-reduced-motion:reduce){body.recorrido-noche .v31-delib{display:none}body.recorrido-noche .v36-pelota{animation:none;stroke-dashoffset:0}body.recorrido-noche #v16-cancha.v36-leyendo .tk{animation:none!important}body.recorrido-noche .v14-jugada.defensa .v14-jug-grito{animation:none!important}.noche-umbral{display:none}}
+/* La escena retirada del banco contiene las jugadas: mostrar sólo su animación activa. */
+body.recorrido-noche #s-partido[data-fase="vivo"] .banco-escena:has(.v14-jugada.on){display:block;position:fixed;inset:100px max(16px,calc((100vw - 640px)/2)) auto;min-height:0;height:min(520px,70svh);z-index:50;background:none;box-shadow:0 20px 70px #000b;pointer-events:none}
+body.recorrido-noche #s-partido[data-fase="vivo"] .banco-escena:has(.v14-jugada.on)>:not(.v14-jugada){display:none}
+body.recorrido-noche #s-partido .banco-escena .v14-jugada.on{border:1px solid #c6ad7377;overflow:hidden}
+body.recorrido-noche #s-partido .banco-escena .v14-jug-cancha{min-height:0;flex:1}
