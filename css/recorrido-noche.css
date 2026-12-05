@@ -298,3 +298,59 @@ body.noche-inmersiva #s-idea .noche-pizarra .noche-ficha-reflejo{fill:none;strok
 body.noche-inmersiva #s-idea .noche-pizarra g[data-jugador] text{font-size:17px;stroke-width:3.5;stroke-opacity:.85;letter-spacing:.025em}
 body.noche-inmersiva #s-idea .v43-zona{fill-opacity:.08;stroke-opacity:.55}
 body.noche-inmersiva #s-idea .v43-zt{fill:#f0e4be}
+
+/* Tanda v48: relieve cenital. No inclina ni altera las coordenadas del campo. */
+body.noche-inmersiva #s-idea .noche-pizarra g[data-jugador]{transition:transform .92s cubic-bezier(.22,.68,.22,1)}
+body.noche-inmersiva #s-idea .noche-pizarra .noche-ficha-sombra{rx:21;ry:12;cx:4;cy:11;opacity:.72;filter:blur(3px)}
+body.noche-inmersiva #s-idea .noche-pizarra .noche-ficha-base{filter:drop-shadow(0 3px 0 #101910) drop-shadow(1px 5px 2px #0008)}
+body.noche-inmersiva #s-idea .noche-ficha-brillo{stroke-opacity:.44}
+body.noche-inmersiva #s-idea .noche-ficha-reflejo{stroke-opacity:.8;stroke-width:1.6}
+body.noche-inmersiva #s-idea .noche-relieve{pointer-events:none;stroke:none!important}
+body.noche-inmersiva #s-idea .noche-terreno-imagen{pointer-events:none}
+/* 044: la identidad acompaña; la pregunta y la cancha tienen prioridad. */
+body.noche-inmersiva:has(#s-idea.on) #cab .cine-masthead{padding-block:8px}
+body.noche-inmersiva:has(#s-idea.on) #cab .cine-marca .escudo{max-width:32px;max-height:36px}
+body.noche-inmersiva:has(#s-idea.on) #cab .hstats{padding-block:8px}
+body.noche-inmersiva:has(#s-idea.on) #cab .cine-kicker{font-size:9px}
+body.noche-inmersiva #s-idea.on{padding-top:24px}
+body.noche-inmersiva #s-idea .v43-cab{margin:6px 0 14px}
+body.noche-inmersiva #s-idea .v43-pasos{margin-bottom:10px}
+body.noche-inmersiva #s-idea :is(.v43-tit,.v43-sub){animation:none;opacity:1}
+
+/* Historieta: arte debajo; globos, cartelas y traducciones siguen siendo de v48. */
+body.recorrido-noche .v48-panel{background:#0e1210;border:1px solid #bba57966;border-radius:2px}
+body.recorrido-noche #v28-ten{align-items:safe center;overscroll-behavior:contain}
+body.recorrido-noche .v48-tira{gap:14px;--comic-y:0%}
+body.recorrido-noche .v48-tira:has(.v48-vin:nth-child(2)>svg>circle[cx="160"]){--comic-y:33.333333%}
+body.recorrido-noche .v48-tira:has(.v48-zocalo){--comic-y:66.666667%}
+body.recorrido-noche .v48-tira:has(.v48-red){--comic-y:100%}
+body.recorrido-noche .v48-vin{border:2px solid #c0ad82;box-shadow:3px 5px 0 #0008;background:#d4c7a9;overflow:hidden}
+body.recorrido-noche .v48-vin>svg{background-image:url('../assets/v32/historieta-tensiones.webp');background-size:300% 400%;background-position:0% var(--comic-y);background-repeat:no-repeat}
+body.recorrido-noche .v48-vin:nth-child(2)>svg{background-position-x:50%}
+body.recorrido-noche .v48-vin:nth-child(3)>svg{background-position-x:100%}
+body.recorrido-noche .v48-vin>svg>rect,body.recorrido-noche .v48-vin>svg>path,body.recorrido-noche .v48-vin>svg>circle,body.recorrido-noche .v48-vin>svg>g:not(.v48-globo){visibility:hidden}
+body.recorrido-noche .v48-cart{background:#dbcfad;color:#171c17;border-top:2px solid #22291f;padding:10px 11px;font:500 14px/1.45 'Barlow',sans-serif;flex:1}
+body.recorrido-noche .v48-globo>path{fill:#f5efdb;stroke:#161d17;stroke-width:2}
+body.recorrido-noche .v48-gt{font:700 11.5px/1.15 'Barlow Condensed',sans-serif;color:#151a15}
+body.recorrido-noche .v48-ono{fill:#eee0ad;stroke:#101810;stroke-width:3;font-style:italic}
+body.recorrido-noche .v48-zocalo,body.recorrido-noche .v48-red{fill:#fff4d8;paint-order:stroke fill;stroke:#101810;stroke-width:4;stroke-linejoin:round}
+
+/* 133/135: marcador, controles y relato juntos; lectura útil en una columna lateral. */
+body.recorrido-noche #s-partido.on[data-fase="vivo"]{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(260px,1fr);grid-template-areas:'score read' 'controls read' 'feed read' 'panel panel';gap:0 24px;align-content:start;padding-top:32px}
+body.recorrido-noche #s-partido[data-fase="vivo"]>.marcador-editorial{grid-area:score;position:relative;top:auto;margin:0;padding:20px 14px 16px;background:#101812;border:1px solid #cbb27a44;border-bottom:2px solid #cbb27a;gap:12px;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+body.recorrido-noche #s-partido[data-fase="vivo"] .marcador-club{font:500 clamp(15px,1.6vw,21px)/1.2 'Barlow',sans-serif;gap:8px;overflow-wrap:anywhere}
+body.recorrido-noche #s-partido[data-fase="vivo"] .marcador-club .escudo{flex-shrink:0}
+body.recorrido-noche #s-partido[data-fase="vivo"] #vvM{font:600 38px/1 'Barlow',sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+body.recorrido-noche #s-partido[data-fase="vivo"] #vvMin{grid-column:2;grid-row:2;border:0;padding:0;text-align:center;font:500 17px 'Barlow',sans-serif;color:#ddc38a}
+body.recorrido-noche #s-partido[data-fase="vivo"]>.vivo-editorial{grid-area:read;display:block;border:0;min-width:0}
+body.recorrido-noche #s-partido[data-fase="vivo"] .banco-escena{display:none}
+body.recorrido-noche #s-partido[data-fase="vivo"] .banco-lectura{background:#0c130fe8;padding:16px;border-top:1px solid #cbb27a55}
+body.recorrido-noche #s-partido[data-fase="vivo"] .banco-lectura :is(.pizarra-partido,.zonas){max-height:320px;width:100%}
+body.recorrido-noche #s-partido[data-fase="vivo"]>.controles-banco{grid-area:controls;padding:12px 8px;background:#101812;gap:8px;flex-wrap:wrap}
+body.recorrido-noche #s-partido[data-fase="vivo"]>.controles-banco>span{font:500 12px 'Barlow',sans-serif;letter-spacing:.06em}
+body.recorrido-noche #s-partido[data-fase="vivo"]>.relato-editorial{grid-area:feed;min-height:200px;max-height:360px;margin:0;border:1px solid #cbb27a33;background:#0c130f;padding:14px;font-size:15px;line-height:1.5}
+body.recorrido-noche #s-partido[data-fase="vivo"]>#vvPanel{grid-area:panel}
+@media(min-width:901px){body.recorrido-noche #s-partido.on[data-fase="vivo"]{grid-template-rows:max-content max-content minmax(200px,1fr) auto}}
+@media(max-width:900px){body.recorrido-noche #s-partido.on[data-fase="vivo"]{grid-template-columns:minmax(0,1fr);grid-template-areas:'score' 'controls' 'feed' 'read' 'panel';gap:16px;padding-top:24px}body.recorrido-noche #s-partido[data-fase="vivo"] .banco-lectura :is(.pizarra-partido,.zonas){max-height:250px}body.recorrido-noche #s-partido[data-fase="vivo"]>.relato-editorial{min-height:150px;max-height:260px}}
+@media(max-width:480px){body.recorrido-noche #s-partido[data-fase="vivo"] .marcador-club{flex-direction:column;font-size:14px;text-align:center}body.recorrido-noche #s-partido[data-fase="vivo"] .marcador-club.visitante{flex-direction:column-reverse}body.recorrido-noche .v48-tira{gap:18px}}
+@media(prefers-reduced-motion:reduce){body.noche-inmersiva #s-idea .noche-pizarra g[data-jugador]{transition:none!important}}

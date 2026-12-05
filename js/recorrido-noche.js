@@ -41,6 +41,9 @@
    // Una sola imagen cubre el terreno: sin mosaico, costuras ni grano procedural.
    const cesped=new URL('assets/v32/cesped-corto-a.webp',document.baseURI).href;
    svg.insertAdjacentHTML('afterbegin',`<defs><radialGradient id="${id}-ficha" cx="30%" cy="22%" r="85%"><stop stop-color="#fff" stop-opacity=".75"/><stop offset=".34" stop-color="#fff" stop-opacity=".12"/><stop offset=".68" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".48"/></radialGradient></defs><rect class="noche-terreno" x="20" y="20" width="1010" height="640" style="fill:#1d462b"/><image class="noche-terreno-imagen" x="20" y="20" width="1010" height="640" href="${cesped}" preserveAspectRatio="none" aria-hidden="true"/>`);
+   // Luz rasante estática sobre la textura real; no usa ruido ni cambia la geometría.
+   svg.querySelector('defs').insertAdjacentHTML('beforeend',`<linearGradient id="${id}-rasante" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#eef4c9" stop-opacity=".12"/><stop offset=".4" stop-color="#dfe8bc" stop-opacity="0"/><stop offset="1" stop-color="#020d06" stop-opacity=".25"/></linearGradient>`);
+   svg.querySelector('.noche-terreno-imagen').insertAdjacentHTML('afterend',`<rect class="noche-relieve" x="20" y="20" width="1010" height="640" style="fill:url(#${id}-rasante)"/>`);
    for(let i=0;i<11;i++){const g=document.createElementNS(ns,'g');g.dataset.jugador=i;g.innerHTML=`<ellipse class="noche-ficha-sombra" cx="2" cy="9" rx="20" ry="13"/><circle class="noche-ficha-base" r="18"/><circle class="noche-ficha-brillo" r="16" style="fill:url(#${id}-ficha)"/><path class="noche-ficha-reflejo" d="M-11 -8A14 14 0 0 1 6 -13"/><text y="-30" text-anchor="middle"></text>`;svg.append(g);}
    const pelota=document.createElementNS(ns,'circle');pelota.classList.add('balon');pelota.setAttribute('r','7');svg.append(pelota);original.after(svg);
   }

@@ -1,4 +1,28 @@
-# Codex — césped definitivo A
+# Codex — relieve cenital, historieta y clásico
+
+**Lista para revisión — 3 de diciembre de 2026.** Pull inicial sobre v48 (`6803d92`). Durante el trabajo Claude publicó v49 (`c250090`); las capturas y la última prueba incluyen su nueva lectura del partido. Sólo se editaron nuestros archivos: `css/recorrido-noche.css`, `js/recorrido-noche.js`, arte y documentación propia. Sin commit ni push; integra Claude.
+
+## Entrega actual
+
+1. **Historieta v48:** doce escenas dibujadas con tinta, trama y luz nocturna en un atlas de cuatro filas. Sustitución visual mediante CSS, sin editar v48.js. Se mantienen cartelas, globos, onomatopeyas, traducciones, opciones, tiempos de revelado y toque para completar. Personajes ficticios y uniformes neutros: los nombres originales identifican los clubes. El contenedor permite alcanzar las decisiones desplazando en móvil.
+2. **Playtest 044:** cabecera de identidad e indicadores más delgada en la propuesta táctica; menor separación antes de la pregunta. Se conserva el tamaño táctil de los pasos y se evita el desvanecimiento del título y su explicación.
+3. **Playtest 133/135:** marcador integrado en el bloque de relato y controles, sin anclaje al borde superior. Se retira la escena lateral decorativa de las instalaciones y la ficha del DT durante el vivo. La lectura táctica real ocupa la columna derecha; en tablet vertical y móvil pasa debajo de marcador, controles y relato. Se conservan los nodos y handlers existentes, incluido lo nuevo de v49. No se cambian previa ni entretiempo.
+4. **Relieve desde arriba:** césped A conservado, luz rasante estática, sombra de contacto y espesor aparente de fichas. Movimiento de 920 ms con desaceleración, sin rebote ni cámara inclinada. Mismas coordenadas finales, colores de clubes, líneas, zona y pelota. Movimiento reducido desactiva las transiciones.
+
+## Integración pendiente
+
+- Agregar **`assets/v32/historieta-tensiones.webp`** al precache de `sw.js`: 1350 × 1200, 402.118 bytes. Prompt y especificación en `assets/v32/HISTORIETA-TENSIONES.md`.
+- No hay otro asset nuevo. El césped A ya estaba publicado y cacheado.
+- El atlas usa selectores del marcado de v48 para elegir la fila (grito, árbitro, periodista, críticas). Si se cambia esa estructura SVG, revisar esos selectores.
+- Capturas locales de las tres pantallas en `assets/v32/propuestas/revision-v48/` (directorio de propuestas ignorado por Git). Presentar a Leo antes de dar por aprobado el acabado.
+
+## Verificación
+
+Edge local a 1280, 768 y 390 px: las cuatro variantes de historieta, tres viñetas por variante, cartelas/opciones conservadas, revelado por toque, movimiento reducido y desplazamiento hasta la última opción en móvil. Pizarra: 11 fichas, zona, pelota, animación SVG pausada con movimiento reducido. Clásico: sin escena lateral decorativa ni desborde horizontal; controles y lectura existentes visibles. No hubo errores JS en el recorrido probado. Capturas inspeccionadas.
+
+`node --check js/recorrido-noche.js`, `git diff --check` de nuestros archivos y `node herramientas/verificar-cache.js`: correctos. El verificador de caché comprueba lo registrado actualmente; **no acredita uso offline del atlas hasta que Claude lo incorpore**. No se alteraron resultados, motor, estados ni probabilidades.
+
+## Historial — césped definitivo A
 
 **Lista para revisión — 3 de diciembre de 2026.** Actualizado desde v45 (f8e7b8e); durante la verificación Claude publicó v46 (16775be). No se modificaron sus archivos. Sin commit ni push.
 
