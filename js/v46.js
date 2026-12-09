@@ -30,7 +30,7 @@ function lecturaPartido(an){
  const b=s?t3(`te lastiman con <span class="v46-n">${esc(nom(s))}</span> por tu zona ${espejoZona(s.zona)} (${nivelSuyo(s.v)})`,`machucam com <span class="v46-n">${esc(nom(s))}</span>`,`they hurt you with <span class="v46-n">${esc(nom(s))}</span> through your zone ${espejoZona(s.zona)} (${nivelSuyo(s.v)})`):'';
  return `<div class="v46-lee"><p class="v46-k">${t3('LECTURA DEL PARTIDO','LEITURA DO JOGO','READING THE MATCH')}</p>
   <p>${[a,b].filter(Boolean).join(t3(', y ',', e ',', and '))}.</p>
-  <p class="mini">${t3('Podés pedir una sola cosa. Los jugadores no se multiplican: lo que sumás en un lado lo sacás de otro. Cada opción dice qué ganás, qué perdés y por qué.','Só pode pedir uma coisa: o que soma de um lado, tira de outro.','You can ask for one thing only. Players do not multiply: whatever you add on one side you take from another.')}</p></div>`;
+  </div>`;
 }
 
 function porQue(an,op,E){
@@ -42,16 +42,16 @@ function porQue(an,op,E){
 }
 function gana(an,E){
  if(E.k==='c'){const a=E.aM[E.id],p=E.nuevo.mis.find(x=>x.id===E.id);if(!p)return '';
-  return t3(`<span class="v46-n">${esc(nom(p))}</span> pasa de <i>${nivel(a)}</i> a <i>${nivel(p.v)}</i>: más gente llega a la zona ${p.zona} y la jugada aparece más veces.`,`<span class="v46-n">${esc(nom(p))}</span> passa de ${nivel(a)} a ${nivel(p.v)}.`,`<span class="v46-n">${esc(nom(p))}</span> goes from <i>${nivel(a)}</i> to <i>${nivel(p.v)}</i>: more players reach zone ${p.zona} and the move shows up more often.`);}
+  return `<span class="v46-n">${esc(nom(p))}</span>: ${nivel(a)} → <i>${nivel(p.v)}</i>`;}
  const a=E.aS[E.id],p=E.nuevo.sus.find(x=>x.id===E.id);if(!p)return '';
- return t3(`Su <span class="v46-n">${esc(nom(p))}</span> pasa de <i>${nivelSuyo(a)}</i> a <i>${nivelSuyo(p.v)}</i>: un jugador más tuyo cierra tu zona ${espejoZona(p.zona)} antes de que llegue.`,`O ${esc(nom(p))} deles passa de ${nivelSuyo(a)} a ${nivelSuyo(p.v)}.`,`Their <span class="v46-n">${esc(nom(p))}</span> goes from <i>${nivelSuyo(a)}</i> to <i>${nivelSuyo(p.v)}</i>: one more of your players shuts your zone ${espejoZona(p.zona)} before it arrives.`);
+ return `${t3('Su','O',"Their")} <span class="v46-n">${esc(nom(p))}</span>: ${nivelSuyo(a)} → <i>${nivelSuyo(p.v)}</i>`;
 }
-function pierde(an,E,op){
+function pierde(an,E,op,largo){
  const partes=[];
- E.subenSuyos.slice(0,2).forEach(p=>partes.push(t3(`Su <span class="v46-n">${esc(nom(p))}</span> crece a <i>${nivelSuyo(p.v)}</i> (tu zona ${espejoZona(p.zona)}).`,`O ${esc(nom(p))} deles cresce.`,`Their <span class="v46-n">${esc(nom(p))}</span> grows to <i>${nivelSuyo(p.v)}</i> (your zone ${espejoZona(p.zona)}).`)));
- E.bajanMios.slice(0,1).forEach(p=>partes.push(t3(`Tu <span class="v46-n">${esc(nom(p))}</span> baja a <i>${nivel(p.v)}</i>: le falta el que mandaste a cerrar.`,`Seu ${esc(nom(p))} cai.`,`Your <span class="v46-n">${esc(nom(p))}</span> drops to <i>${nivel(p.v)}</i>: it misses the man you sent to cover.`)));
- const porque=op.costo?`<span class="v46-pq">${esc(may(String(op.costo).replace(/^(Costo|Custo|Cost):\s*/,'')))}</span>`:'';
- return (partes.join(' ')||t3('Casi nada en números, pero alguien deja su puesto.','Quase nada em números.','Hardly anything in numbers, but someone leaves his post.'))+(porque?' '+porque:'');
+ E.subenSuyos.slice(0,largo?2:1).forEach(p=>partes.push(`${t3('Su','O','Their')} <span class="v46-n">${esc(nom(p))}</span> → <i>${nivelSuyo(p.v)}</i>`));
+ E.bajanMios.slice(0,1).forEach(p=>partes.push(`${t3('Tu','Seu','Your')} <span class="v46-n">${esc(nom(p))}</span> → <i>${nivel(p.v)}</i>`));
+ const porque=largo&&op.costo?`<span class="v46-pq">${esc(may(String(op.costo).replace(/^(Costo|Custo|Cost):\s*/,'')))}</span>`:'';
+ return (partes.join(' · ')||t3('Alguien deja su puesto.','Alguém deixa o posto.','Someone leaves his post.'))+porque;
 }
 function balance(E){
  const d=E.dV;
@@ -71,10 +71,11 @@ pintarPrevia=function(){
   caja.querySelectorAll(':scope > .card').forEach((c,i)=>{const op=V.ops[i];if(!op)return;
    const E=efecto(an,op),B=balance(E);c.dataset.dv=E.dV.toFixed(3);
    c.classList.add('v46-op');
+   const sel=V.sel===i;
    c.innerHTML=`<b class="v46-t">${op.t}</b>
-    <div class="v46-fila"><span class="v46-l">${t3('Por qué ahora','Por que agora','Why now')}</span><span>${porQue(an,op,E)}</span></div>
     <div class="v46-fila gana"><span class="v46-l">${t3('Ganás','Ganha','You gain')}</span><span>${gana(an,E)}</span></div>
-    <div class="v46-fila pierde"><span class="v46-l">${t3('Perdés','Perde','You lose')}</span><span>${pierde(an,E,op)}</span></div>
+    <div class="v46-fila pierde"><span class="v46-l">${t3('Perdés','Perde','You lose')}</span><span>${pierde(an,E,op,sel)}</span></div>
+    ${sel?`<div class="v46-fila"><span class="v46-l">${t3('Por qué ahora','Por que agora','Why now')}</span><span>${porQue(an,op,E)}</span></div>`:`<span class="v46-mas">${t3('Tocá para ver por qué','Toque para ver por quê','Tap to see why')}</span>`}
     <div class="v46-bal ${B.cl}">${B.t}</div>`;
   });
  }catch(e){}
@@ -85,14 +86,16 @@ const css=`
 .v46-lee{margin:4px 0 12px;padding:10px 14px;border-left:3px solid var(--ambar,#e9c84a);background:#ffffff08;border-radius:0 10px 10px 0}
 .v46-lee p{margin:0 0 6px;line-height:1.45}.v46-lee p:last-child{margin:0}
 .v46-k{font-size:11px;font-weight:800;letter-spacing:.14em;color:var(--ambar,#e9c84a)}
-.pv-ops .card.v46-op{display:grid;gap:8px;text-align:left;align-content:start}
+.pv-ops:has(.v46-op){display:grid!important;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.pv-ops .card.v46-op{width:auto!important;margin:0!important;display:grid;gap:8px;text-align:left;align-content:start}
 .v46-t{font-size:1.05em}
-.v46-fila{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px;font-size:.92em;line-height:1.4}
+.v46-fila{display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px;font-size:.92em;line-height:1.4}
 .v46-l{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;opacity:.65;padding-top:3px}
 .v46-fila.gana .v46-l{color:#8fe0a8;opacity:1}.v46-fila.pierde .v46-l{color:#ff9a8a;opacity:1}
 .v46-fila i{font-style:normal;font-weight:700}
 .v46-n{font-weight:800}
 .v46-pq{display:block;opacity:.75;margin-top:3px}
+.v46-mas{font-size:11px;opacity:.55}
 .v46-bal{justify-self:start;font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;background:#ffffff12}
 .v46-bal.ok{background:#59c27a26;color:#8fe0a8}.v46-bal.mal{background:#e8604c26;color:#ff9a8a}.v46-bal.par{background:#e9c84a22;color:#f0d77a}
 @media(max-width:520px){.v46-fila{grid-template-columns:1fr;gap:2px}}

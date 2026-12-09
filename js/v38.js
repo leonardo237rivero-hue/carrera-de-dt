@@ -44,8 +44,7 @@ function historia(o,i){
  const s=SIGNIFICA[niv];
  return `<div class="v38-hist">
   <p><span class="v38-k">${t3('CÓMO LLEGÓ','COMO CHEGOU','HOW IT CAME')}</span>${esc(origen)}</p>
-  <p><span class="v38-k">${t3('QUÉ SIGNIFICA ESTE CLUB','O QUE SIGNIFICA','WHAT THIS CLUB MEANS')}</span>${esc(t3(...s.t))}</p>
-  <span class="v38-sello ${s.cl}">${esc(t3(...s.sello))}</span></div>`;
+  <details class="v38-sig"><summary><span class="v38-sello ${s.cl}">${esc(t3(...s.sello))}</span> <span class="v38-ver">${t3('¿Qué significa?','O que significa?','What does it mean?')}</span></summary><p>${esc(t3(...s.t))}</p></details></div>`;
 }
 
 const _po=pintarOfertas;
@@ -63,6 +62,7 @@ const css=`
 .v38-hist{display:grid;gap:8px;margin:8px 0 10px;padding:10px 12px;border-radius:10px;background:#00000038;border-left:3px solid var(--ambar,#e9c84a)}
 .v38-hist p{margin:0;font-size:.95em;line-height:1.45}
 .v38-k{display:block;font-size:10px;font-weight:800;letter-spacing:.14em;opacity:.7;margin-bottom:2px}
+.v38-sig summary{cursor:pointer;list-style:none;display:flex;gap:8px;align-items:center}.v38-sig summary::-webkit-details-marker{display:none}.v38-ver{font-size:11px;opacity:.6;text-decoration:underline dotted}.v38-sig p{margin-top:6px}
 .v38-sello{justify-self:start;font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px}
 .v38-sello.dificil{background:#e8604c2b;color:#ff9a8a}.v38-sello.posible{background:#e9c84a26;color:#f0d77a}.v38-sello.facil{background:#59c27a26;color:#8fe0a8}
 `;

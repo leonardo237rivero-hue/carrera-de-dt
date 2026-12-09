@@ -22,7 +22,7 @@ function bloque(o,e,u,p,nombreE){
  const tono=holgura>=25?t3('No hubo discusión.','Não houve discussão.','There was no debate.'):holgura>=10?t3('Lo votamos y salió claro.','Votamos e foi claro.','We voted and it was clear.'):t3('Te lo digo de frente: estuvo cerca.','Vou ser franco: foi apertado.','I will be straight with you: it was close.');
  const voz=`“${esc(S.nombre||'')}, ${t3('lo hablamos en la comisión.','conversamos na diretoria.','we talked it through with the board.')} ${tono} ${mejor?t3(`Nos convenció esto: ${esc(mejor.txt.replace(/\.$/,'').toLowerCase())}.`,`Nos convenceu: ${esc(mejor.txt.replace(/\.$/,'').toLowerCase())}.`,`What convinced us: ${esc(mejor.txt.replace(/\.$/,'').toLowerCase())}.`):''} ${duda?t3(`Nos preocupa una cosa: ${esc(duda.txt.replace(/\.$/,'').toLowerCase())}. Lo vamos a mirar.`,`Nos preocupa: ${esc(duda.txt.replace(/\.$/,'').toLowerCase())}.`,`One thing worries us: ${esc(duda.txt.replace(/\.$/,'').toLowerCase())}. We will be watching.`):''} ${t3('Poné tu firma.','Assine aqui.','Put your signature here.')}”`;
  const efectos=[['dir',T('directiva')],['hin',T('hinchada')],['ves',T('vestuario')]].map(([k,n])=>`<span class="v52-d ${p[k]>0?'p':p[k]<0?'n':''}">${esc(n)} <b>${p[k]?sgn(p[k]):'0'}</b></span>`).join('');
- const item=(r,cl)=>`<li class="${cl}"><b>${esc(r.txt)}</b>${r.pq?`<span>${esc(r.pq)}</span>`:''}</li>`;
+ const item=(r,cl)=>`<li class="${cl}${r.pq?' v52-tiene':''}" ${r.pq?'tabindex="0" onclick="this.classList.toggle(\'abierto\')"':''}><b>${esc(r.txt)}</b>${r.pq?`<span>${esc(r.pq)}</span>`:''}</li>`;
  let adnUsado=false;
  const conPq=r=>{
   if(r.pq)return r;const t=r.txt;let pq='';
@@ -47,7 +47,6 @@ function bloque(o,e,u,p,nombreE){
   </div>
   <p class="v52-k">${t3('CON QUÉ NÚMEROS ARRANCÁS','COM QUE NÚMEROS COMEÇA','THE NUMBERS YOU START WITH')}</p>
   <div class="v52-efectos">${efectos}</div>
-  <p class="mini">${t3('Salen de tu edad y tu pasado como jugador. Se suman al firmar.','Vêm da sua idade e passado.','They come from your age and playing past. They apply when you sign.')}</p>
  </div>`;
 }
 
@@ -83,7 +82,10 @@ const css=`
 .v52-cols li{padding:8px 10px;border-radius:10px;background:#ffffff08;display:grid;gap:3px}
 .v52-cols li.ok{border-left:3px solid #59c27a}.v52-cols li.mal{border-left:3px solid #e8604c}
 .v52-cols li::before{content:none!important}
-.v52-cols li span{font-size:.88em;opacity:.75;line-height:1.4}
+.v52-cols li span{display:none;font-size:.88em;opacity:.75;line-height:1.4}
+.v52-cols li.abierto span{display:block}
+.v52-cols li.v52-tiene{cursor:pointer}.v52-cols li.v52-tiene b::after{content:' ›';opacity:.5}
+.v52-cols li.abierto b::after{content:' ⌄'}
 .v52-k{font-size:11px;font-weight:800;letter-spacing:.14em;margin:0 0 6px;opacity:.85}
 .v52-k.ok{color:#8fe0a8}.v52-k.mal{color:#ff9a8a}
 .v52-efectos{display:flex;gap:8px;flex-wrap:wrap}

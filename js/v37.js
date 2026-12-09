@@ -66,11 +66,13 @@ function bloqueIntro(abierta){
 /* ---------- 2. tu equipo hoy ---------- */
 function bloqueEquipo(L3,rec){
  const E=equipoHoy(L3);
- const fila=(x,cl)=>`<li class="${cl}"><b>${esc(x.tit)}</b><span>${esc(x.txt)}${x.dato?` <small>(${esc(x.dato)})</small>`:''}</span></li>`;
+ const fila=(x,cl)=>`<li class="${cl}"><b>${esc(x.tit)}</b></li>`;
+ const filaLarga=(x,cl)=>`<li class="${cl}"><b>${esc(x.tit)}</b><span>${esc(x.txt)}${x.dato?` <small>(${esc(x.dato)})</small>`:''}</span></li>`;
  return `<div class="v37-equipo">
   <p class="v37-k">${t3('TU EQUIPO HOY · LO QUE VE TU AYUDANTE','SEU TIME HOJE','YOUR TEAM TODAY')}</p>
   <div class="v37-fd"><div><h4>${t3('Fortalezas','Fortalezas','Strengths')}</h4><ul>${E.fuertes.map(x=>fila(x,x.s>=0?'ok':'neutro')).join('')}</ul></div>
   <div><h4>${t3('Debilidades','Fraquezas','Weaknesses')}</h4><ul>${E.flojas.map(x=>fila(x,x.s<0?'mal':'neutro')).join('')}</ul></div></div>
+  <details class="v37-mas"><summary>${t3('Ver el detalle de tu ayudante','Ver o detalhe','See your assistant\'s detail')}</summary><div class="v37-fd v37-fd-largo"><ul>${E.fuertes.map(x=>filaLarga(x,x.s>=0?'ok':'neutro')).join('')}</ul><ul>${E.flojas.map(x=>filaLarga(x,x.s<0?'mal':'neutro')).join('')}</ul></div></details>
   ${rec?`<p class="v37-reco">${t3('Qué entrenar','O que treinar','What to train')}: <b>${esc(L(rec.F.n))}</b>. ${rec.pierde?t3(`Es donde más partidos se te escapan (${rec.pierde} de ${rec.n} rivales).`,`É onde mais escapa (${rec.pierde} de ${rec.n}).`,`It's where you lose most (${rec.pierde} of ${rec.n}).`):t3('No perdés en ningún momento: cualquiera suma, este es el más parejo.','Não perde em nenhum: este é o mais equilibrado.','You lose nowhere: this is the tightest one.')}</p>`:''}
  </div>`;
 }
@@ -113,7 +115,7 @@ pintarPlan=function(){
   const root=document.querySelector('#s-planteo .v14-plan');if(!root||root.querySelector('.v37-intro'))return r;
   const L3=lecturaFoco(),rec=recomendado(L3),rv=S.rivalPlan;
   const h2=root.querySelector('h2');
-  if(h2)h2.insertAdjacentHTML('afterend',bloqueIntro(!S.introSup37));
+  if(h2)h2.insertAdjacentHTML('afterend',bloqueIntro(false));
   const focos=root.querySelector('.v14-focos');
   if(focos){
    const p=focos.previousElementSibling;
@@ -150,6 +152,7 @@ const css=`
 @keyframes v37sal{0%,15%{transform:translate(0,0)}35%,55%{transform:translate(-14px,14px)}75%,100%{transform:translate(0,8px)}}
 .v37-corto{font-size:15px;margin:4px 0 10px}
 .v37-equipo{border:1px solid #ffffff1a;border-radius:14px;padding:14px 16px;margin:6px 0 14px;background:#ffffff06}
+.v37-mas{margin:6px 0}.v37-mas summary{cursor:pointer;font-size:12px;opacity:.7}.v37-fd-largo{margin-top:8px}
 .v37-fd{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:620px){.v37-fd{grid-template-columns:1fr}}
 .v37-fd h4{margin:0 0 6px;font-size:14px}.v37-fd ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .v37-fd li{padding-left:12px;border-left:3px solid #ffffff30;animation:v31fade .45s both}
