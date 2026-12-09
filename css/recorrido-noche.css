@@ -452,3 +452,65 @@ body.recorrido-noche #s-partido[data-fase="vivo"] .banco-escena:has(.v14-jugada.
 body.recorrido-noche #s-partido[data-fase="vivo"] .banco-escena:has(.v14-jugada.on)>:not(.v14-jugada){display:none}
 body.recorrido-noche #s-partido .banco-escena .v14-jugada.on{border:1px solid #c6ad7377;overflow:hidden}
 body.recorrido-noche #s-partido .banco-escena .v14-jug-cancha{min-height:0;flex:1}
+
+/* v55: primero la decisión; el contexto sigue disponible con toque y teclado. */
+body.recorrido-noche .noche-detalle{border:0;border-top:1px solid #c6ad733b;margin:10px 0;padding:0;min-width:0}
+body.recorrido-noche .noche-detalle>summary{cursor:pointer;min-height:44px;padding:12px 0;color:#cdbb93;font:500 14px/1.4 'Barlow',sans-serif;list-style:inside;box-sizing:border-box}
+body.recorrido-noche .noche-detalle>summary:focus-visible{outline:2px solid #dec184;outline-offset:3px}
+body.recorrido-noche .noche-detalle[open]>summary{color:#f1e7cc}
+body.recorrido-noche .noche-detalle>summary::marker{color:#c4a76d}
+body.recorrido-noche #s-planteo .huella-idea>span,body.recorrido-noche #s-planteo .v37-intro>summary small{display:none}
+body.recorrido-noche #s-planteo .v14-plan-cancha .nota-pizarra{display:none}
+body.recorrido-noche #s-planteo .v14-plan-grid{align-items:start}
+body.recorrido-noche #s-planteo .v14-plan-cancha .cancha{max-height:280px}
+body.recorrido-noche #s-planteo .v14-plan>.noche-detalle{max-width:760px}
+body.recorrido-noche :is(#s-plantel,#s-club) .gestion-editorial>.noche-detalle{margin-top:0;align-self:start}
+body.recorrido-noche #s-ofertas.noche-pregunta-clave>.v14-nota{display:none}
+body.recorrido-noche #s-idea:has(.v43-cab)>:is(h2,p:not(.etq)){display:none}
+body.recorrido-noche #s-idea .mom-n>span{display:none}
+body.recorrido-noche #s-idea .mom-fila .noche-detalle{margin:0;border:0}
+body.recorrido-noche #s-idea .mom-fila .noche-detalle>summary{font-size:12px;padding-block:8px;min-height:36px}
+body.recorrido-noche #s-idea[data-paso43=fin] .mom-ops .pill:not(.on){display:none}
+body.recorrido-noche #s-idea[data-paso43=fin] .mom-ops .pill.on{border:0;background:none;color:#ede5cf;padding:4px 0;min-height:32px}
+body.recorrido-noche #s-idea .v43-sub{max-width:56ch;font-size:15px}
+/* Jornada: tu partido y sus sucesos mandan; la consulta no compite con el vivo. */
+body.recorrido-noche #s-temporada .tk-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;max-width:920px;margin:auto}
+body.recorrido-noche #s-temporada .tk-partidos{display:flex;flex-direction:column;gap:12px}
+body.recorrido-noche #s-temporada .tk-p.yo{order:-1;background:linear-gradient(125deg,#17251f,#0a110e);border:1px solid #c6ad7366;border-top:2px solid #c6ad73;padding:24px 18px;position:relative}
+body.recorrido-noche #s-temporada .tk-p.yo .tk-mar{font:600 clamp(30px,4vw,44px)/1.1 'Barlow',sans-serif;color:#f4e3b9;white-space:nowrap}
+body.recorrido-noche #s-temporada .tk-p.yo .tk-eq{font-size:18px;line-height:1.25;min-width:0;overflow-wrap:anywhere}
+body.recorrido-noche #s-temporada .tk-p.yo .tk-lin{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:16px}
+body.recorrido-noche #s-temporada .tk-reloj{max-width:920px;margin:16px auto;color:#d6c294}
+body.recorrido-noche #s-temporada .tk-ctrl{gap:8px;flex-wrap:wrap}
+body.recorrido-noche #s-temporada .tkv{min-height:44px}
+body.recorrido-noche #s-temporada .v30-escala{display:none}
+body.recorrido-noche #s-temporada .v20-postura{background:#0a120ee6;border:0;padding:12px 0}
+body.recorrido-noche #s-temporada .noche-gol-jornada{color:#f1d58f;border-left:3px solid currentColor;padding-left:12px;font:600 20px 'Barlow',sans-serif;margin:12px 0 0}
+body.recorrido-noche #s-temporada .tk-p.yo.gano{border-color:#91b791}
+body.recorrido-noche #s-temporada .tk-p.yo.perdio{border-color:#cc8d7b}
+@media(max-width:700px){body.recorrido-noche #s-temporada .tk-p.yo .tk-eq{font-size:15px}body.recorrido-noche #s-temporada .tk-p.yo{padding:18px 10px}}
+body.recorrido-noche #s-idea:not([data-paso43=fin]) .modelo-sel>.noche-detalle{display:none}
+body.recorrido-noche #s-planteo .v14-plan-grid{grid-template-columns:minmax(0,1fr)}
+body.recorrido-noche #s-planteo .v14-plan-grid>.noche-detalle{order:2}
+body.recorrido-noche #s-planteo .v14-plan-grid>.noche-detalle[open] .v14-plan-cancha{max-width:400px;margin:auto}
+body.recorrido-noche #s-planteo .v14-focos{grid-template-columns:repeat(3,minmax(0,1fr))}
+body.recorrido-noche #s-planteo [data-detalle=comparar-focos] .sub{display:inline;font-size:14px}
+body.recorrido-noche #s-planteo .v14-focos .card{min-height:150px}
+@media(max-width:600px){body.recorrido-noche #s-planteo .v14-focos{grid-template-columns:1fr}body.recorrido-noche #s-planteo .v14-focos .card{min-height:100px}}
+body.recorrido-noche .noche-apoyo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px;border-top:1px solid #c6ad733b;margin-top:22px;align-items:start}
+body.recorrido-noche .noche-apoyo>details{margin:0!important;background:none!important;border:0!important;padding:0!important;max-width:none!important}
+body.recorrido-noche .noche-apoyo>details>summary{min-height:44px;padding:12px 0!important;font:500 14px/1.4 'Barlow',sans-serif;color:#cdbb93;list-style:disclosure-closed inside}
+body.recorrido-noche .noche-apoyo>details[open]{grid-column:1/-1}
+body.recorrido-noche .noche-apoyo>details[open]>summary{list-style-type:disclosure-open}
+body.recorrido-noche .noche-apoyo .v37-intro>summary span{font:inherit}
+body.recorrido-noche #s-planteo .v14-plan-grid{margin:10px 0;gap:12px}
+body.recorrido-noche #s-planteo .v14-plan>.huella-idea,body.recorrido-noche #s-planteo .huella-idea{margin:8px 0;padding:8px 12px}
+body.recorrido-noche .noche-detalle>summary{list-style-type:disclosure-closed}
+body.recorrido-noche .noche-detalle[open]>summary{list-style-type:disclosure-open}
+body.recorrido-noche :is(#s-plantel,#s-club) .gestion-editorial{margin-top:12px}
+@media(max-width:600px){body.recorrido-noche .noche-apoyo{grid-template-columns:1fr}}
+.noche-balance-postura{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:12px 0;color:#d9d1b9;font:500 13px 'Barlow',sans-serif}
+.noche-reparto{display:flex;gap:6px}
+.noche-reparto i{width:12px;height:12px;border-radius:50%;display:block;border:1px solid #c4b998}
+.noche-reparto .ataca{background:#d2b572}
+.noche-reparto .vigila{background:#48594f;border-style:dashed}

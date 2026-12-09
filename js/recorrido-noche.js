@@ -108,7 +108,7 @@
     // La misma sede permanece reconocible; la pregunta personal cambia el encuadre.
     // En grandes, la vitrina existente añade el contexto de la historia del club.
     if(clave&&nivelVisual(candidata)>=4){const historia=typeof arteV31==='function'?arteV31('historia-'+slugClub(candidata.n)):null;if(historia)foto=historia;}
-    if(clave&&nivelVisual(candidata)<3)foto='assets/v14/sala.jpg';
+    if(clave&&nivelVisual(candidata)<=3)foto='assets/v14/sala.jpg';
    }
   }else if(pant==='club'&&root.querySelector('.v14-escena.practica')){escena='vestuario';foto=S.division<3?'assets/v31/llegada-plantel.jpg':'assets/v14/vestuario-plantel.jpg';llegadaPlantel(root);}
   else if(pant==='plantel'){
@@ -182,7 +182,7 @@
    b.textContent=j.nom+' · '+posTxt(j);b.onclick=()=>cambiarDesdeTitular(slot,i);panel.append(b);
   });
   const cancelar=document.createElement('button');cancelar.className='btn sec';cancelar.textContent=t3('Cancelar','Cancelar','Cancel');cancelar.onclick=cancelarCambioOnce;panel.append(cancelar);
-  root.querySelector('.gestion-banco').prepend(panel);panel.querySelector('button:not(:disabled)')?.focus({preventScroll:true});
+  root.querySelector('.gestion-banco').prepend(panel);const desplegable=panel.closest('details');if(desplegable)desplegable.open=true;panel.querySelector('button:not(:disabled)')?.focus({preventScroll:true});
  };
  const bancoAnterior=elegirBanco;
  elegirBanco=function(i){if(['plantel','club'].includes(S.pant)&&tmp.selBanco===window.__banco?.[i]){cancelarCambioOnce();return;}return bancoAnterior.apply(this,arguments);};
@@ -360,3 +360,88 @@
  document.addEventListener('toggle',e=>{if(e.target.matches?.('details'))agendar();},true);
  agendar();
 })();
+
+// Lectura breve v55: plegar contexto conservando nodos, acciones y estado del motor.
+(function(){
+ let pendiente=false,sesion=null;const abiertos=new Map(),marcas=new WeakMap();
+ const L=(es,pt,en)=>t3(es,pt,en);
+ function plegar(el,key,titulo){
+  if(!el||el.parentElement?.classList.contains('noche-detalle'))return;
+  const d=document.createElement('details'),s=document.createElement('summary');d.className='noche-detalle';d.dataset.detalle=key;s.textContent=titulo;d.open=abiertos.get(key)||false;
+  el.before(d);d.append(s,el);d.addEventListener('toggle',()=>abiertos.set(key,d.open));return d;
+ }
+ function apoyo(root,selector){
+  const items=[...root.querySelectorAll(selector)].filter(e=>!e.closest('.noche-apoyo')&&!e.parentElement.closest('.noche-detalle,.v14-detalle'));
+  if(!items.length)return;let pie=root.querySelector(':scope>.noche-apoyo');
+  if(!pie){pie=document.createElement('aside');pie.className='noche-apoyo';pie.setAttribute('aria-label',L('Más información','Mais informações','More information'));root.append(pie);}pie.append(...items);
+ }
+ function varios(root,selector,key,titulo){root.querySelectorAll(selector).forEach((el,i)=>plegar(el,key+'-'+i,titulo));}
+ function breve(){
+  pendiente=false;if(sesion!==S){sesion=S;abiertos.clear();}
+  const root=document.querySelector('main>section.on');if(!root)return;
+  varios(root,'.contexto-club','contexto',L('Exigencia del club','Exigência do clube','Club expectations'));
+  if(S.pant==='planteo'){
+   varios(root,'.v14-plan-cancha','once-plan',L('Ver mi once','Ver meu time','View my XI'));
+   const focos=root.querySelector('.v14-focos');
+   if(focos&&!root.querySelector('[data-detalle="comparar-focos"]')){
+    const filas=[...focos.querySelectorAll('.card>.sub')];
+    if(filas.length){const lista=document.createElement('div');filas.forEach(f=>{const p=document.createElement('p'),b=document.createElement('b');b.textContent=f.parentElement.querySelector('small')?.textContent+' · ';p.append(b,f);lista.append(p);});focos.after(lista);plegar(lista,'comparar-focos',L('Comparar rivales','Comparar rivais','Compare opponents'));}
+   }
+   varios(root,'.v37-equipo','ayudante',L('Informe del ayudante','Relatório do auxiliar','Assistant report'));
+   varios(root,'.v37-ritmo','ritmo',L('Modo de juego','Modo de jogo','Game mode'));
+   const modo=root.querySelector('.v37-ritmo'),rotulo=modo?.parentElement.querySelector(':scope>summary'),elegido=modo?.querySelector('.card.sel b')?.textContent;
+   if(rotulo&&elegido){const texto=L('Modo de juego','Modo de jogo','Game mode')+' · '+elegido;if(rotulo.textContent!==texto)rotulo.textContent=texto;}
+   varios(root,'.firma-principios','principios',L('Mi idea de juego','Minha ideia','My playing identity'));
+   varios(root,'.v37-corto','entrenar',L('Qué cambia al entrenar','O que muda ao treinar','What training changes'));
+  }
+  if(['plantel','club'].includes(S.pant)&&root.querySelector('.gestion-editorial')){
+   varios(root,'.gestion-banco','banco',L('Banco · elegir un cambio','Banco · escolher uma troca','Bench · make a substitution'));
+   varios(root,'.firma-principios','principios',L('Mi idea de juego','Minha ideia','My playing identity'));
+  }
+  if(S.pant==='ofertas'){
+   varios(root,'.v38-hist','historia',L('Cómo llegó esta oferta','Como chegou a proposta','How this offer arrived'));
+   varios(root,'.v30-guia','guia',L('Cómo se evalúa · ejemplos','Como se avalia · exemplos','Assessment · examples'));
+   varios(root,'.v14-perfil','perfil',L('Tu perfil y compromiso','Seu perfil e compromisso','Your profile and commitment'));
+   varios(root,'.v52-voz','voz',L('La devolución del entrevistador','A resposta do entrevistador','Interviewer feedback'));
+   varios(root,'.v52-cols','encaje',L('Ventajas y riesgos','Vantagens e riscos','Strengths and risks'));
+  }
+  if(S.pant==='idea'){
+   varios(root,'.v14-adn-panel>ul','razones',L('Por qué encaja','Por que combina','Why it fits'));
+   varios(root,'.mom-d','comportamiento',L('Ver comportamiento','Ver comportamento','See behaviour'));
+   varios(root,'.modelo-sel>.nota-dato','coordinacion',L('Coordinación del equipo','Coordenação do time','Team coordination'));
+  }
+  if(S.pant==='planteo')apoyo(root,'.noche-detalle,.v37-intro,.v14-detalle');
+  if(['plantel','club'].includes(S.pant)&&root.querySelector('.gestion-editorial'))apoyo(root,':scope>[data-detalle^="contexto"],:scope>.noche-analisis,:scope>.noche-cantera,:scope>[data-detalle^="principios"]');
+  if(S.pant==='temporada')jornada(root);
+ }
+ function jornada(root){
+  varios(root,'#v30-ayuda-tk','ayuda-jornada',L('Ayuda de la jornada','Ajuda da rodada','Matchday help'));
+  varios(root,'.v20-cab>span','postura',L('Qué cambia','O que muda','What changes'));
+  const tabla=root.querySelector('#tkTabla')?.parentElement;if(tabla&&!tabla.matches('.noche-detalle'))plegar(tabla,'tabla',L('Tabla y copas','Tabela e copas','Table and cups'));
+  varios(root,'#tkFeed','historial',L('Últimas fechas','Últimas rodadas','Recent rounds'));
+  const postura=root.querySelector('#v20-postura');
+  if(postura&&!postura.querySelector('.noche-balance-postura')&&typeof POSTURAS!=='undefined'){
+   const at=POSTURAS[posturaActual()].at,v=document.createElement('div');v.className='noche-balance-postura';
+   const etiqueta=document.createElement('span');etiqueta.textContent=at+' '+L('atacan','atacam','attack')+' · '+(10-at)+' '+L('vigilan','vigiam','cover');
+   const puntos=document.createElement('span');puntos.className='noche-reparto';puntos.setAttribute('aria-hidden','true');
+   for(let i=0;i<10;i++){const punto=document.createElement('i');punto.className=i<at?'ataca':'vigila';puntos.append(punto);}v.append(etiqueta,puntos);postura.querySelector('.v20-pills')?.after(v);
+  }
+  const partidos=root.querySelector('#tkPartidos');if(!partidos)return;
+  const otros=[...partidos.querySelectorAll(':scope>.tk-p:not(.yo)')];
+  if(otros.length){let d=partidos.querySelector('.noche-otros');if(!d){d=document.createElement('details');d.className='noche-detalle noche-otros';const s=document.createElement('summary');s.textContent=L('Otros resultados','Outros resultados','Other results');d.append(s);d.open=abiertos.get('otros')||false;d.addEventListener('toggle',()=>abiertos.set('otros',d.open));partidos.append(d);}d.append(...otros);}
+  const yo=partidos.querySelector('.tk-p.yo');if(!yo)return;
+  const marcador=yo.querySelector('.tk-mar'),actual=marcador?.textContent||'',antes=marcas.get(yo);marcas.set(yo,actual);
+  if(antes&&antes!==actual){
+   const a=antes.match(/^(\d+)\s*[-–]\s*(\d+)/),b=actual.match(/^(\d+)\s*[-–]\s*(\d+)/);
+   if(a&&b){const delta=[+b[1]-a[1],+b[2]-a[2]],lado=delta[0]===1&&delta[1]===0?0:delta[1]===1&&delta[0]===0?1:-1;
+    if(lado>=0){yo.querySelector('.noche-gol-jornada')?.remove();const aviso=document.createElement('p');aviso.className='noche-gol-jornada';aviso.setAttribute('role','status');aviso.textContent=L('¡Gol!','Gol!','Goal!')+' · '+(yo.querySelectorAll('.tk-eq')[lado]?.textContent.trim()||'');yo.append(aviso);if(!matchMedia('(prefers-reduced-motion:reduce)').matches)aviso.animate([{opacity:0,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:350});setTimeout(()=>aviso.remove(),1800);}
+   }
+  }
+ }
+ function agendar(){if(!pendiente){pendiente=true;requestAnimationFrame(breve);}}
+ document.querySelector('main').addEventListener('click',agendar);
+ new MutationObserver(agendar).observe(document.querySelector('main'),{childList:true,subtree:true,characterData:true});
+ agendar();
+})();
+
+
