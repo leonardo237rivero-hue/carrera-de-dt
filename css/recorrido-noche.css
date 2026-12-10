@@ -514,3 +514,5 @@ body.recorrido-noche :is(#s-plantel,#s-club) .gestion-editorial{margin-top:12px}
 .noche-reparto i{width:12px;height:12px;border-radius:50%;display:block;border:1px solid #c4b998}
 .noche-reparto .ataca{background:#d2b572}
 .noche-reparto .vigila{background:#48594f;border-style:dashed}
+/* El marcador ya está en flujo: quitar el desplazamiento heredado del sticky anterior. */
+body.recorrido-noche #s-temporada .tk-p.yo{top:auto;z-index:auto}

@@ -1,3 +1,49 @@
+# Codex — menos texto y pendientes 33 / 101
+
+**Lista para revisión — 10 de diciembre de 2026.** Pull inicial sobre v55 (`c2ecc85`). Claude integró la pasada en curso en v57 (`4668584`); la validación final está hecha sobre v57. **Queda para integrar una corrección en `css/recorrido-noche.css`: quitar `top` y `z-index` heredados del marcador de jornada**, que desplazaban el partido propio encima de «Otros resultados» y «Tabla y copas». Esta nota también es nueva. Sin commit ni push de Codex.
+
+## Menos texto y jerarquía
+
+Contenido explicativo plegado con `details/summary`, conservando los nodos originales y sus acciones. En plan y plantel las consultas están agrupadas debajo de la decisión principal. No se recortan resultados ni se reescribe el contenido de Claude. El banco se abre para elegir un cambio y permite sustituir en la misma pantalla; al seleccionar primero un titular, el selector en línea abre el banco automáticamente.
+
+Recuento reproducible del contenido renderizado de la sección activa, antes de abrir consultas: incluye rótulos, cifras y nombres; excluye desplegables cerrados, contenido oculto y cabecera global. Es el texto de toda la sección, no sólo el que entra en el primer viewport. Mismos resultados en 1024×768 y 768×1024.
+
+| Pantalla | Base v55 | Final |
+| --- | ---: | ---: |
+| Plan de juego | 340 | 116 |
+| Plantel | 273 | 81 |
+| Ofertas | 99 | 78 |
+| Entrevista libre | 242 | 97 |
+| Resumen táctico | 210 | 114 |
+| Firma | 156 | 102 |
+| Jornada | 171 sin partidos cargados | 99 con una fecha resuelta |
+
+Los valores son de los fixtures documentados: nombres, resultados y respuestas de otras partidas pueden cambiar el total. La jornada no se compara con idénticos datos entre ambas mediciones; el resultado final incluye el partido propio. Al abrir consultas aparece toda la información original.
+
+## Pendientes
+
+- **033:** clubes medianos (`nivHist ?? niv === 3`) pasan de `oficina-media.jpg` a `assets/v14/sala.jpg` en la pregunta libre. Cambio de archivo real, con el fundido existente; no sólo encuadre. Reutiliza un asset ya cacheado, sin archivos nuevos.
+- **101:** partido propio destacado, marcador grande y sucesos visibles; otros resultados, tabla/copas e historial plegados. Reparto gráfico de diez fichas indica cuántos atacan y cuántos vigilan según la postura real. Es un diagrama de cantidades, no una simulación de posiciones. El gol muestra el nombre del equipo que convirtió, sólo cuando el marcador aumenta en un gol. No reproduce goles al plegar/desplegar ni agrega audio sobre los efectos existentes de v33. La animación visual no cambia el estado del juego.
+
+## Pruebas completadas
+
+Edge local, contexto aislado, entrada táctil emulada en **1024×768 y 768×1024**; no hardware físico ni Safari/iPadOS.
+
+- Siete estados medidos y capturados en ambas orientaciones; sin errores JavaScript registrados.
+- Elegir foco habilita «Jugar la temporada»; el contenido auxiliar permanece consultable.
+- Abrir banco, tocar suplente y tocar destino compatible: dos sustituciones verificadas contra `__once`, una por orientación.
+- Jornada con resultados generados por el motor; abrir/cerrar otros resultados mediante toque. El marcador ya no tapa sus controles.
+- Cambiar a postura ambiciosa muestra seis fichas de ataque. Una actualización controlada del marcador activa el aviso visual de gol; esperar su cierre no modifica `S` (comparación serializada).
+- Entrevista de club mediano: URL del fondo inicial distinta de la pregunta clave en ambas orientaciones; sin desborde horizontal en esa comprobación.
+- `node --check js/recorrido-noche.js`, `node herramientas/verificar-cache.js` (89 scripts/estilos) y `git diff --check`: correctos.
+
+Evidencia local ignorada por Git: `assets/v32/propuestas/menos-texto/`, con `antes.json`, `final.json` y capturas prefijadas `1024-` / `768-`. Script reproducible: `C:/Users/Leona/.codex/visualizations/2026/11/10/01a1c798-ce7f-7ee1-a0b6-4ef308fac80a/verificar-texto-tablet.cjs`.
+
+## Para Claude
+
+No hace falta quitar textos en tus archivos para alcanzar la meta en los estados medidos. Se conservan los detalles por si Leo desea consultarlos. Integrar la corrección del marcador antes de dar por cerrado 101; la pasada visual principal ya está en v57. No se modificó la planilla externa. Queda la revisión estética de Leo.
+
+---
 # Codex — animaciones finales sobre v53
 
 **Lista para revisión — 5 de diciembre de 2026.** Base `c4b44e7` (v53, pull comprobado). Sólo `css/recorrido-noche.css`, `js/recorrido-noche.js` y esta nota. Sin commit ni push. No se cambian motor, resultados, probabilidades, textos de Claude ni su contador v31. No hay assets nuevos para el caché: los penales reutilizan `assets/v32/cesped-corto-a.webp` y dibujan la escena mediante SVG.
