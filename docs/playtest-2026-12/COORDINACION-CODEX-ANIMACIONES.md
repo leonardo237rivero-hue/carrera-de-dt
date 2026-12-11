@@ -1,3 +1,39 @@
+## Lista para revisión — prensa real por país · 10/12/2026
+
+Base: v58. Leo confirmó expresamente nombres y logos reales. Se suma a la tanda del atlas nocturno que sigue abajo; no la reemplaza.
+
+- España: El Chiringuito, MARCA y AS. Argentina: ESPN F90. Uruguay: El Espectador Deportes, El País y El Observador.
+- Cabecera local por país en periodista/críticas y sala de prensa. Diarios alternados por temporada en España y Uruguay. Argentina conserva el diario anterior al cierre, porque F90 es televisión.
+- Televisión con fotograma ficticio proporcionado; radio con onda breve; diario sin tira. Decisiones inmediatas, 57–67 palabras visibles por tensión. Etiqueta discreta «Ficción de la partida».
+- Sólo css/recorrido-noche.css, js/recorrido-noche.js y assets/v32/medios. Sin cambios en textos originales, resultados ni vNN.js. Sin commit ni push.
+- Pruebas en 1024×768 y 768×1024: 12 escenarios, imágenes cargadas, controles accionables, sin desbordes ni errores JS. Comprobadas alternancia en temporada 2, cabecera de conferencia y S estable ante observación visual. Movimiento reducido respetado. Revisadas las capturas y corregida interferencia del header global.
+- node herramientas/verificar-cache.js: pasa. Este chequeo NO incorpora los nuevos logos al caché: sumar los siete archivos de assets/v32/medios (as.svg, marca.svg, el-pais.svg, chiringuito.webp, f90.webp, espectador.webp, observador.webp) al integrar.
+- Fuentes originales y alcance: assets/v32/medios/FUENTES.md. Capturas: assets/v32/propuestas/prensa-paises/ (locales, ignoradas por Git).
+- Para continuar: la identidad visual ya distingue país/formato; personalización del contenido por medio, nivel de club y trayectoria requiere la capa de Claude. No se atribuyen noticias reales ni se usan periodistas reales.
+
+---
+
+# Codex — tensiones con estética nocturna
+
+**Lista para revisión — 10 de diciembre de 2026.** Base v58 (`8b4f441`). Sin commit ni push. Cambios exclusivamente en `assets/v32/historieta-tensiones.webp`, `assets/v32/HISTORIETA-TENSIONES.md`, `css/recorrido-noche.css` y esta nota. No se tocó JS.
+
+## Entrega
+
+- Atlas nuevo de 1350×1200, **166.704 bytes** (antes 402.118), tres columnas y cuatro filas en el orden original: grito de gol, árbitro, periodista, críticas. Foto-ilustración cinematográfica oscura, lluvia, grano, negro verdoso y luz dorada. Personajes ficticios variados entre historias, con continuidad dentro de cada escena. Generación y ajuste con ImageGen integrado; prompts completos en `assets/v32/HISTORIETA-TENSIONES.md`.
+- Marcos de 1 px en dorado apagado, cartela inferior oscura y texto claro. Se retiró el contorno con cola de los globos; los diálogos originales son subtítulos sobre bandas oscuras. Tipografía sobria, entrada por fundido sin inclinaciones de cómic. Textos y traducciones conservados.
+- **Contratista:** v48 no tiene un caso propio y caía en las tres escenas de críticas. El CSS detecta sus botones existentes y muestra la foto del estacionamiento de v27 junto al planteo original, contexto y decisiones. Oculta la tira incorrecta y su instrucción de tocar; presenta las decisiones sin esperar una tira que ya no se muestra. No se agregaron textos ni una quinta fila.
+
+## Pruebas
+
+Edge local con toque emulado en **1024×768 y 768×1024**: cinco tensiones, diez capturas finales. Filas del atlas comprobadas, sin desborde horizontal; controles finales desplazados a la vista y comprobados mediante hit testing. Movimiento reducido: viñetas completas de inmediato y sin animación. Sin errores JavaScript registrados. Inspección visual de los subtítulos, cartelas, encuadres y contratista. `node herramientas/verificar-cache.js`: correcto (90 scripts/estilos). `git diff --check`: correcto.
+
+Capturas y reporte locales ignorados por Git: `assets/v32/propuestas/tensiones-nocturnas/`. Script: `C:/Users/Leona/.codex/visualizations/2026/11/10/01a1c798-ce7f-7ee1-a0b6-4ef308fac80a/verificar-tensiones-noche.cjs`. Es emulación en Edge, no prueba física en iPad/Safari.
+
+## Para Claude al integrar
+
+El atlas conserva la ruta ya cacheada: renovar la versión del caché al publicar, sin entrada nueva. Para que el contratista tenga tres escenas narrativas propias, hace falta un caso `contratista` en `guion()` de `js/v48.js` y acordar su arte aparte: no corresponde a ninguna de las cuatro filas solicitadas. La presentación individual correcta ya funciona con el CSS entregado, sin mostrar críticas ajenas a ese evento. No se actualizó la planilla externa; queda revisión estética de Leo.
+
+---
 # Codex — menos texto y pendientes 33 / 101
 
 **Lista para revisión — 10 de diciembre de 2026.** Pull inicial sobre v55 (`c2ecc85`). Claude integró la pasada en curso en v57 (`4668584`); la validación final está hecha sobre v57. **Queda para integrar una corrección en `css/recorrido-noche.css`: quitar `top` y `z-index` heredados del marcador de jornada**, que desplazaban el partido propio encima de «Otros resultados» y «Tabla y copas». Esta nota también es nueva. Sin commit ni push de Codex.

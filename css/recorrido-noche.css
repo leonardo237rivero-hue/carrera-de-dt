@@ -317,23 +317,29 @@ body.noche-inmersiva #s-idea .v43-cab{margin:6px 0 14px}
 body.noche-inmersiva #s-idea .v43-pasos{margin-bottom:10px}
 body.noche-inmersiva #s-idea :is(.v43-tit,.v43-sub){animation:none;opacity:1}
 
-/* Historieta: arte debajo; globos, cartelas y traducciones siguen siendo de v48. */
+/* Tensiones cinematográficas: atlas 3x4; textos y traducciones originales de v48. */
 body.recorrido-noche .v48-panel{background:#0e1210;border:1px solid #bba57966;border-radius:2px}
 body.recorrido-noche #v28-ten{align-items:safe center;overscroll-behavior:contain}
 body.recorrido-noche .v48-tira{gap:14px;--comic-y:0%}
 body.recorrido-noche .v48-tira:has(.v48-vin:nth-child(2)>svg>circle[cx="160"]){--comic-y:33.333333%}
 body.recorrido-noche .v48-tira:has(.v48-zocalo){--comic-y:66.666667%}
 body.recorrido-noche .v48-tira:has(.v48-red){--comic-y:100%}
-body.recorrido-noche .v48-vin{border:2px solid #c0ad82;box-shadow:3px 5px 0 #0008;background:#d4c7a9;overflow:hidden}
+body.recorrido-noche .v48-vin{border:1px solid #c6ad7366;box-shadow:0 10px 24px #0005;background:#0c1410;overflow:hidden}
 body.recorrido-noche .v48-vin>svg{background-image:url('../assets/v32/historieta-tensiones.webp');background-size:300% 400%;background-position:0% var(--comic-y);background-repeat:no-repeat}
 body.recorrido-noche .v48-vin:nth-child(2)>svg{background-position-x:50%}
 body.recorrido-noche .v48-vin:nth-child(3)>svg{background-position-x:100%}
 body.recorrido-noche .v48-vin>svg>rect,body.recorrido-noche .v48-vin>svg>path,body.recorrido-noche .v48-vin>svg>circle,body.recorrido-noche .v48-vin>svg>g:not(.v48-globo){visibility:hidden}
-body.recorrido-noche .v48-cart{background:#dbcfad;color:#171c17;border-top:2px solid #22291f;padding:10px 11px;font:500 14px/1.45 'Barlow',sans-serif;flex:1}
-body.recorrido-noche .v48-globo>path{fill:#f5efdb;stroke:#161d17;stroke-width:2}
-body.recorrido-noche .v48-gt{font:700 11.5px/1.15 'Barlow Condensed',sans-serif;color:#151a15}
-body.recorrido-noche .v48-ono{fill:#eee0ad;stroke:#101810;stroke-width:3;font-style:italic}
-body.recorrido-noche .v48-zocalo,body.recorrido-noche .v48-red{fill:#fff4d8;paint-order:stroke fill;stroke:#101810;stroke-width:4;stroke-linejoin:round}
+body.recorrido-noche .v48-cart{background:#0c1410;color:#e4e4d8;border-top:1px solid #c6ad7355;padding:12px 13px;font:400 14px/1.5 'Barlow',sans-serif;flex:1}
+body.recorrido-noche .v48-globo>path{display:none}
+body.recorrido-noche .v48-gt{font:500 16px/1.25 'Barlow',sans-serif;color:#f1eee4;text-transform:none;text-align:center;background:#07100de8;border-top:1px solid #c6ad7377;padding:6px 8px;box-sizing:border-box}
+body.recorrido-noche .v48-ono{fill:#e3d2a7;stroke:#07100d;stroke-width:2;font:500 15px 'Barlow',sans-serif;font-style:normal;letter-spacing:.08em;transform:none}
+body.recorrido-noche .v48-zocalo,body.recorrido-noche .v48-red{fill:#eee9dc;paint-order:stroke fill;stroke:#07100d;stroke-width:3;stroke-linejoin:round;font-family:'Barlow',sans-serif;font-weight:500}
+body.recorrido-noche .v48-globo foreignObject{x:8px;y:138px;width:284px;height:60px;overflow:visible}
+body.recorrido-noche .v48-zocalo{transform:translateY(-120px);font-size:12px}
+body.recorrido-noche .v48-vin{transform:none;animation-name:noche-fotograma}
+body.recorrido-noche .v48-vin:nth-child(2){transform:none}
+@keyframes noche-fotograma{from{opacity:0}to{opacity:1}}
+body.recorrido-noche .v48-panel .etq{color:#c6ad73!important}
 
 /* 133/135: marcador, controles y relato juntos; lectura útil en una columna lateral. */
 body.recorrido-noche #s-partido.on[data-fase="vivo"]{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(260px,1fr);grid-template-areas:'score read' 'controls read' 'feed read' 'panel panel';gap:0 24px;align-content:start;padding-top:32px}
@@ -516,3 +522,42 @@ body.recorrido-noche :is(#s-plantel,#s-club) .gestion-editorial{margin-top:12px}
 .noche-reparto .vigila{background:#48594f;border-style:dashed}
 /* El marcador ya está en flujo: quitar el desplazamiento heredado del sticky anterior. */
 body.recorrido-noche #s-temporada .tk-p.yo{top:auto;z-index:auto}
+
+/* v48 no tiene guion del contratista: mostrar su escena y planteo originales, nunca la tira de críticas. */
+body.recorrido-noche .v48-panel:has(button[onclick*="'contratista'"]) :is(.v48-tira,.v48-tocar){display:none!important}
+body.recorrido-noche .v48-panel:has(button[onclick*="'contratista'"]) .v27-arte{display:block!important;background-image:linear-gradient(180deg,#07100d00,#07100d88),url('../assets/v27/contratista.jpg')!important;border:1px solid #c6ad7366;border-radius:0!important;height:clamp(180px,28vw,280px)!important;background-position:center 40%!important}
+body.recorrido-noche .v48-panel:has(button[onclick*="'contratista'"]) .v48-res{display:block!important;color:#e4e4d8;font:400 18px/1.5 'Barlow',sans-serif!important}
+body.recorrido-noche .v48-panel:has(button[onclick*="'contratista'"]) .v48-oculto{display:revert!important}
+
+/* Prensa real por país · composición editorial breve */
+body.recorrido-noche .noche-medio{display:flex;align-items:center;gap:16px;padding:12px 0;border-bottom:1px solid #c6ad7355;margin-bottom:16px;color:#ecece2;text-align:left;min-width:0}
+body.recorrido-noche .noche-medio img{width:148px;height:54px;object-fit:contain;flex:0 0 auto}
+body.recorrido-noche .noche-medio img[hidden]{display:none}
+body.recorrido-noche .noche-medio[data-medio="observador"] img{background:#eeeae0;padding:5px;width:85px;box-sizing:border-box}
+body.recorrido-noche .noche-medio div{min-width:0;display:grid;gap:4px}
+body.recorrido-noche .noche-medio b{font:600 15px/1.2 Barlow,sans-serif;letter-spacing:.02em;color:#eeeae0}
+body.recorrido-noche .noche-medio span{font:400 13px/1.3 Barlow,sans-serif;color:#b8bcb5}
+body.recorrido-noche .noche-medio small{margin-left:auto;max-width:110px;font:400 11px/1.4 Barlow,sans-serif;color:#a5aca3;text-transform:none;letter-spacing:.04em}
+body.recorrido-noche .noche-prensa-panel{max-width:760px!important;background:#0a120ff5!important;border:1px solid #c6ad7366!important}
+body.recorrido-noche [data-noche-prensa] .v48-tira,body.recorrido-noche [data-noche-prensa] .v48-tocar,body.recorrido-noche [data-noche-prensa]>.etq,body.recorrido-noche [data-noche-prensa]>.v27-arte{display:none!important}
+body.recorrido-noche [data-noche-prensa]>.v48-oculto{display:revert!important;opacity:1;visibility:visible;animation:none}
+body.recorrido-noche [data-noche-prensa] .noche-prensa-titular{display:block!important;font:500 clamp(18px,2.2vw,23px)/1.35 Barlow,sans-serif!important;max-width:60ch;margin:16px 0;color:#ecece2}
+body.recorrido-noche .noche-prensa-escena{height:120px;background:linear-gradient(90deg,#08120f88,#08120f22),url('../assets/v32/historieta-tensiones.webp') 0 66.6667% / 300% 400%;border-bottom:1px solid #c6ad7333;animation:noche-fotograma .6s both}
+body.recorrido-noche [data-noche-prensa="diario"] .noche-prensa-escena{display:none}
+body.recorrido-noche [data-noche-prensa="radio"] .noche-prensa-escena{height:88px;background:linear-gradient(90deg,#102621,#09130f);display:flex;align-items:center;justify-content:center;gap:5px}
+body.recorrido-noche .noche-prensa-escena i{width:3px;height:calc(var(--onda)*1%);background:#c6ad73;opacity:.65;animation:noche-onda 1.6s var(--retardo) ease-in-out 3 alternate}
+@keyframes noche-onda{from{transform:scaleY(.45);opacity:.35}to{transform:scaleY(1);opacity:.8}}
+body.recorrido-noche [data-noche-prensa] button.card{min-height:44px;padding:12px 16px}
+body.recorrido-noche .diario-masthead>.noche-medio{margin:0 0 12px;border-bottom:0}
+body.recorrido-noche .diario-masthead>strong[hidden]{display:none!important}
+@media(max-width:600px){body.recorrido-noche .noche-medio{gap:10px;flex-wrap:wrap}body.recorrido-noche .noche-medio img{width:112px;height:45px}body.recorrido-noche .noche-medio small{max-width:none;flex-basis:100%;margin:0}}
+@media(prefers-reduced-motion:reduce){body.recorrido-noche .noche-prensa-escena,body.recorrido-noche .noche-prensa-escena i{animation:none!important}}
+/* Aislar la cabecera de prensa del header global del juego. */
+body.recorrido-noche .noche-medio{position:static!important;inset:auto!important;z-index:auto!important;width:auto!important;max-width:none!important;min-height:0!important;background:#101b16!important;border-top:0!important;box-shadow:none!important;padding:12px!important;box-sizing:border-box;transform:none!important}
+body.recorrido-noche .noche-prensa-escena{position:relative;background:#0c1712;overflow:hidden}
+body.recorrido-noche [data-noche-prensa="tv"] .noche-prensa-escena::before{content:"";position:absolute;inset:0;max-width:270px;background:url('../assets/v32/historieta-tensiones.webp') left 66.6667% / 300% 400%;mask-image:linear-gradient(90deg,#000 70%,transparent)}
+body.recorrido-noche [data-noche-prensa="tv"] .noche-prensa-escena{height:180px}
+body.recorrido-noche [data-noche-prensa="tv"] .noche-prensa-escena{height:auto;min-height:180px;padding:18px 18px 18px 290px;display:flex;align-items:center;box-sizing:border-box}
+body.recorrido-noche [data-noche-prensa="tv"] .noche-prensa-escena::before{width:270px;height:180px;top:50%;transform:translateY(-50%)}
+body.recorrido-noche [data-noche-prensa="tv"] .noche-prensa-titular{position:relative;margin:0;font-size:20px!important}
+@media(max-width:600px){body.recorrido-noche [data-noche-prensa="tv"] .noche-prensa-escena{padding:145px 16px 16px;min-height:0}body.recorrido-noche [data-noche-prensa="tv"] .noche-prensa-escena::before{top:0;transform:none;width:210px;height:140px}body.recorrido-noche [data-noche-prensa="tv"] .noche-prensa-titular{font-size:18px!important}}

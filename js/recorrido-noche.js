@@ -445,3 +445,54 @@
 })();
 
 
+
+/* Prensa por país: identidad visual local, sin alterar sucesos ni decisiones. */
+(function prensaNocturna(){
+ 'use strict';
+ const medios={
+  chiringuito:{n:'El Chiringuito',f:'chiringuito.webp',tipo:'tv'},
+  f90:{n:'ESPN F90',f:'f90.webp',tipo:'tv'},
+  espectador:{n:'El Espectador Deportes',f:'espectador.webp',tipo:'radio'},
+  marca:{n:'MARCA',f:'marca.svg',tipo:'diario'},
+  as:{n:'AS',f:'as.svg',tipo:'diario'},
+  pais:{n:'El País',f:'el-pais.svg',tipo:'diario'},
+  observador:{n:'El Observador',f:'observador.webp',tipo:'diario'}
+ };
+ const paises={España:{aire:'chiringuito',diarios:['marca','as']},Argentina:{aire:'f90',diarios:[]},Uruguay:{aire:'espectador',diarios:['pais','observador']}};
+ const L=(es,pt,en)=>typeof t3==='function'?t3(es,pt,en):es;
+ function cabecera(id,contexto){
+  const m=medios[id],el=document.createElement('header');el.className='noche-medio';el.dataset.medio=id;
+  const img=document.createElement('img');img.src='assets/v32/medios/'+m.f;img.alt=m.n;img.width=148;img.height=54;
+  img.addEventListener('error',()=>{img.hidden=true;el.classList.add('sin-logo')},{once:true});
+  const texto=document.createElement('div'),nombre=document.createElement('b'),bajada=document.createElement('span');nombre.textContent=m.n;bajada.textContent=contexto;texto.append(nombre,bajada);
+  const ficcion=document.createElement('small');ficcion.textContent=L('Ficción de la partida','Ficção da partida','In-game fiction');el.append(img,texto,ficcion);return el;
+ }
+ function diario(p){const lista=p.diarios;return lista.length?lista[Math.max(0,(Number(S.temporada)||1)-1)%lista.length]:null;}
+ function contexto(){return (S.club.n||'')+' · '+L('Temporada','Temporada','Season')+' '+(S.temporada||1);}
+ function aplicar(){
+  pendiente=false;if(typeof S==='undefined'||!S.club)return;const p=paises[S.club.p];if(!p)return;
+  const tension=document.querySelector('#v28-cuerpo');
+  if(tension&&!tension.dataset.nochePrensa){
+   const boton=tension.querySelector('button[onclick*="decidirTension"]'),tipo=boton?.getAttribute('onclick')?.match(/decidirTension\('([^']+)'/)?.[1];
+   if(tipo==='periodista'||tipo==='criticas'){
+    const id=tipo==='criticas'?(diario(p)||p.aire):p.aire;
+    tension.dataset.nochePrensa=medios[id].tipo;tension.closest('.v16-panel')?.classList.add('noche-prensa-panel');
+    tension.prepend(cabecera(id,contexto()));
+    const escena=document.createElement('div');escena.className='noche-prensa-escena';escena.setAttribute('aria-hidden','true');
+    if(medios[id].tipo==='radio')for(let i=0;i<35;i++){const barra=document.createElement('i');barra.style.setProperty('--onda',String(15+(i*37%67)));barra.style.setProperty('--retardo',(-i*.09)+'s');escena.append(barra);}
+    tension.querySelector('.noche-medio').after(escena);
+    // La tira duplicaba el relato y demoraba las opciones. El resultado sigue siendo el original.
+    const h=tension.querySelector('h2');if(h){h.classList.add('noche-prensa-titular');if(medios[id].tipo==='tv'){escena.removeAttribute('aria-hidden');escena.append(h);}}
+   }
+  }
+  const sala=document.querySelector('#s-prensa');
+  if(sala?.querySelector('.v14-prensa-escena')&&!sala.querySelector('.noche-medio'))sala.querySelector('.v14-prensa-escena').after(cabecera(p.aire,L('Pregunta de la prensa','Pergunta da imprensa','Press question')+' · '+S.club.n));
+  document.querySelectorAll('.diario-masthead').forEach(m=>{
+   const id=diario(p);if(!id||m.dataset.nocheMedio===id)return;
+   m.dataset.nocheMedio=id;const nombre=m.querySelector(':scope>strong');if(nombre)nombre.hidden=true;
+   m.querySelector('.noche-medio')?.remove();m.prepend(cabecera(id,contexto()));
+  });
+ }
+ let pendiente=false;function agendar(){if(!pendiente){pendiente=true;requestAnimationFrame(aplicar);}}
+ new MutationObserver(agendar).observe(document.body,{childList:true,subtree:true});agendar();
+})();
