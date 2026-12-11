@@ -561,3 +561,10 @@ body.recorrido-noche [data-noche-prensa="tv"] .noche-prensa-escena{height:auto;m
 body.recorrido-noche [data-noche-prensa="tv"] .noche-prensa-escena::before{width:270px;height:180px;top:50%;transform:translateY(-50%)}
 body.recorrido-noche [data-noche-prensa="tv"] .noche-prensa-titular{position:relative;margin:0;font-size:20px!important}
 @media(max-width:600px){body.recorrido-noche [data-noche-prensa="tv"] .noche-prensa-escena{padding:145px 16px 16px;min-height:0}body.recorrido-noche [data-noche-prensa="tv"] .noche-prensa-escena::before{top:0;transform:none;width:210px;height:140px}body.recorrido-noche [data-noche-prensa="tv"] .noche-prensa-titular{font-size:18px!important}}
+
+/* Prensa internacional: conservar el color original de cada marca y su contraste. */
+body.recorrido-noche .noche-medio img[data-fondo="claro"]{background:#f0eee7;padding:7px;box-sizing:border-box}
+body.recorrido-noche .noche-medio[data-medio="gazzetta"] img{background:#f4d8d0}
+body.recorrido-noche .noche-medio b{overflow-wrap:anywhere}
+body.recorrido-noche [data-noche-prensa="digital"] .noche-prensa-escena{display:none}
+body.recorrido-noche [data-noche-prensa="digital"] .noche-prensa-titular{border-left:2px solid #c6ad73;padding-left:16px}

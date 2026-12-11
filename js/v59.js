@@ -5,7 +5,7 @@
 (function(){
 if(typeof TENSIONES==='undefined')return;
 // Medios por país. España, Argentina y Uruguay los eligió Leo (10/12); el resto, investigados el 10/12/2026
-// (programas y diarios vigentes de cada país). Tipo: tv = mesa de debate, radio = programa de la tarde, diario = tapa.
+// (programas y diarios vigentes de cada país). Arabia Saudita: SSC cerró en octubre de 2025; la liga la transmite Thmanyah. Tipo: tv = mesa de debate, radio = programa de la tarde, diario = tapa.
 const MEDIOS={
  chiringuito:['El Chiringuito','tv'],f90:['ESPN F90','tv'],espectador:['El Espectador Deportes','radio'],
  marca:['MARCA','diario'],as:['AS','diario'],pais:['El País','diario'],observador:['El Observador','diario'],
@@ -15,13 +15,13 @@ const MEDIOS={
  doppelpass:['Doppelpass','tv'],kicker:['Kicker','diario'],bild:['Bild','diario'],
  equipesoir:["L'Équipe du Soir",'tv'],equipe:["L'Équipe",'diario'],
  espnfc:['ESPN FC','tv'],athletic:['The Athletic','diario'],
- ssc:['SSC','tv'],riyadiyah:['Arriyadiyah','diario']
+ thmanyah:['Thmanyah','tv'],riyadiyah:['Arriyadiyah','diario']
 };
 const MEDIO={},TIPO={};Object.entries(MEDIOS).forEach(([k,[n,t]])=>{MEDIO[k]=n;TIPO[k]=t;});
 const PAIS={España:{aire:'chiringuito',diarios:['marca','as']},Argentina:{aire:'f90',diarios:[]},Uruguay:{aire:'espectador',diarios:['pais','observador']},
  Brasil:{aire:'donos',diarios:['lance']},Inglaterra:{aire:'talksport',diarios:['sun','times']},Italia:{aire:'skysport24',diarios:['gazzetta','corriere']},
  Alemania:{aire:'doppelpass',diarios:['kicker','bild']},Francia:{aire:'equipesoir',diarios:['equipe']},'Estados Unidos':{aire:'espnfc',diarios:['athletic']},
- 'Arabia Saudita':{aire:'ssc',diarios:['riyadiyah']}};
+ 'Arabia Saudita':{aire:'thmanyah',diarios:['riyadiyah']}};
 function medioDe(tipo){
  try{const p=PAIS[S.club.p];if(!p)return null;
   const d=p.diarios.length?p.diarios[Math.max(0,(Number(S.temporada)||1)-1)%p.diarios.length]:null;
@@ -58,6 +58,7 @@ TENSIONES.criticas.txt=function(R){
  const c=contexto(),m=MEDIO[id],n=R.racha||4,club=e(c.club);
  if(TIPO[id]==='diario'){
   const tit=c.grande?t3('un grande sin rumbo','um grande sem rumo','a big club adrift'):c.abajo?t3('mirando para abajo','olhando para baixo','looking down the table'):t3('a la deriva','à deriva','adrift');
+  if(id==='athletic')return t3(`En ${m}: «${club}, ${tit}». ${n} partidos sin ganar y en la puerta del club te piden que cambies algo.`,`No ${m}: «${club}, ${tit}». ${n} jogos sem vencer.`,`${m}: “${club}, ${tit}.” ${n} games without a win and the fans want change.`);
   return t3(`Tapa de ${m}: «${club}, ${tit}». ${n} partidos sin ganar y en la puerta del club te piden que cambies algo.`,
    `Capa do ${m}: «${club}, ${tit}». ${n} jogos sem vencer e pedem mudanças.`,
    `${m} front page: “${club}, ${tit}.” ${n} games without a win and at the club gates they want change.`);

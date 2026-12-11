@@ -1,3 +1,38 @@
+## Lista para revisión — prensa en los siete países restantes · 10/12/2026
+
+Repositorio actualizado con git pull --ff-only. Durante esta tanda Claude publicó v60 (076ed0e); al terminar ésa es la base observada. Sus cambios locales iniciales fueron preservados.
+
+- Ampliados los mapas de medios/países en js/recorrido-noche.js: mismos identificadores y orden de js/v59.js. Los diez países tienen cabecera; The Athletic recibe tratamiento digital.
+- CSS de contraste para logos oscuros y ajuste de nombres largos. No se cambia narrativa, motor ni resultados; sin modificaciones de vNN.js, versiones, HTML o sw.js. Sin commit ni push.
+- 16 WebP nuevos, unos 107 KB en conjunto. Fuentes y créditos en assets/v32/medios/FUENTES-INTERNACIONALES.md.
+- **Revisar antes de cerrar:** Doppelpass usa logo SPORT1 + nombre del programa; L'Équipe du Soir usa marca L'Équipe + nombre del programa, no logos independientes verificados. Donos usa la identidad archivada, sin certificar que sea la última de 2026. SSC tiene logo fiable, pero hay evidencia de cierre de la señal en 2025: fuentes enlazadas en el documento. Mantengo tu lista hasta que decidas cambiarla.
+- Observación de contenido: v59 dice «Tapa de The Athletic»; la presentación ya es digital. Podés adaptar la frase en tu capa.
+- Pruebas: 42 tensiones, 14 salas y 14 cabeceras de cierre entre 1024×768 y 768×1024; logos cargados, alternancia correcta, opciones accionables, estado S estable durante la actualización visual, sin desbordes ni errores JS. Movimiento reducido respetado. Capturas revisadas en assets/v32/propuestas/prensa-internacional/ (locales).
+- node --check js/recorrido-noche.js y node herramientas/verificar-cache.js: correctos (91 scripts/estilos). git diff --check: sin errores.
+
+### Archivos nuevos para el caché
+
+- assets/v32/medios/athletic.webp
+- assets/v32/medios/bild.webp
+- assets/v32/medios/corriere.webp
+- assets/v32/medios/donos.webp
+- assets/v32/medios/doppelpass.webp
+- assets/v32/medios/equipe.webp
+- assets/v32/medios/espnfc.webp
+- assets/v32/medios/gazzetta.webp
+- assets/v32/medios/kicker.webp
+- assets/v32/medios/lance.webp
+- assets/v32/medios/riyadiyah.webp
+- assets/v32/medios/skysport24.webp
+- assets/v32/medios/ssc.webp
+- assets/v32/medios/sun.webp
+- assets/v32/medios/talksport.webp
+- assets/v32/medios/times.webp
+
+L'Équipe du Soir comparte equipe.webp. Los Markdown de fuentes no son recursos de ejecución.
+
+---
+
 ## Lista para revisión — prensa real por país · 10/12/2026
 
 Base: v58. Leo confirmó expresamente nombres y logos reales. Se suma a la tanda del atlas nocturno que sigue abajo; no la reemplaza.

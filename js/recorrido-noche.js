@@ -456,13 +456,35 @@
   marca:{n:'MARCA',f:'marca.svg',tipo:'diario'},
   as:{n:'AS',f:'as.svg',tipo:'diario'},
   pais:{n:'El País',f:'el-pais.svg',tipo:'diario'},
-  observador:{n:'El Observador',f:'observador.webp',tipo:'diario'}
+  observador:{n:'El Observador',f:'observador.webp',tipo:'diario'},
+  donos:{n:'Os Donos da Bola',f:'donos.webp',tipo:'tv'},
+  lance:{n:'Lance!',f:'lance.webp',tipo:'diario'},
+  talksport:{n:'talkSPORT',f:'talksport.webp',tipo:'radio'},
+  sun:{n:'The Sun',f:'sun.webp',tipo:'diario'},
+  times:{n:'The Times',f:'times.webp',tipo:'diario'},
+  skysport24:{n:'Sky Sport 24',f:'skysport24.webp',tipo:'tv'},
+  gazzetta:{n:'La Gazzetta dello Sport',f:'gazzetta.webp',tipo:'diario',fondo:'claro'},
+  corriere:{n:'Corriere dello Sport',f:'corriere.webp',tipo:'diario',fondo:'claro'},
+  // Marca de la emisora + nombre del programa; ver FUENTES-INTERNACIONALES.md.
+  doppelpass:{n:'Doppelpass',f:'doppelpass.webp',tipo:'tv',fondo:'claro',logo:'SPORT1'},
+  kicker:{n:'Kicker',f:'kicker.webp',tipo:'diario'},
+  bild:{n:'Bild',f:'bild.webp',tipo:'diario'},
+  equipesoir:{n:"L'Équipe du Soir",f:'equipe.webp',tipo:'tv',logo:"L'Équipe"},
+  equipe:{n:"L'Équipe",f:'equipe.webp',tipo:'diario'},
+  espnfc:{n:'ESPN FC',f:'espnfc.webp',tipo:'tv'},
+  athletic:{n:'The Athletic',f:'athletic.webp',tipo:'digital'},
+  ssc:{n:'SSC',f:'ssc.webp',tipo:'tv',fondo:'claro'},
+  riyadiyah:{n:'Arriyadiyah',f:'riyadiyah.webp',tipo:'diario'}
+
  };
- const paises={España:{aire:'chiringuito',diarios:['marca','as']},Argentina:{aire:'f90',diarios:[]},Uruguay:{aire:'espectador',diarios:['pais','observador']}};
+ const paises={España:{aire:'chiringuito',diarios:['marca','as']},Argentina:{aire:'f90',diarios:[]},Uruguay:{aire:'espectador',diarios:['pais','observador']},
+  Brasil:{aire:'donos',diarios:['lance']},Inglaterra:{aire:'talksport',diarios:['sun','times']},Italia:{aire:'skysport24',diarios:['gazzetta','corriere']},
+  Alemania:{aire:'doppelpass',diarios:['kicker','bild']},Francia:{aire:'equipesoir',diarios:['equipe']},'Estados Unidos':{aire:'espnfc',diarios:['athletic']},
+  'Arabia Saudita':{aire:'ssc',diarios:['riyadiyah']}};
  const L=(es,pt,en)=>typeof t3==='function'?t3(es,pt,en):es;
  function cabecera(id,contexto){
   const m=medios[id],el=document.createElement('header');el.className='noche-medio';el.dataset.medio=id;
-  const img=document.createElement('img');img.src='assets/v32/medios/'+m.f;img.alt=m.n;img.width=148;img.height=54;
+  const img=document.createElement('img');img.src='assets/v32/medios/'+m.f;img.alt=m.logo||m.n;img.width=148;img.height=54;if(m.fondo)img.dataset.fondo=m.fondo;
   img.addEventListener('error',()=>{img.hidden=true;el.classList.add('sin-logo')},{once:true});
   const texto=document.createElement('div'),nombre=document.createElement('b'),bajada=document.createElement('span');nombre.textContent=m.n;bajada.textContent=contexto;texto.append(nombre,bajada);
   const ficcion=document.createElement('small');ficcion.textContent=L('Ficción de la partida','Ficção da partida','In-game fiction');el.append(img,texto,ficcion);return el;
