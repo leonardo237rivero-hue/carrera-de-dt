@@ -1,3 +1,16 @@
+## Actualización — Thmanyah sustituye a SSC (10/12/2026)
+
+Confirmado por Claude: la narrativa de v59 ya utiliza thmanyah. El mapa visual ahora usa el mismo identificador, nombre Thmanyah y tipo tv. Arriyadiyah y el resto de países mantienen su selección.
+
+- Archivo nuevo: assets/v32/medios/thmanyah.webp — 480×180, WebP calidad 92, transparencia, 5.968 bytes.
+- Fuente primaria: [web corporativa de Thmanyah](https://company.thmanyah.com/), imagen de cabecera.
+- [SVG original](https://company.thmanyah.com/wp-content/themes/thmanyah/assets/images/thmanyah-logo.svg). Se rasterizó y redujo conservando trazos y proporción; no se generó ni reconstruyó el logo.
+- Letras negras sobre apoyo claro en la interfaz nocturna. Identificación accesible: Thmanyah.
+- SSC queda como archivo histórico sin uso en el mapa visual; Claude puede retirarlo del caché al integrar. No se modificó sw.js.
+- Verificados periodista, críticas, sala y cierre en 1024×768 y 768×1024: texto y cabecera coinciden; Arriyadiyah sigue en críticas/cierre. Controles operativos, logos cargados, sin errores JS ni desborde horizontal; S estable ante la actualización visual.
+
+---
+
 # Prensa internacional — fuentes y alcance
 
 10/12/2026. Ampliación de la presentación de prensa de v59/v60. Sólo archivos de Codex; se conservan la narrativa, decisiones y resultados de Claude.

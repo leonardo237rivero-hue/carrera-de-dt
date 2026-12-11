@@ -473,14 +473,14 @@
   equipe:{n:"L'Équipe",f:'equipe.webp',tipo:'diario'},
   espnfc:{n:'ESPN FC',f:'espnfc.webp',tipo:'tv'},
   athletic:{n:'The Athletic',f:'athletic.webp',tipo:'digital'},
-  ssc:{n:'SSC',f:'ssc.webp',tipo:'tv',fondo:'claro'},
+  thmanyah:{n:'Thmanyah',f:'thmanyah.webp',tipo:'tv',fondo:'claro'},
   riyadiyah:{n:'Arriyadiyah',f:'riyadiyah.webp',tipo:'diario'}
 
  };
  const paises={España:{aire:'chiringuito',diarios:['marca','as']},Argentina:{aire:'f90',diarios:[]},Uruguay:{aire:'espectador',diarios:['pais','observador']},
   Brasil:{aire:'donos',diarios:['lance']},Inglaterra:{aire:'talksport',diarios:['sun','times']},Italia:{aire:'skysport24',diarios:['gazzetta','corriere']},
   Alemania:{aire:'doppelpass',diarios:['kicker','bild']},Francia:{aire:'equipesoir',diarios:['equipe']},'Estados Unidos':{aire:'espnfc',diarios:['athletic']},
-  'Arabia Saudita':{aire:'ssc',diarios:['riyadiyah']}};
+  'Arabia Saudita':{aire:'thmanyah',diarios:['riyadiyah']}};
  const L=(es,pt,en)=>typeof t3==='function'?t3(es,pt,en):es;
  function cabecera(id,contexto){
   const m=medios[id],el=document.createElement('header');el.className='noche-medio';el.dataset.medio=id;

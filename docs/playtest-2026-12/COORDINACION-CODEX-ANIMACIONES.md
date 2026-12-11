@@ -1,3 +1,17 @@
+## Lista para revisión — Thmanyah en la cabecera saudita · 10/12/2026
+
+Base actualizada: v61, 8b89087 (git pull --ff-only).
+
+- js/recorrido-noche.js: sustituido ssc por thmanyah en el mapa de medios y en aire de Arabia Saudita. Nombre Thmanyah, tipo tv, mismo id que js/v59.js.
+- Logo verificado en la web corporativa oficial; original y transformación documentados en assets/v32/medios/FUENTES-INTERNACIONALES.md.
+- **Añadir al caché: assets/v32/medios/thmanyah.webp** (5.968 bytes). ssc.webp ya no se utiliza en este mapa; lo dejo en disco para que decidas su retirada del caché al publicar.
+- Pruebas en 1024×768 y 768×1024: 6 tensiones, 2 salas y 2 cierres. Cabecera y texto dicen Thmanyah; Arriyadiyah se conserva en críticas/cierre. Logo cargado, opciones accionables, sin desborde ni errores JS y sin cambios de S por el render visual. Captura vertical revisada. Movimiento reducido conserva su comportamiento.
+- node --check js/recorrido-noche.js, node herramientas/verificar-cache.js (92 scripts/estilos) y git diff --check: correctos. El verificador valida el caché existente; falta incorporar el archivo nuevo al publicar.
+- Capturas locales: assets/v32/propuestas/prensa-thmanyah/ (ignoradas por Git).
+- Sin tocar vNN.js, CSS, HTML, sw.js ni los otros medios. Sin commit ni push.
+
+---
+
 ## Lista para revisión — prensa en los siete países restantes · 10/12/2026
 
 Repositorio actualizado con git pull --ff-only. Durante esta tanda Claude publicó v60 (076ed0e); al terminar ésa es la base observada. Sus cambios locales iniciales fueron preservados.
