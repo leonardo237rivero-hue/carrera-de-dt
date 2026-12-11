@@ -4,8 +4,24 @@
 // del club (grande o no), de la tabla y de la racha. Mismo medio que elige Codex, mismas decisiones y efectos.
 (function(){
 if(typeof TENSIONES==='undefined')return;
-const MEDIO={chiringuito:'El Chiringuito',f90:'ESPN F90',espectador:'El Espectador Deportes',marca:'MARCA',as:'AS',pais:'El País',observador:'El Observador'};
-const PAIS={España:{aire:'chiringuito',diarios:['marca','as']},Argentina:{aire:'f90',diarios:[]},Uruguay:{aire:'espectador',diarios:['pais','observador']}};
+// Medios por país. España, Argentina y Uruguay los eligió Leo (10/12); el resto, investigados el 10/12/2026
+// (programas y diarios vigentes de cada país). Tipo: tv = mesa de debate, radio = programa de la tarde, diario = tapa.
+const MEDIOS={
+ chiringuito:['El Chiringuito','tv'],f90:['ESPN F90','tv'],espectador:['El Espectador Deportes','radio'],
+ marca:['MARCA','diario'],as:['AS','diario'],pais:['El País','diario'],observador:['El Observador','diario'],
+ donos:['Os Donos da Bola','tv'],lance:['Lance!','diario'],
+ talksport:['talkSPORT','radio'],sun:['The Sun','diario'],times:['The Times','diario'],
+ skysport24:['Sky Sport 24','tv'],gazzetta:['La Gazzetta dello Sport','diario'],corriere:['Corriere dello Sport','diario'],
+ doppelpass:['Doppelpass','tv'],kicker:['Kicker','diario'],bild:['Bild','diario'],
+ equipesoir:["L'Équipe du Soir",'tv'],equipe:["L'Équipe",'diario'],
+ espnfc:['ESPN FC','tv'],athletic:['The Athletic','diario'],
+ ssc:['SSC','tv'],riyadiyah:['Arriyadiyah','diario']
+};
+const MEDIO={},TIPO={};Object.entries(MEDIOS).forEach(([k,[n,t]])=>{MEDIO[k]=n;TIPO[k]=t;});
+const PAIS={España:{aire:'chiringuito',diarios:['marca','as']},Argentina:{aire:'f90',diarios:[]},Uruguay:{aire:'espectador',diarios:['pais','observador']},
+ Brasil:{aire:'donos',diarios:['lance']},Inglaterra:{aire:'talksport',diarios:['sun','times']},Italia:{aire:'skysport24',diarios:['gazzetta','corriere']},
+ Alemania:{aire:'doppelpass',diarios:['kicker','bild']},Francia:{aire:'equipesoir',diarios:['equipe']},'Estados Unidos':{aire:'espnfc',diarios:['athletic']},
+ 'Arabia Saudita':{aire:'ssc',diarios:['riyadiyah']}};
 function medioDe(tipo){
  try{const p=PAIS[S.club.p];if(!p)return null;
   const d=p.diarios.length?p.diarios[Math.max(0,(Number(S.temporada)||1)-1)%p.diarios.length]:null;
@@ -28,7 +44,7 @@ TENSIONES.periodista.txt=function(R){
  if(id==='chiringuito')return t3(`En ${m}, la mesa entera contra vos: «${club} lleva ${n} sin ganar y el míster no tiene plan B». Uno jura que el presidente ya tiene otro nombre.${extra}`,
   `No ${m}, a mesa inteira contra você: «${club} está há ${n} sem vencer». Um jura que o presidente já tem outro nome.${extra}`,
   `On ${m}, the whole panel against you: “${club} are ${n} without a win and the coach has no plan B.” One swears the president already has another name.${extra}`);
- if(id==='f90')return t3(`En ${m} arman el debate: «¿Tiene que seguir el DT de ${club}?». Tres contra uno. Con ${n} sin ganar, ya tiran nombres para reemplazarte.${extra}`,
+ if(TIPO[id]==='tv')return t3(`En ${m} arman el debate: «¿Tiene que seguir el DT de ${club}?». Tres contra uno. Con ${n} sin ganar, ya tiran nombres para reemplazarte.${extra}`,
   `No ${m}, o debate: «O técnico do ${club} deve continuar?». Três contra um. Com ${n} sem vencer, já citam substitutos.${extra}`,
   `On ${m} the debate is set: “Should the ${club} coach stay?” Three against one. With ${n} without a win, they are already naming replacements.${extra}`);
  return t3(`${m} abre la tarde con ${club}: ${n} partidos sin ganar. El conductor dice que «el equipo no tiene idea» y que la directiva ya te busca reemplazo.${extra}`,
@@ -40,7 +56,7 @@ const _cri=TENSIONES.criticas.txt;
 TENSIONES.criticas.txt=function(R){
  const id=medioDe('criticas');if(!id)return _cri(R);
  const c=contexto(),m=MEDIO[id],n=R.racha||4,club=e(c.club);
- if(['marca','as','pais','observador'].includes(id)){
+ if(TIPO[id]==='diario'){
   const tit=c.grande?t3('un grande sin rumbo','um grande sem rumo','a big club adrift'):c.abajo?t3('mirando para abajo','olhando para baixo','looking down the table'):t3('a la deriva','à deriva','adrift');
   return t3(`Tapa de ${m}: «${club}, ${tit}». ${n} partidos sin ganar y en la puerta del club te piden que cambies algo.`,
    `Capa do ${m}: «${club}, ${tit}». ${n} jogos sem vencer e pedem mudanças.`,
