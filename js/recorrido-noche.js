@@ -1,4 +1,11 @@
 // Recorrido visual en revisión. No modifica resultados, probabilidades ni guardados.
+// Carga de la capa opcional de presentación y su interruptor en Ajustes.
+if(typeof document!=='undefined'&&document.currentScript?.src&&!document.getElementById('e25-carga')){
+ const modulo=document.createElement('script');
+ modulo.id='e25-carga';
+ modulo.src=document.currentScript.src.replace('recorrido-noche.js','escenario-25d.js');
+ document.head.append(modulo);
+}
 (function(){
  let pendiente=false;
  let pizarraId=0;

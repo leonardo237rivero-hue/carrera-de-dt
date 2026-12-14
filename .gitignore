@@ -9,3 +9,13 @@ herramientas/cine-dispositivos.html
 
 # Bocetos y propuestas de diseño: referencia local, no se publican
 assets/v32/propuestas/
+
+# Escenario 2.5D: taller, capturas de revisión, hojas de trabajo y arte retirado
+assets/escenario/_taller/
+assets/escenario/revision/
+assets/escenario/*.png
+assets/escenario/*.webp
+assets/escenario/*/candidato.webp
+assets/escenario/*/dirigente.webp
+assets/escenario/*/presidencia.webp
+assets/propuestas/

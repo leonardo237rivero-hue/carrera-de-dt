@@ -1,0 +1,138 @@
+# Pantalla 2 · Creación del DT · Lista para revisión
+
+14 de diciembre de 2026 · [Probar con Escenario 2.5D](http://127.0.0.1:8777/?escenario=1) · [Comparar con el modo clásico](http://127.0.0.1:8777/?escenario=0)
+
+Entrá en **Nueva carrera**. Escribí tu apellido y mirá la placa del casillero. Mové el puntero sobre las edades o usá las flechas para ver el retrato y cómo te reciben antes de elegir. El toque o clic confirma la opción. Si elegís un club y explorás otros, al salir con el puntero vuelve tu elección. El cuaderno registra la duración. En la ficha final, **Por qué te reciben así** despliega las explicaciones completas.
+
+## Capturas del juego
+
+| Vista | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| Escritorio | [Nombre](revision/inicio-pc-0.jpg) | [Edad](revision/inicio-pc-1.jpg) | [Pasado](revision/inicio-pc-2.jpg) | [Club soñado](revision/inicio-pc-3.jpg) | [Duración](revision/inicio-pc-4.jpg) | [Ficha](revision/inicio-pc-5.jpg) |
+| iPad 1024 × 768 | [Nombre](revision/inicio-ipad-0.jpg) | [Edad](revision/inicio-ipad-1.jpg) | [Pasado](revision/inicio-ipad-2.jpg) | [Club soñado](revision/inicio-ipad-3.jpg) | [Duración](revision/inicio-ipad-4.jpg) | [Ficha](revision/inicio-ipad-5.jpg) |
+| iPad 768 × 1024 | [Nombre](revision/inicio-vertical-0.jpg) | [Edad](revision/inicio-vertical-1.jpg) | [Pasado](revision/inicio-vertical-2.jpg) | [Club soñado](revision/inicio-vertical-3.jpg) | [Duración](revision/inicio-vertical-4.jpg) | [Ficha](revision/inicio-vertical-5.jpg) |
+| Celular 390 × 844 | [Nombre](revision/inicio-celular-0.jpg) | [Edad](revision/inicio-celular-1.jpg) | [Pasado](revision/inicio-celular-2.jpg) | [Club soñado](revision/inicio-celular-3.jpg) | [Duración](revision/inicio-celular-4.jpg) | [Ficha](revision/inicio-celular-5.jpg) |
+| Celular apaisado | [Nombre](revision/inicio-apaisado-0.jpg) | [Edad](revision/inicio-apaisado-1.jpg) | [Pasado](revision/inicio-apaisado-2.jpg) | [Club soñado](revision/inicio-apaisado-3.jpg) | [Duración](revision/inicio-apaisado-4.jpg) | [Ficha](revision/inicio-apaisado-5.jpg) |
+| 320 × 568, sin movimiento | [Nombre](revision/inicio-mini-0.jpg) | [Edad](revision/inicio-mini-1.jpg) | [Pasado](revision/inicio-mini-2.jpg) | [Club soñado](revision/inicio-mini-3.jpg) | [Duración](revision/inicio-mini-4.jpg) | [Ficha](revision/inicio-mini-5.jpg) |
+
+[38 años](revision/dt-medio.jpg) · [48 años](revision/dt-maduro.jpg) · [58 años](revision/dt-veterano.jpg) · [Profesional](revision/dt-profesional.jpg) · [Barrio](revision/dt-barrio.jpg) · [Peñarol](revision/dt-penarol.jpg) · [Diez temporadas](revision/dt-larga.jpg) · [Ficha de ejemplo](revision/dt-ficha.jpg).
+
+## Alcance
+
+- Una sola escena a través de las cinco preguntas y la ficha incluidas en v32. Se mantienen las cuatro edades iniciales de v66, con 29, 38, 48 y 58 años. La hoja de referencia también tiene 23 años, todavía sin un rango de juego asociado. El nuevo arte se usa solo en la creación.
+- El vestuario tiene profundidad, ventana con lluvia, vapor del mate, destellos en el metal y una placa cuyo texto sigue al input. Se cargan las cuatro edades juntas a resolución constante. Las ilustraciones completas de recuerdos y retratos se funden al cambiar de opción. Las marcas, el dibujo en el cuaderno y los números se componen en tiempo real.
+- Se reutilizan los estadios que ya tiene el juego. Para los clubes sin arte propio se elige una cancha compartida según su nivel y se muestra el país. Los escudos salen del catálogo del juego. Se mantiene el comportamiento de respaldo de v66 ante escudos ausentes.
+- La mezcla combina la grabación existente de v33 y sonidos originales de puerta, lluvia, hojas, lapicera y broche. Los controles de ambiente y efectos siguen siendo los del juego. Hay un control de audio en la esquina superior derecha. Se pausan animación y ambiente al ocultar la pestaña. Con movimiento reducido se muestra la lámina fija.
+- Las decisiones, sus efectos numéricos, la validación y el acceso a ofertas siguen siendo los originales. **Edad + pasado** identifica la suma que ya calcula v32.
+
+## Integración y pruebas
+
+- [Pinturas, referencias y prompts](PROMPTS.md). Agregar al caché de publicación `inicio-vestuario.webp`, `inicio-edades.webp` e `inicio-memorias.webp` de las carpetas `chica/` y `grande/` de `assets/escenario/`. Juntas pesan aproximadamente 509 kB en la escala chica y 832 kB en la grande. Se carga una de las dos escalas. Conservar los estadios existentes.
+- `node assets/escenario/_taller/compilar.cjs` concatena `vestuario-audio.js`, `vestuario.js`, `inicio.js` e `inicio.css` con las otras escenas opcionales en `js/escenario-25d.js` y `css/escenario-25d.css`. No se modificaron los archivos de versiones, guardado, simulación ni caché. Sin commit ni push.
+- `node assets/escenario/_taller/inicio-qa.cjs` recorre los seis pasos desde la portada con y sin 2.5D y llega a ofertas en un perfil aislado. También se probaron inglés y portugués en tamaños seleccionados. `node assets/escenario/_taller/inicio-interaccion.cjs` verifica puntero, teclado, toque, pausa, movimiento reducido, señal de audio, navegación entre Peñarol y Nacional y desconexión al salir. Pasaron los nueve verificadores del proyecto. Los tamaños de tablet y celular se emularon en Chrome. Falta probar en hardware real con el teclado virtual, la inclinación y los altavoces.
+- El siguiente paso será **ofertas**, tras revisar la creación con Leo. Siguen pendientes el ritmo y la nitidez del gesto en entrevista y la ampliación a más clubes. Esta entrega no cambia esas pantallas.
+
+---
+
+# Pantalla 1 · Portada aprobada
+
+14 de diciembre de 2026 · [Abrir la portada local](http://127.0.0.1:8777/?escenario=1) · [Ver la portada anterior](http://127.0.0.1:8777/?escenario=0)
+
+En la primera pantalla Leo puede quedarse en el túnel. Mové el mouse entre la pared y la luz del estadio, o incliná el dispositivo tras habilitar el sensor si lo pide. Tocá **Activar sonido** y quedate unos segundos para escuchar cómo se juntan la tribuna y las gotas en el túnel. Las flechas del teclado recorren las opciones disponibles. Con una partida guardada queda seleccionado **Continuar** y se leen el equipo y la temporada.
+
+[Escritorio](revision/tunel-escritorio.jpg) · [iPad horizontal](revision/tunel-ipad.jpg) · [iPad vertical](revision/tunel-vertical.jpg) · [Celular](revision/tunel-celular.jpg) · [Celular apaisado](revision/tunel-apaisado.jpg) · [Ejemplo con partida de prueba](revision/tunel-continuar.jpg)
+
+[Ajustes](revision/tunel-ajustes.jpg) · [Sonido de cancha](revision/tunel-volumen.jpg). Cada deslizador muestra su porcentaje. Al abrir el mezclador, las opciones del menú se desvanecen para dejar libre el plano. Un toque en la cancha cierra el panel. El cambio de idioma conserva una sola instancia de la escena.
+
+## Qué cambió
+
+- Dos encuadres pintados para Noche de copa. La cancha, las barandas y el banco con la libreta y el silbato se desplazan a distinta profundidad. La cámara se acerca lentamente. La lluvia, la bruma, los reflejos y las ondas en los charcos se dibujan en tiempo real. La luz dorada acompaña al puntero y al teclado.
+- La hinchada conserva la grabación de v33. El túnel suma viento, lluvia estéreo, gotas con eco, un retumbo lejano y respuesta sonora al elegir. El nivel de **Tribuna** controla el ambiente, el de **Goles y silbato** controla los gestos de menú. Se respeta el silencio guardado. La animación y el ambiente propio se detienen al ocultar la pestaña. Con movimiento reducido queda la pintura fija.
+- El juego conserva sus botones y acciones. Cambiar de pantalla desmonta la portada. Al apagar **Escenario 2.5D** se vuelve a la presentación anterior. Si el arte no carga, sigue disponible el menú original.
+
+## Integración para Claude
+
+- Compilar con `node assets/escenario/_taller/compilar.cjs`. Esta pantalla agrega `tunel.js`, `tunel-audio.js` y `tunel.css` a los archivos opcionales `js/escenario-25d.js` y `css/escenario-25d.css`. Mantener el cargador en `js/recorrido-noche.js`. No se editaron el motor de juego, las versiones, las partidas ni el caché.
+- Para el caché sumar `inicio-tunel.webp` e `inicio-tunel-vertical.webp` en `assets/escenario/grande/` y `assets/escenario/chica/`. El juego descarga una pintura según el tamaño y la orientación. Pesa entre 85 y 228 kB. [Originales y prompts](PROMPTS.md). Excluir `_taller/` y `revision/` del paquete de producción.
+- Pruebas locales con `node assets/escenario/_taller/tunel-qa.cjs` en Chrome con tamaños emulados de 320 × 568 a 1440 × 810, incluidos 1024 × 768 y 768 × 1024. Revisados toque, mouse, flechas, volumen real del mezclador, silencio, cambio de pestaña, movimiento reducido, regreso al menú clásico, partida ficticia y salida a creación. Pasaron los nueve verificadores de `herramientas/`. Falta la valoración en iPad físico, especialmente la inclinación y la mezcla en sus altavoces.
+
+Leo aprobó la portada local. La creación se documenta arriba.
+
+---
+
+# La reunión en el Bernabéu · Lista para revisión
+
+Leo aprobó el [cuadro de la reunión](revision/madrid-entrevista-realismo-v2.png). Esta revisión lo lleva a las cuatro preguntas del Real Madrid, en Primera y cantera. La animación queda a revisión. El resto de los clubes conserva el tratamiento anterior.
+
+- [Probar Primera con el mouse](http://127.0.0.1:8775/?escenario=1) · [Probar cantera desde la oferta](http://127.0.0.1:8775/?escenario=1&caso=cantera&inicio=oferta). La partida local de prueba se reinicia al recargar.
+- [Escritorio](revision/realismo-pc.jpg) · [Tablet horizontal](revision/realismo-ipad.jpg) · [Tablet vertical](revision/realismo-vertical.jpg) · [Celular](revision/realismo-celular.jpg) · [Apaisado](revision/realismo-apaisado.jpg).
+- El DT explica [su idea](revision/realismo-pc-formador-dt.jpg), [exige competir](revision/realismo-pc-ganador-dt.jpg) o [pide calma](revision/realismo-pc-bombero-dt.jpg). El director puede [asentir](revision/realismo-pc-formador.jpg), [quedar en duda](revision/realismo-pc-ganador.jpg) o [devolver la carpeta](revision/realismo-ipad-corte.jpg). [Respuesta libre](revision/realismo-celular-libre.jpg).
+
+## Alcance de esta versión
+
+La pintura tiene dos encuadres. El movimiento del puntero o la inclinación desplaza la tribuna, el vidrio con lluvia y el hombro del DT a velocidades diferentes. Al pasar por la carpeta, el dibujo del campo o el café se anticipa la respuesta completa. El clic o toque llama al botón original una vez. **Ver riesgos** permite comparar las tres respuestas antes de elegir. Los dibujos son planos completos con pausas a 10 pasos por segundo, nueve del DT y cuatro de la directiva. Con movimiento reducido se muestra directamente la devolución. Los personajes son ficticios y el nombre y el puesto proceden del juego. El técnico tiene la edad y el traje de la pintura aprobada.
+
+## Integración de la versión actual para Claude
+
+- Mantener el interruptor opcional de `js/recorrido-noche.js`, el script compilado `js/escenario-25d.js` y `css/escenario-25d.css`. Los archivos de versiones, simulación, guardado y caché siguen intactos. Compilar con `node assets/escenario/_taller/compilar.cjs`. [Prompts y originales](PROMPTS.md).
+- Al integrar, agregar al caché los cuatro WebP `mesa-bernabeu`, `mesa-vertical`, `mesa-dt` y `mesa-respuesta` de las dos carpetas de tamaños. Juntos pesan 397 kB en chica y 837 kB en grande. Excluir `presidencia.webp` junto a los antiguos `candidato.webp` y `dirigente.webp`. Quedan 30 WebP activos por tamaño. La oferta y la firma conservan su despacho y sus controles actuales. Los demás clubes aún usan el contraplano anterior.
+- No publicar los directorios `_taller`, `revision` ni las hojas de trabajo. No se hizo commit ni push.
+- Ejecutar `node assets/escenario/_taller/qa-realismo.cjs` para verificar mouse, teclado, movimiento reducido, ayuda, elección única, respuesta libre y paso a táctica. `fotos-realismo.cjs` reproduce las capturas en siete tamaños emulados. Sigue pendiente Safari en iPad físico.
+
+---
+
+## Archivo previo a la aprobación del cuadro
+
+El arte de la entrevista antigua del Madrid quedó descartado por Leo. Las capturas antiguas y el inventario de abajo se mantienen como historial. Para publicar, usar las indicaciones de arriba. Los enlaces locales abren la compilación más reciente.
+
+13 de diciembre de 2026 · Prueba local sobre v66 · Sin commit ni publicación
+
+## Entrar a probar
+
+La prueba prepara una partida de ejemplo en el juego del repositorio, en un puerto separado. Se reinicia al recargar. En la raíz del proyecto, `node assets/escenario/_taller/probar-palco.cjs` habilita estos accesos en la misma computadora.
+
+- [Real Madrid · Primera en el Bernabéu](http://127.0.0.1:8775/?escenario=1) y [oferta de formativas en Valdebebas](http://127.0.0.1:8775/?escenario=1&caso=cantera&inicio=oferta).
+- [Peñarol · Campeón del Siglo](http://127.0.0.1:8775/?escenario=1&caso=carbonero) y [Rampla Juniors](http://127.0.0.1:8775/?escenario=1&caso=barrio).
+- [Presentación original de la entrevista](http://127.0.0.1:8775/?escenario=0).
+
+Para recorrer la carrera con el sorteo de ofertas habitual se usa el [juego local](http://127.0.0.1:8774/?escenario=1) con `node herramientas/servir.js 8774`. También se puede activar desde **Ajustes → Escenario 2.5D**. La opción queda desactivada de fábrica y su preferencia se guarda aparte de la partida.
+
+## Una reunión formal
+
+En español, la directiva del Madrid distingue el primer equipo de los juveniles de Valdebebas y trata al DT de usted. Peñarol pregunta por la presión y el debut. En Rampla pesan los horarios del plantel y la palabra dada en el barrio. **Ver riesgos** conserva el planteo completo y la filosofía que evalúa el juego. Los botones, el texto libre y las consecuencias siguen a cargo de la entrevista original.
+
+| Recorrido | Tablet | Celular |
+| --- | --- | --- |
+| Oferta de cantera | [Oferta](revision/madrid-oferta-ipad.jpg) | [Oferta](revision/madrid-oferta-celular.jpg) |
+| Entrevista | [Horizontal](revision/madrid-mesa-ipad.jpg) · [Vertical](revision/madrid-mesa-vertical.jpg) | [Vertical](revision/madrid-mesa-celular.jpg) · [Horizontal](revision/madrid-mesa-apaisado.jpg) |
+| Firma de cantera | [Contrato](revision/madrid-firma-ipad.jpg) | [Contrato](revision/madrid-firma-celular.jpg) |
+| Primera | [Oferta](revision/madrid-primera-oferta-ipad.jpg) · [Firma](revision/madrid-primera-firma-ipad.jpg) | [Oferta](revision/madrid-primera-oferta-celular.jpg) · [Firma](revision/madrid-primera-firma-celular.jpg) |
+
+En la [entrevista del Real Madrid](revision/madrid-mesa-pc.jpg) se mira al interlocutor por encima del hombro del DT. Se separan ventanal, mesa, interlocutor, banderín y técnico. El Bernabéu se reconoce por sus tribunas azules y el anillo de vídeo. La sala es una interpretación artística. El directivo es ficticio y conserva el nombre y cargo de la oferta del juego. En las divisiones formativas se distingue la sede de la reunión del lugar donde entrena la cantera.
+
+La carpeta se abre en la firma y lleva el escudo del club. La oferta activa queda delante del recordatorio del equipo soñado. El botón de firmar y el de rechazar son los originales. Se puede consultar el encaje, las razones de la directiva y las consecuencias. En la entrevista se puede pasar el mouse antes de decidir o leer **Ver riesgos**. Un toque llama al control nativo una sola vez. El entrenador gesticula y el directivo reacciona de acuerdo al resultado real. **Seguir** permite leer la devolución sin apuro. [Explicar](revision/madrid-mesa-pc-formador.jpg) · [Exigir](revision/madrid-mesa-pc-ganador.jpg) · [Calmar](revision/madrid-mesa-pc-bombero.jpg) · [Respuesta libre](revision/madrid-mesa-pc-final.jpg).
+
+Los [nueve dibujos de traje](grande/contraplano.webp) siguen la [identidad aprobada](tecnico-rioplatense.png). La entrevista usa la versión de 48 años. La [hoja de edades y prendas](tecnico-rioplatense-edades.png) queda como referencia. El despacho y [directivo madrileños](grande/presidencia.webp) son específicos de este club. [Peñarol](revision/palco-peñarol-mesa-carbonero.jpg) usa la pintura existente del Campeón del Siglo detrás del cristal. En [Rampla](revision/palco-rampla-mesa-barrio.jpg) cambia el material de la mesa. Los demás usan una oficina compartida, nombre de sede cuando existe, escudo, colores y banderín de su institución. Los clubes de nivel 4 y 5 reciben útiles de mayor calidad. No hay todavía un despacho y una cara únicos para cada uno de los 88 clubes.
+
+## El vivo en el Campeón del Siglo
+
+[Tablet horizontal](revision/ipad-horizontal.jpg) · [Tablet vertical](revision/ipad-vertical.jpg) · [Celular](revision/celular.jpg) · [Celular horizontal](revision/celular-horizontal.jpg) · [Gol del simulador](revision/gol-simulador.jpg)
+
+Se activa en Primera con Peñarol de local, incluso al dirigir al visitante. Quedan afuera las selecciones, las sedes neutrales y otros estadios. El foco es el banco y la popular. Se retiraron el arquero, los jugadores en movimiento y la pelota animada sobre el césped. El DT sigue a su propio equipo. La tribuna responde al local. La radio abre [el relato](revision/historial.jpg) y [la lectura del partido](revision/lectura.jpg). Las interrupciones y las decisiones tácticas conservan su presentación habitual.
+
+La popular pasa por [llegando](revision/llegando.jpg), [cantando](revision/cantando.jpg), [alentando](revision/ipad-horizontal.jpg), [silencio](revision/silencio.jpg), [protesta](revision/puteando.jpg) y [gol](revision/gol.jpg). Se mantienen los límites de partículas, la pausa, la inclinación opcional y el modo de movimiento reducido.
+
+## Integración para Claude
+
+- Incluir [escenario-25d.js](../../js/escenario-25d.js), [escenario-25d.css](../../css/escenario-25d.css) y las siete líneas que cargan la presentación en [recorrido-noche.js](../../js/recorrido-noche.js). No requieren ganchos nuevos en vNN. Las versiones, el simulador, el guardado, el HTML y el caché del juego están intactos.
+- Para el primer arranque sin conexión, sumar el script, la hoja de estilo y los **27 WebP activos por tamaño** de [chica](chica/) y [grande](grande/). Total aproximado de los activos por tamaño, 1,91 y 3,65 MB. Cada escena carga el conjunto que necesita. `candidato.webp` y `dirigente.webp` pertenecen a la escena anterior y se excluyen. Se siguen utilizando los escudos PNG existentes.
+- Nuevos en esta revisión, `bernabeu, presidencia, contraplano, folio, magnetica, cafe, contrato`. Compartidos, `sala, ventana, mesa, presidente, carpeta, pizarrita, taza`. Estadio, `pasto, tecnico, grito, fuego, banco, lluvia, humo, flash, papeles, vidrio, cielo, radio, tablero`.
+- Las fuentes, la prueba local y las capturas no se publican. Excluir `_taller`, `revision`, pruebas de identidad y hojas de trabajo del paquete del juego. Compilación local con `node assets/escenario/_taller/compilar.cjs`. [Prompts y referencias](PROMPTS.md).
+
+## Verificación
+
+Se comparó la misma negociación del Real Madrid con la capa activada y desactivada, en cantera y en Primera, con la firma ya aceptada. Coincidieron la candidatura, las decisiones, el compromiso y la contratación. El botón de entrevista y el de firma quedan visibles sin desplazarse en 1024 × 768 y 390 × 844. Pruebas reproducibles en [oferta-firma-qa.cjs](_taller/oferta-firma-qa.cjs) con `--final --estricto --comparar` y con esos mismos argumentos más `--primera`.
+
+Pasaron los nueve verificadores `herramientas/verificar-*.js`. En perfiles de prueba aislados de Chrome se compararon cinco recorridos con el interruptor apagado y encendido. Coincidieron las respuestas, reacciones, perfil, compromisos, texto libre, recomendaciones, semilla y siguiente pantalla. Se probó también la interrupción tras dos desacuerdos, volver atrás, aplicar un ejemplo y el manejo con teclado, mouse y toque.
+
+La prueba del vivo produjo el mismo gol al minuto 13 y el mismo estado del generador con ambos modos. Se verificaron los seis estados, local y visitante, permisos del sensor, cambios de orientación, pausa, movimiento reducido y pestaña oculta. Capturas con tamaños emulados de 1440 × 810, 1024 × 768, 768 × 1024, 390 × 844 y 844 × 390. Falta la comprobación física en Safari de iPad, en particular inclinación, teclado y dictado.
