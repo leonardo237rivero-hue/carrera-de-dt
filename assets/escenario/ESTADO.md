@@ -1,3 +1,52 @@
+# Idea táctica · La mirada y el cuaderno · Lista para revisión
+
+14 de diciembre de 2026 · Sobre v67 · Cambios locales, sin commit ni publicación
+
+[Abrir Peñarol en el juego](../propuestas/tactica-cuatro-miradas/penarol-en-el-juego.html) · [Vista del DT](revision/idea-mirada-pc.jpg) · [Cuaderno](revision/idea-apunte-pc.jpg) · [Tablet horizontal](revision/idea-mirada-tablet.jpg) · [Tablet vertical](revision/idea-apunte-vertical.jpg) · [Celular](revision/idea-mirada-movil.jpg)
+
+El acceso directo local abre la pantalla de idea táctica con una candidatura de Peñarol y almacenamiento en memoria. La partida de prueba se reinicia al recargar. El archivo necesita que se conserve la estructura de carpetas del repositorio. En el juego normal se accede desde la entrevista, con carrera rápida y Escenario 2.5D.
+
+Leo eligió el retrato de la propuesta 02 y el trazo de la 03. La voz del técnico usa Newsreader, de 19 a 35 px en escritorio, con un margen más chico en el papel. Las acciones usan Barlow local, espaciada, en marfil y oro. Se conserva la tipografía del resto del juego. El rostro permanece pintado y fijo. Las fichas, ayudas, pases y movimientos del rival se animan en el campo horizontal.
+
+## Probar las decisiones
+
+- Pasar el puntero sobre los cuatro estilos anticipa la jugada sin elegir. Tocar un estilo o pulsar Enter lo elige. La línea dorada se conserva bajo el elegido al comparar. El primer dibujo es un ejemplo. Sólo se puede confirmar tras elegir.
+- Posesión usa 4-3-3 y el tercer hombre. Presión alta y Bloque medio usan 4-2-3-1. Contra usa 4-4-2 y la carrera al espacio. Todos los clubes usan las mismas dos pinturas, con el escudo de la oferta y el encaje real en Riesgos. La temperatura de luz sugiere la recepción del club.
+- Se puede fijar cualquiera de los cuatro momentos y comparar entre estilos. Tocar la cancha pausa o reanuda. La flecha circular repite. Abrir el cuaderno cambia de soporte y mantiene la jugada. Con movimiento reducido se ven fotogramas fijos y se puede avanzar por pasos.
+- El triángulo abre los riesgos, los deslizadores llevan al ajuste manual y Confirmar presenta la elección original de v65. Las secuencias son ilustraciones. El detalle de las fases se apoya en las posiciones del modelo de juego. Nada se guarda al explorar el dibujo.
+
+## Para integrar
+
+Cambian `js/escenario-25d.js` y `css/escenario-25d.css`, además de este directorio. No se modificaron el motor, v65, HTML del juego ni el service worker. Cuando se publique, sumar al caché las cuatro imágenes y tres fuentes de abajo. Conservar las dos licencias junto a las fuentes.
+
+```
+assets/escenario/chica/idea-mirada.webp
+assets/escenario/chica/idea-cuaderno.webp
+assets/escenario/grande/idea-mirada.webp
+assets/escenario/grande/idea-cuaderno.webp
+assets/escenario/letras/Barlow-Regular.ttf
+assets/escenario/letras/Barlow-Medium.ttf
+assets/escenario/letras/newsreader.ttf
+```
+
+Las licencias son `assets/escenario/letras/OFL.txt` y `OFL-newsreader.txt`. La tanda anterior de sala de análisis, DT suelto, plantel, pizarra y sala está descartada y queda fuera de la carga y de la publicación. Las pruebas en `_taller`, el directorio de propuestas y las capturas son locales.
+
+Verificaciones realizadas en Chromium con perfiles efímeros. Se compararon los resultados y la semilla de la carrera con el interruptor apagado y encendido, entrevistas, ajuste manual, los 16 cruces entre estilos y fases, teclado, toque, sonido desactivado, movimiento reducido y el cambio entre ambas vistas. Se revisaron ocho tamaños, incluidas las dos orientaciones de tablet. No se probó en un iPad físico. Pasaron los nueve verificadores de herramientas.
+
+La siguiente etapa queda pendiente de aprobación. El cuaderno aquí es la vista de la jugada. La colección de aprendizajes de carrera y los problemas del partido quedan para otra etapa.
+
+## Pedido de datos para Claude · siguiente etapa, sin implementar
+
+Para esta pantalla no se requiere ningún gancho nuevo. Para los problemas del partido en el Campeón del Siglo propongo que el motor exponga los siguientes datos de solo lectura. Evitemos resolver dos veces, volver a ordenar las opciones o repetir el sorteo.
+
+- Al abrir, una clave estable de instancia, club, rival, localía, escuela rival, quién planteó el problema, principio y si es la primera vez. Incluir la situación ya elegida con `rel`, `pista`, `mi`, `el` y `pel`, y las tres órdenes **en el orden de los botones** de `opsDe(sit,c)`. Cada una necesita `k`, `grito` traducible de 2 a 4 palabras, `mv`, `b` y `pq`. Si dos órdenes comparten destino, ayuda un punto alternativo por orden.
+- Al resolver, publicar la misma clave, `k`, `lectura`, `sale`, ejecutor, recorrido final efectivo de la pelota, resultado visual de la jugada, devolución breve y `recien` si nace un automatismo. En v16 la trayectoria desviada al rival vive dentro de `elegirSituacion`. Sería útil recibirla ya resuelta. Al cerrar, una señal de fin con la misma clave para desmontar la escena.
+- Confirmar qué acción nativa delegar para agotar los 12 segundos y para el automatismo. El motor debe decidir la orden, el conteo del cuaderno, el tiempo en pausa y la consecuencia. La presentación solo dibuja. Las funciones actuales y los botones originales alcanzan para las decisiones manuales.
+
+**Esperando la aprobación de Leo**. El banco, las escuelas, los automatismos y la libreta se dejan para después. Ofertas queda postergada.
+
+---
+
 # Pantalla 2 · Creación del DT · Lista para revisión
 
 14 de diciembre de 2026 · [Probar con Escenario 2.5D](http://127.0.0.1:8777/?escenario=1) · [Comparar con el modo clásico](http://127.0.0.1:8777/?escenario=0)
@@ -30,7 +79,7 @@ Entrá en **Nueva carrera**. Escribí tu apellido y mirá la placa del casillero
 - [Pinturas, referencias y prompts](PROMPTS.md). Agregar al caché de publicación `inicio-vestuario.webp`, `inicio-edades.webp` e `inicio-memorias.webp` de las carpetas `chica/` y `grande/` de `assets/escenario/`. Juntas pesan aproximadamente 509 kB en la escala chica y 832 kB en la grande. Se carga una de las dos escalas. Conservar los estadios existentes.
 - `node assets/escenario/_taller/compilar.cjs` concatena `vestuario-audio.js`, `vestuario.js`, `inicio.js` e `inicio.css` con las otras escenas opcionales en `js/escenario-25d.js` y `css/escenario-25d.css`. No se modificaron los archivos de versiones, guardado, simulación ni caché. Sin commit ni push.
 - `node assets/escenario/_taller/inicio-qa.cjs` recorre los seis pasos desde la portada con y sin 2.5D y llega a ofertas en un perfil aislado. También se probaron inglés y portugués en tamaños seleccionados. `node assets/escenario/_taller/inicio-interaccion.cjs` verifica puntero, teclado, toque, pausa, movimiento reducido, señal de audio, navegación entre Peñarol y Nacional y desconexión al salir. Pasaron los nueve verificadores del proyecto. Los tamaños de tablet y celular se emularon en Chrome. Falta probar en hardware real con el teclado virtual, la inclinación y los altavoces.
-- El siguiente paso será **ofertas**, tras revisar la creación con Leo. Siguen pendientes el ritmo y la nitidez del gesto en entrevista y la ampliación a más clubes. Esta entrega no cambia esas pantallas.
+- Esta entrega se publicó en v67. Ofertas queda postergada por decisión de Leo.
 
 ---
 
