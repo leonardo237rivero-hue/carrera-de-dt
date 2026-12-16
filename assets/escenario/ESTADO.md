@@ -1,4 +1,80 @@
-# Idea táctica · La mirada y el cuaderno · Lista para revisión
+# Primer encuentro con el plantel · Lista para revisión
+
+15 de diciembre de 2026 · Sobre v68, 49ef0a5 · Entrega local para revisión, sin commit ni publicación
+
+[Probar después de la firma con Peñarol](../propuestas/tactica-cuatro-miradas/penarol-primer-dia.html) · [La llegada](revision/encuentro-primero.jpg) · [Express](revision/encuentro-express-pc.jpg) · [Con mis palabras](revision/encuentro-libre.jpg) · [Pide la palabra](revision/encuentro-capitan-pc.jpg) · [Pregunta](revision/encuentro-voz.jpg) · [Devolución](revision/encuentro-resultado-pc.jpg) · [Tablet vertical](revision/encuentro-capitan-vertical.jpg) · [Tablet horizontal](revision/encuentro-capitan-tablet.jpg) · [Teléfono](revision/encuentro-entrada-movil.jpg)
+
+El acceso directo se abre desde la carpeta local y necesita la estructura del repositorio. Empieza con la primera presentación tras una firma de Peñarol. Guarda en memoria, usa nombres ficticios para la captura y se reinicia al recargar. En una carrera normal, activar Escenario 2.5D en Ajustes o usar `?escenario=1`. El nombre del capitán y los candidatos son los que ya figuran en el plantel del juego.
+
+## Qué se juega
+
+- La vista es la del entrenador. El lugar, el escudo y la cantidad de jugadores comparten un solo encuadre con la cancha y el grupo. El plantel aparece por fundido, primero al fondo y después reunido. Hay luz de mañana, polvo a contraluz, profundidad con el puntero y sonido de viento, pájaros, pisadas y ropa según la mezcla elegida.
+- Express muestra la frase completa antes de «Hablarles». Con mis palabras conserva el editor y el dictado nativos, el estado de grabación y el ejemplo de la presentación. En móvil el indicador se aparta del escudo. Las dos vías delegan en los controles originales.
+- La lectura real de la charla se ve por partes. «Mi charla» recupera las palabras reconocidas y la devolución. El capitán aparece en cuatro dibujos completos. Se puede cambiar la cinta y ver el efecto que entrega el juego. El resultado muestra las consecuencias reales de la respuesta y de la presentación.
+- En la pretemporada corta el juego ya pasa a prensa o plantel en cuanto se responde. El cierre de la escena acompaña esa transición, se puede saltear y no agrega un paso obligatorio. Con movimiento reducido la imagen queda quieta y se avanza con «Seguir». El icono de lista recupera la vista original.
+- Se comparte una pintura del predio, un grupo y un intérprete ficticio para el rol de capitán. El escudo y los datos se adaptan. Al cambiar de capitán cambian el nombre y los datos, se conserva el dibujo del rol.
+
+## Para Claude
+
+Se suman cambios a `js/escenario-25d.js` y `css/escenario-25d.css` sobre la entrega del banco que figura debajo. Los seis WebP de esta pantalla para el caché son los siguientes.
+
+```
+assets/escenario/grande/encuentro-predio.webp
+assets/escenario/grande/encuentro-ronda.webp
+assets/escenario/grande/encuentro-referente.webp
+assets/escenario/chica/encuentro-predio.webp
+assets/escenario/chica/encuentro-ronda.webp
+assets/escenario/chica/encuentro-referente.webp
+```
+
+Para revisar en la lógica original, la tercera frase de `PRESENTACIONES_EXPRESS` en `js/v34.js` anticipa una penalización de confianza, pero en español `lecturaDiscurso` no la clasificó como agresión en la prueba. La escena enseña lo detectado y no promete esa penalización. El texto de las presentaciones Express en portugués actualmente usa el español de reserva de v34. No se cambiaron las reglas, el contenido de las respuestas, la simulación, el guardado ni los archivos de versión.
+
+## Verificación
+
+Prueba local en Chromium de escritorio, con ratón, toque emulado y movimiento reducido. Se revisaron 1440 × 810, 1024 × 768, 768 × 1024, 390 × 844, 844 × 390 y 320 × 568. Se compararon siete recorridos con el interruptor encendido y apagado, en tres idiomas y con Peñarol, Nacional, Rampla Juniors y Real Madrid. Coincidieron el modo, el capitán, los vínculos individuales, el diario, los indicadores, la semilla y la pantalla siguiente. Se verificaron el cambio de cinta, la recuperación del borrador al salir a la interfaz original y el avance automático del cierre. El dictado se probó con reconocimiento simulado, incluido permiso denegado. Quedan por comprobar el micrófono y el teclado en iPad físico.
+
+---
+
+# Desde el banco · Peñarol · Lista para revisión
+
+15 de diciembre de 2026 · v68, 49ef0a5 · Entrega local para Claude, sin commit ni publicación
+
+[Probar en el juego](../propuestas/tactica-cuatro-miradas/penarol-banco.html) · [Señal del ayudante](revision/banco-senal.jpg) · [Elegir](revision/banco-elegir.jpg) · [Ensayar](revision/banco-pc.jpg) · [Gritar](revision/banco-grito.jpg) · [Resultado](revision/banco-resultado.jpg) · [Por qué](revision/banco-por-que.jpg) · [Tablet horizontal](revision/banco-tablet.jpg) · [Tablet vertical](revision/banco-vertical.jpg) · [Celular](revision/banco-movil.jpg)
+
+## Qué probar
+
+La prueba abre Peñarol contra Plaza Colonia en una jornada de local con Escenario 2.5D activado. El acceso directo es local, necesita las carpetas del repositorio y guarda únicamente en memoria. Recargar reinicia la jugada. Las variantes [línea alta](../propuestas/tactica-cuatro-miradas/penarol-banco.html#2) y [progresión](../propuestas/tactica-cuatro-miradas/penarol-banco.html#18) se abren en pestañas nuevas o recargando después de cambiar de enlace.
+
+El ayudante ficticio lleva rulos castaños cobrizos, lentes finos y campera azul petróleo. Tiene la cara afeitada. [Cuatro gestos completos](grande/ayudante-banco.webp) reemplazan la primera hoja en los dos tamaños. El lápiz amarillo guía la mirada hacia la pizarra. Se conservan el DT aprobado y el Campeón del Siglo.
+
+1. Esperá la señal o tocá «Ver órdenes». La pizarra muestra el juego horizontal, con ataque hacia la derecha.
+2. Pasá el puntero o tocá una marca para anticipar la orden. Cada alternativa se ubica cerca de su destino. Una guía une las que coinciden o taparían una ficha. En el teclado usá A, B, C y, cuando corresponda, D. Escape cancela el ensayo.
+3. Repetí la marca o tocá «Gritar». El DT reacciona, las fichas se mueven y la pelota sigue el trayecto que resolvió el juego. La tribuna responde al resultado. «Seguir» retoma la fecha.
+4. «Pista» abre el contexto y el texto de la orden marcada. La ayuda del principio se incluye en su primera aparición. «¿Por qué?» amplía el resultado. El icono de lista devuelve los controles originales.
+
+## Integración
+
+Los únicos cambios ejecutables están en `js/escenario-25d.js` y `css/escenario-25d.css`. Para la próxima publicación, agregar al caché las dos imágenes y actualizar los recursos de presentación de la forma habitual. La prueba HTML y las capturas son locales.
+
+- `assets/escenario/chica/ayudante-banco.webp`, 840 × 840, 213 236 bytes.
+- `assets/escenario/grande/ayudante-banco.webp`, 1254 × 1254, 424 944 bytes.
+
+Se limita a problemas de liga de Peñarol como local en Primera. Para otras localías, otros clubes, el laboratorio, el interruptor apagado o un recurso que falla se conservan los controles originales. Con movimiento reducido se muestran poses fijas. La escena se pausa al ocultar la pestaña. El sonido acompaña la mezcla de v33. No se modifican la simulación, los archivos de versión, la partida ni el orden de las opciones.
+
+## Qué necesita Claude
+
+- En la apertura conviene exponer una clave única, el autor de la jugada, la escuela rival y las opciones ordenadas con `grito` traducible de 2 a 4 palabras. Se admite `sit.aviso` para el aviso del ayudante. Por ahora la presentación usa un vocabulario local en español y el texto del juego en los otros idiomas.
+- En la resolución hacen falta la trayectoria final, el tipo de desenlace (llegada, pérdida o neutro) y una señal de cierre. Hoy se observan las posiciones de la pelota que anima el juego y la reacción distingue si la orden salió. Para señalar el problema se iluminan los dos rivales más próximos a la pelota. Un dato de zona o rivales relevantes permitiría ajustar ese foco por caso.
+- Falta una acción del motor para agotar los 12 segundos y elegir la orden media. El ayudante insiste y sube la tribuna. La escena espera una decisión manual y nunca juega por el usuario. Las escuelas rivales y los automatismos del cuaderno quedan para su etapa.
+- En `herramientas/laboratorio.js`, `generarForzado` reemplaza `caso` pero conserva el valor aleatorio de `favor`. Al forzar `parada|7`, `parada|8` y `parada|9` en contra, `fichasParada` devuelve `pel` indefinida y v19 no puede abrir la jugada. Para pelota parada hay que alinear `favor` con `CASOS_PARADA[it.caso][5] === 'favor'`. Lo corregí sólo en la prueba aislada. Para explorar las formaciones también usé bits altos del generador de contextos de prueba.
+
+## Verificación local
+
+Chromium de escritorio con ventanas de 1440 × 810, 1024 × 768, 768 × 1024, 390 × 844, 844 × 390 y 320 × 568. Falta una prueba en iPad físico. En un perfil efímero se revisaron 118 escenarios generados de ocho familias y 12 casos base, 462 órdenes en total, incluidas 72 situaciones con cuatro marcas. Se verificaron el área de toque, la separación de las marcas, el texto breve en español y que ningún ensayo ejecute la orden. En cinco jugadas completas con y sin la escena coincidieron lectura, ejecución, índice de orden, multiplicador, semilla y cuaderno. Se verificaron además visitante, Rampla, teclado, ayuda en portugués e inglés, movimiento reducido, regreso a la fecha y la idea táctica de v68. Pasaron los nueve verificadores de herramientas.
+
+---
+
+# Idea táctica · La mirada y el cuaderno · Publicada en v68
 
 14 de diciembre de 2026 · Sobre v67 · Cambios locales, sin commit ni publicación
 
@@ -33,9 +109,9 @@ Las licencias son `assets/escenario/letras/OFL.txt` y `OFL-newsreader.txt`. La t
 
 Verificaciones realizadas en Chromium con perfiles efímeros. Se compararon los resultados y la semilla de la carrera con el interruptor apagado y encendido, entrevistas, ajuste manual, los 16 cruces entre estilos y fases, teclado, toque, sonido desactivado, movimiento reducido y el cambio entre ambas vistas. Se revisaron ocho tamaños, incluidas las dos orientaciones de tablet. No se probó en un iPad físico. Pasaron los nueve verificadores de herramientas.
 
-La siguiente etapa queda pendiente de aprobación. El cuaderno aquí es la vista de la jugada. La colección de aprendizajes de carrera y los problemas del partido quedan para otra etapa.
+El cuaderno aquí es la vista de la jugada. La colección de aprendizajes de carrera sigue pendiente.
 
-## Pedido de datos para Claude · siguiente etapa, sin implementar
+## Pedido de datos original · antecedente de la prueba del banco
 
 Para esta pantalla no se requiere ningún gancho nuevo. Para los problemas del partido en el Campeón del Siglo propongo que el motor exponga los siguientes datos de solo lectura. Evitemos resolver dos veces, volver a ordenar las opciones o repetir el sorteo.
 
@@ -43,7 +119,7 @@ Para esta pantalla no se requiere ningún gancho nuevo. Para los problemas del p
 - Al resolver, publicar la misma clave, `k`, `lectura`, `sale`, ejecutor, recorrido final efectivo de la pelota, resultado visual de la jugada, devolución breve y `recien` si nace un automatismo. En v16 la trayectoria desviada al rival vive dentro de `elegirSituacion`. Sería útil recibirla ya resuelta. Al cerrar, una señal de fin con la misma clave para desmontar la escena.
 - Confirmar qué acción nativa delegar para agotar los 12 segundos y para el automatismo. El motor debe decidir la orden, el conteo del cuaderno, el tiempo en pausa y la consecuencia. La presentación solo dibuja. Las funciones actuales y los botones originales alcanzan para las decisiones manuales.
 
-**Esperando la aprobación de Leo**. El banco, las escuelas, los automatismos y la libreta se dejan para después. Ofertas queda postergada.
+La idea táctica se publicó en v68. La entrega actual del banco figura al principio de esta nota.
 
 ---
 
