@@ -1,4 +1,20 @@
-# v70 · Primer encuentro y caras del plantel · Lista para revisión
+# v70 · Los Aromos · Lista para revisión
+
+17 de diciembre de 2026 · Primer entrenamiento de Peñarol, con Escenario 2.5D activo.
+
+El plano A abre en la cancha del complejo Washington Cataldi de Barros Blancos. La arquitectura y la indumentaria son interpretaciones artísticas. El DT ocupa el centro de la ronda. Los jugadores visten ropa negra con detalles amarillos, sin chalecos. La cantidad sigue al plantel de la partida dentro de un rango visual de 12 a 28. La prueba inicial reúne a 20. Se reutilizan algunos de los 18 modelos ficticios. Los retratos personales quedan para la elección de capitán y las fichas.
+
+«Ensayar la charla» permite ver la secuencia sin gastar la decisión. En Express se puede elegir otra consigna. Al escribir, los jugadores reaccionan a las palabras con miradas, cambios de postura y gestos en momentos distintos. «Hablarles» confirma la elección mediante el control del juego. La cita en pantalla es un fragmento del discurso y el juego evalúa el texto completo. Los gestos no dan puntos ni anticipan una puntuación. Movimiento reducido conserva un plano quieto.
+
+La cámara, el predio, las sombras, el técnico y los tres sectores del plantel se dibujan con profundidad independiente. Los cinco WebP de `assets/escenario/aromos/` suman 2,36 MB y están en el caché. No se necesita un gancho de lógica. Si falta una capa, se conserva la presentación anterior. La ronda es exclusiva del primer equipo de Peñarol. Formativas y otros clubes conservan sus escenas previas.
+
+### Comprobaciones
+
+Se probaron la charla libre y Express, la elección de otro capitán y el regreso al juego en Chromium con ratón y toque emulado. En 1024 × 768, 768 × 1024 y 390 × 844 se contrastaron los mismos recorridos con Escenario 2.5D apagado. Se comprobó la separación de Nacional, Real Madrid y formativas de Peñarol. Queda pendiente una prueba física de rendimiento en iPad.
+
+---
+
+# v70 · Primer encuentro y caras del plantel · Entrega previa
 
 16 de diciembre de 2026 · Sobre v69, 9428721
 

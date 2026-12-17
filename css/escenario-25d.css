@@ -1761,6 +1761,111 @@ body:has(>.e25-encuentro)>.v62-rec button{color:#f9cf81;background:none;border-r
  .e25-encuentro .pe-bruma{display:none}
 }
 
+/* Peñarol. Se conserva el círculo en la mitad superior y las decisiones
+   en la sombra del primer plano, con espacio para las áreas seguras de tablet. */
+body>.pe-aromos{--aire:max(4.7vw,env(safe-area-inset-left));--borde:var(--aire);animation:none}
+body>.pe-aromos .pe-estampa{height:88%;mask-image:linear-gradient(black 79%,transparent);overflow:hidden}
+body>.pe-aromos:not([data-paso=llegada]):not(.pe-hablando) .pe-estampa{height:75%}
+.pe-aromos .pe-ronda25{width:100%;height:100%;display:block}
+.pe-aromos .pe-bruma{display:none}
+body>.pe-aromos::before,body>.pe-aromos:is([data-paso=libre],[data-paso=express],[data-paso=capitan],[data-paso=cierre])::before{
+ background:linear-gradient(0deg,#060c0e 8%,#060c0ee6 23%,transparent 48%),linear-gradient(180deg,#03080b8c,transparent 20%),radial-gradient(ellipse at 0 0,#030708b0,transparent 45%)!important
+}
+body>.pe-aromos:is([data-paso=llegada],.pe-hablando)::before{background:linear-gradient(0deg,#060c0e 3%,#060c0e95 18%,transparent 36%),linear-gradient(#02060992,transparent 19%),radial-gradient(ellipse at 0 0,#030708ac,transparent 44%)!important}
+body>.pe-aromos .pe-club{top:7.1%;text-shadow:0 2px 6px #000,0 1px 12px #000}
+.pe-aromos .pe-club .pe-nombre{font-size:1.04em}
+.pe-aromos .pe-ensayo{position:absolute;right:var(--aire);top:7.1%;transform:translateY(-50%);color:#f8ecd2;font-size:.93em;font-weight:500;text-shadow:0 2px 8px black,0 1px 4px #000}
+.pe-aromos .pe-ensayo::before{content:'';border-left:.55em solid var(--oro);border-top:.35em solid transparent;border-bottom:.35em solid transparent}
+.pe-aromos .pe-ensayo[data-en-curso="1"]::before{border:0;width:.62em;height:.62em;background:var(--oro)}
+.pe-aromos .pe-voz{display:none}
+.pe-aromos.pe-hablando .pe-guion,.pe-aromos.pe-hablando .pe-apoyo,.pe-aromos.pe-hablando .pe-lista{display:none}
+.pe-aromos.pe-hablando .pe-voz{display:block;position:absolute;bottom:9%;left:13%;width:74%;text-align:center;text-wrap:balance;
+ font:400 clamp(21px,2.05vw,35px)/1.28 E25Voz,Georgia,serif;color:#fff6de;text-shadow:0 2px 6px black,0 1px 20px #0009}
+.pe-aromos .pe-guion{width:calc(100% - 2 * var(--aire) + 6px);top:auto;max-height:42%;bottom:10%;justify-content:flex-end;gap:.5em;padding-block:7px;scrollbar-width:thin}
+.pe-aromos .pe-guion :is(.pe-cita,.pe-menu,.pe-editor,.pe-eco,.pe-escucha,.pe-momento,.pe-continuar,.pe-bajada){margin:0;min-height:0}
+.pe-aromos .pe-guion .pe-momento{font-size:.75em}
+.pe-aromos .pe-guion .pe-menu{display:flex;flex-flow:row wrap;gap:.2em 2.65vw}
+.pe-aromos .pe-escucha{position:relative}
+.pe-aromos .pe-escucha button{min-height:28px}
+.pe-aromos .pe-guion .pe-bajada{font-size:.92em;color:#cecabc;max-width:100%}
+.pe-aromos .pe-guion .pe-cita{max-width:70ch;line-height:1.35;font-size:1.07em}
+.pe-aromos .pe-guion .pe-continuar{min-height:42px}
+.pe-aromos .pe-guion .pe-continuar:focus-visible{outline-offset:0}
+.pe-aromos .pe-guion .pe-eco{display:flex;flex-flow:row wrap;gap:.2em 1.8em}
+.pe-aromos .pe-guion .pe-efecto{padding:.2em 0}
+.pe-aromos .pe-pie{top:95%;font-size:.87em}
+@media(min-aspect-ratio:11/10) and (min-height:561px){
+ body>.pe-aromos[data-paso=llegada] .pe-guion{display:grid;grid-template-columns:1fr auto;column-gap:1.4em;align-items:center;bottom:12%;overflow:visible}
+ body>.pe-aromos[data-paso=llegada] .pe-momento{grid-row:1;grid-column:1;margin-bottom:.3em}
+ body>.pe-aromos[data-paso=llegada] .pe-titulo{grid-column:1;grid-row:2;font-size:clamp(28px,2.7vw,47px)}
+ body>.pe-aromos[data-paso=llegada] .pe-menu{grid-column:2;grid-row:2;justify-content:flex-end;gap:2.5vw}
+ body>.pe-aromos[data-paso=llegada] .pe-bajada{grid-column:2;grid-row:3;text-align:right;font-size:.88em}
+ body>.pe-aromos[data-paso=llegada].pe-hablando .pe-guion{display:none}
+ body>.pe-aromos:not([data-paso=llegada]):not(.pe-hablando) .pe-guion{display:grid;grid-template-columns:.85fr 1.35fr;align-items:center;gap:.2em 4vw;overflow-y:auto;max-height:43%}
+ body>.pe-aromos .pe-guion>.pe-momento{grid-column:1;align-self:end}
+ body>.pe-aromos .pe-guion>.pe-titulo{grid-column:1;align-self:start;font-size:clamp(23px,2.18vw,39px);padding-top:.23em;line-height:1.18}
+ body>.pe-aromos .pe-guion>.pe-escucha{grid-column:1;align-self:end}
+ body>.pe-aromos .pe-guion>.pe-menu{grid-column:2;grid-row:1/span 2}
+ body>.pe-aromos .pe-guion>.pe-continuar{grid-column:2;justify-self:end}
+ body>.pe-aromos .pe-guion>.pe-cita{grid-column:2;grid-row:3}
+ body>.pe-aromos .pe-guion>.pe-editor{grid-column:2;grid-row:1/span 3}
+ body>.pe-aromos .pe-editor #presentacion-dt{min-height:70px;height:11dvh}
+ body>.pe-aromos[data-paso=libre]:not(.pe-hablando)::before{background:linear-gradient(0deg,#060c0e 12%,#060c0efa 29%,#060c0ed1 36%,transparent 53%),linear-gradient(180deg,#03080b9c,transparent 22%)!important}
+ body>.pe-aromos .pe-guion>.pe-eco{grid-column:2;grid-row:1/span 2}
+ body>.pe-aromos[data-paso=capitan] .pe-guion>.pe-menu{grid-row:1/span 4;flex-flow:column;align-items:flex-start;gap:0}
+ body>.pe-aromos[data-paso=capitan] .pe-menu .pe-eleccion{min-height:41px;padding-block:.42em}
+ body>.pe-aromos[data-paso=capitan] .pe-cambio{grid-column:1}
+ body>.pe-aromos[data-paso=express] .pe-guion>.pe-menu{gap:0 1.1vw}
+ body>.pe-aromos[data-paso=express] .pe-eleccion{font-size:1em;padding-block:.35em;min-height:39px}
+}
+@media(max-aspect-ratio:11/10){
+ body>.pe-aromos .pe-estampa,body>.pe-aromos:not([data-paso=llegada]):not(.pe-hablando) .pe-estampa{height:53%}
+ body>.pe-aromos:is([data-paso=llegada],.pe-hablando) .pe-estampa{height:61%}
+ body>.pe-aromos .pe-guion{top:47%;max-height:none;bottom:9%;justify-content:safe center;gap:.7em;padding-right:5px}
+ body>.pe-aromos[data-paso=llegada] .pe-guion{top:53%}
+ body>.pe-aromos .pe-guion .pe-menu{flex-flow:column;gap:.1em}
+ body>.pe-aromos .pe-guion .pe-eco{display:block}
+ body>.pe-aromos .pe-club,body>.pe-aromos .pe-ensayo{top:5.4%}
+ body>.pe-aromos .pe-voz{bottom:25%;left:7%;width:86%}
+ body>.pe-aromos .pe-editor #presentacion-dt{height:12dvh;min-height:64px}
+ body>.pe-aromos .pe-pie{top:94%}
+}
+@media(max-width:590px) and (orientation:portrait){
+ body>.pe-aromos[data-paso]:not([data-paso=llegada]):not(.pe-hablando) .pe-estampa{height:41%}
+ body>.pe-aromos:is([data-paso=llegada],.pe-hablando) .pe-estampa{height:52%}
+ body>.pe-aromos .pe-guion{top:36%;gap:.35em}
+ body>.pe-aromos[data-paso=llegada] .pe-guion{top:45%}
+ body>.pe-aromos .pe-lugar{font-size:.73em;max-width:46vw}
+ body>.pe-aromos .pe-ensayo{font-size:.77em;gap:.4em}
+ body>.pe-aromos .pe-ubicacion{gap:.06em}
+ body>.pe-aromos .pe-guion .pe-eleccion{font-size:1em;min-height:41px}
+ body>.pe-aromos .pe-guion .pe-cita{font-size:.99em}
+ body>.pe-aromos .pe-guion .pe-bajada{margin-top:.55em}
+ body>.pe-aromos.pe-hablando .pe-voz{bottom:22%;text-wrap:balance}
+ body>.pe-aromos[data-paso] .pe-guion .pe-cita{min-height:0}
+ body>.pe-aromos .pe-lugar{display:block;max-width:46vw}
+ body>.pe-aromos[data-paso] .pe-club{gap:.5em}
+}
+@media(max-width:420px) and (max-height:700px) and (orientation:portrait){
+ body>.pe-aromos:not([data-paso=llegada]):not(.pe-hablando) .pe-estampa{height:35%}
+ body>.pe-aromos:not([data-paso=llegada]) .pe-guion{top:30%}
+ body>.pe-aromos .pe-guion .pe-eleccion{min-height:36px}
+ body>.pe-aromos .pe-guion .pe-titulo{font-size:20px}
+ body>.pe-aromos .pe-ensayo{font-size:11px}
+ body>.pe-aromos .pe-lugar{font-size:10px}
+}
+@media(max-height:560px) and (orientation:landscape){
+ body>.pe-aromos .pe-editor #presentacion-dt{height:16dvh;min-height:55px}
+ body>.pe-aromos[data-paso] .pe-guion{bottom:12%;max-height:65%;justify-content:safe flex-start;gap:3px}
+ body>.pe-aromos .pe-guion .pe-menu{gap:0 1.4vw}
+ body>.pe-aromos .pe-guion .pe-titulo{font-size:20px}
+ body>.pe-aromos .pe-pie{top:94%}
+ body>.pe-aromos .pe-guion .pe-cita{font-size:.9em}
+ body>.pe-aromos .pe-guion .pe-eleccion{padding-block:.12em;min-height:36px}
+ body>.pe-aromos .pe-ensayo,body>.pe-aromos .pe-club{top:8%}
+}
+@media(prefers-reduced-motion:reduce){.pe-aromos .pe-bruma{display:none}}
+
 /* Nombres, colores del club y área de toque siguen a cargo de la ficha de juego. */
 .e25-futbolista,.e25-futbolista *{
  pointer-events:none!important;user-select:none;-webkit-user-drag:none;
