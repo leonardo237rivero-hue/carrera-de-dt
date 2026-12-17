@@ -65,7 +65,7 @@ function encuentro(){
 function hoja(){
  if(estilo)return estilo;
  estilo=new Promise((ok,error)=>{
-   const l=document.createElement('link');l.rel='stylesheet';l.href='css/escenario-25d.css';
+   const l=document.createElement('link');l.rel='stylesheet';l.href='css/escenario-25d.css?v='+VERSION_JUEGO;
    l.onload=ok;l.onerror=()=>{l.remove();estilo=null;error(new Error('estilo'))};
    document.head.append(l);
  });
@@ -3983,6 +3983,38 @@ function gradaBanco25(canvas,arte,signal){
  revisar()
 })();
 
+// Cada retrato acompaña la ficha de carrera incluso después de un pase.
+// Un nombre ambiguo o sin correspondencia deja la camiseta original.
+const retratos25=new Map([
+  ['Sebastián Britos','britos'],['Washington Aguerre','aguerre'],
+  ['Germán Pezzella','pezzella'],['Maximiliano Olivera','olivera'],
+  ['Abel Hernández','hernandez'],['Javier Cabrera','cabrera']
+].map(([nombre,slug])=>[claveRegistroReal(nombre,'Peñarol'),slug]));
+function retratoJugador25(j){
+ if(!encendido||!j?.nom)return '';
+ const base='assets/escenario/rostros/';
+ if(j.real||j.idReal){
+   const clave=j.idReal||claveRegistroReal(j.nom,j.de||S.club?.n);
+   const slug=retratos25.get(clave);
+   if(!slug||claveJugadorReal(j.nom)!==claveJugadorReal(registroJugadoresReales.get(clave)?.nom||''))return '';
+   return base+slug+'.webp'
+ }
+ if(!(j.canteraDT||j.canterano||j.subido))return '';
+ // La edad afecta el dibujo, nunca la identidad. No se generan datos al leer.
+ const familia=1+hashTxt(j.nom+'|'+j.g)%6;
+ const edad=j.ed<23?'joven':j.ed<31?'adulto':'veterano';
+ return base+'base-'+familia+'-'+edad+'.webp'
+}
+function futbolistas25(){
+ const cap=capitanDe(),result=[];
+ for(const j of new Set([cap,...S.plantel])){
+   const ruta=retratoJugador25(j);
+   if(!ruta)continue;
+   result.push({j,ruta})
+ }
+ return result
+}
+
 // Primer entrenamiento. Sólo usa el contexto ya desbloqueado por el juego.
 function sonidoEncuentro25(signal){
  let sala=null,tribuna=null,turno=0;
@@ -4112,7 +4144,26 @@ function sonidoEncuentro25(signal){
    raiz.setAttribute('aria-label',etapa);
    const foto=poner(raiz,'div','estampa');foto.setAttribute('aria-hidden','true');
    const fondo=poner(foto,'div','campo');
-   for(const nombre of ['predio','llegan','ronda']){
+   // El grupo se reconstruye al entrar. El predio queda libre para poder
+   // quitar a un referente vendido o mostrar a uno recién incorporado.
+   const retratos=arte.jugadores,propios=retratos.filter(a=>a.j.real);
+   // Tres planos de hombros y torso. Los retratos de cantera son bustos
+   // para la ficha y la cinta, sin un cuerpo entero para la escena de grupo.
+   const retratados=propios.slice(0,3);
+   const grupo=poner(foto,'div','referentes');
+   grupo.dataset.cantidad=retratados.length;
+   if(retratados.length)raiz.classList.add('pe-con-rostros');
+   const centros=[
+     [],[[73,23,48]],[[84,22,40],[62,28,48]],
+     [[53,28,36],[89,23,38],[70,30,48]]
+   ];
+   retratados.slice().reverse().forEach(({j,imagen},i)=>{
+     const img=imagen.cloneNode(),[x,y,ancho]=centros[retratados.length][i];
+     img.alt='';img.dataset.jugador=j.nom;img.draggable=false;
+     img.style.cssText='--izq:'+x+'%;--arriba:'+y+'%;--ancho:'+ancho+'%;--fila:'+i;
+     grupo.append(img)
+   });
+   for(const nombre of retratados.length?['predio']:['predio','llegan','ronda']){
      if(nombre==='llegan')arte.llegan=arte.ronda.cloneNode();
      const img=arte[nombre];img.className='pe-'+nombre;img.alt='';img.draggable=false;fondo.append(img)
    }
@@ -4123,9 +4174,14 @@ function sonidoEncuentro25(signal){
      p.style.cssText='left:'+(36+i*23%64)+'%;top:'+(5+i*53%78)+'%;animation-delay:-'+(i*1.71)+'s;animation-duration:'+(7+i%6)+'s'
    }
    const primer=poner(foto,'div','figura');
-   const actor=poner(primer,'div','actor');
-   actor.style.backgroundImage='url("'+arte.referente.src+'")';
-   const gesto=i=>{actor.style.backgroundPosition=(i%2)*100+'% '+floor(i/2)*100+'%'};
+   function mostrarCapitan(){
+     primer.replaceChildren();
+     const cap=capitanDe(),e=retratos.find(a=>a.j===cap&&a.imagen.getAttribute('src')===retratoJugador25(cap));
+     raiz.classList.toggle('pe-sin-cara',!e);
+     if(!e)return;
+     const img=e.imagen.cloneNode();img.className='pe-actor';img.dataset.jugador=cap.nom;
+     img.alt='';img.draggable=false;primer.append(img)
+   }
    const cab=poner(raiz,'div','club');
    cab.insertAdjacentHTML('afterbegin',escudo(S.club,42));
    const rotulo=poner(cab,'div','ubicacion');
@@ -4141,12 +4197,10 @@ function sonidoEncuentro25(signal){
    linea(volver,'M20 12H4M10 6L4 12L10 18');
    const interior=poner(dlg,'div','hoja');
    const audio=sonidoEncuentro25(signal);
-   let d,pasada,activo=true,ocupado=false,final=false,liberar=()=>{},cron=[],fin=null;
-   const limpiar=()=>{cron.forEach(clearTimeout);cron=[]};
-   function luego(ms,fn){if(reducido.matches)fn();else cron.push(setTimeout(()=>{if(activo)fn()},ms))}
+   let d,pasada,activo=true,ocupado=false,final=false,liberar=()=>{},fin=null;
    function cerrar(){
      if(!activo)return;
-     activo=false;limpiar();clearTimeout(fin);liberar();vida.abort();
+     activo=false;clearTimeout(fin);liberar();vida.abort();
      if(dlg.open)dlg.close();raiz.remove();delete club.dataset.e25Encuentro
    }
    function original(){
@@ -4177,7 +4231,6 @@ function sonidoEncuentro25(signal){
      const f=reducido.matches?0:1;
      fondo.style.transform='translate3d('+(-10*x*f)+'px,'+(-6*y*f)+'px,0)';
      luz.style.transform='translate3d('+(-21*x*f)+'px,'+(-12*y*f)+'px,0)';
-     primer.style.transform='translate3d('+(-36*x*f)+'px,'+(-16*y*f)+'px,0)'
    };
    al(raiz,'pointermove',e=>{if(e.pointerType==='mouse'&&!dlg.open&&!document.hidden)mirada(e.clientX/innerWidth-.5,e.clientY/innerHeight-.5)});
    al(raiz,'pointerleave',()=>mirada(0,0));
@@ -4342,22 +4395,21 @@ function sonidoEncuentro25(signal){
          if(!opciones.length){original();return}
          abrir(tr('¿Quién lleva la cinta?','Quem usa a braçadeira?','Who wears the armband?'));
          const nota=q('#v34-cap small');if(nota)poner(interior,'p','explica',nota.textContent);
-         opciones.forEach(b=>eleccion(interior,b.textContent.trim(),()=>dar(b)))
+         opciones.forEach(b=>{
+           const el=eleccion(interior,b.textContent.trim(),()=>dar(b));
+           const jugador=retratos.find(({j})=>b.textContent.trim().startsWith(j.nom+' · '));
+           if(jugador){const im=jugador.imagen.cloneNode();im.alt='';im.className='pe-mini';el.prepend(im)}
+         })
        })
      }
      const hecho=q('#v34-cap .v34-efecto');
      if(hecho)poner(cuerpo,'p','cambio',hecho.textContent);
-     if(pasada==='capitan'||reducido.matches)gesto(2);
-     else{
-       gesto(0);audio('habla');
-       luego(650,()=>{gesto(1);audio('capitan')});
-       luego(1640,()=>gesto(2));luego(3900,()=>gesto(0));
-     }
+     mostrarCapitan();audio('capitan')
    }
    function mostrarCierre(ef,breve){
-     limpiar();if(dlg.open)dlg.close();cuerpo.replaceChildren();apoyo.replaceChildren();cuerpo.scrollTop=0;
+     if(dlg.open)dlg.close();cuerpo.replaceChildren();apoyo.replaceChildren();cuerpo.scrollTop=0;
      raiz.dataset.paso='cierre';salir.hidden=breve;
-     audio('sale');gesto(3);
+     audio('sale');mostrarCapitan();
      cabecera(tr('Primera charla','Primeira conversa','First team talk'),tr('Así lo tomaron.','A reação do grupo.','How they took it.'));
      const grupo=poner(cuerpo,'div','eco');
      ef.forEach((v,i)=>{
@@ -4380,7 +4432,7 @@ function sonidoEncuentro25(signal){
      }
    }
    function mostrar(datos){
-     limpiar();liberar();liberar=()=>{};pasada=d?.tipo;d=datos;
+     liberar();liberar=()=>{};pasada=d?.tipo;d=datos;
      if(dlg.open)dlg.close();
      cuerpo.replaceChildren();apoyo.replaceChildren();cuerpo.scrollTop=0;
      raiz.dataset.paso=d.tipo;
@@ -4403,9 +4455,16 @@ function sonidoEncuentro25(signal){
    try{
      if(!actual){
        const tam=tamano25(),arte={};
-       await Promise.all([hoja(),...['predio','ronda','referente'].map(async k=>{
+       const retratos=Promise.all(futbolistas25().map(async ({j,ruta})=>{
+         const imagen=new Image();imagen.src=ruta;
+         try{await imagen.decode();return {j,imagen}}catch{return null}
+       }));
+       const cargar=async k=>{
          const im=new Image();im.decoding='async';im.src=arte25('encuentro-'+k,tam);await im.decode();arte[k]=im
-       })]);
+       };
+       const [futbolistas]=await Promise.all([retratos,hoja(),cargar('predio')]);
+       arte.jugadores=futbolistas.filter(Boolean);
+       if(!arte.jugadores.some(a=>a.j.real))await cargar('ronda');
        if(fuente()?.primera!==datos.primera)return;
        actual=iniciar(arte)
      }
@@ -4418,5 +4477,123 @@ function sonidoEncuentro25(signal){
  cambios.observe(club,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
  cambios.observe(portada,{subtree:true,attributes:true,attributeFilter:['aria-checked']});
  revisar()
+})();
+
+// Retratos de plantel. Solo se decora la ficha del futbolista que figura en
+// pantalla. Ni un apellido suelto ni la pertenencia a un club identifican a nadie.
+(function fichasDePlantel25(){
+ const pantallas=['s-plantel','s-planteo','s-ruleta'].map(id=>document.getElementById(id)).filter(Boolean);
+ const puestos=new Map(),svgNS='http://www.w3.org/2000/svg';
+ let idRecorte=0;
+ function dibujo(etiqueta,atributos){
+   const nodo=document.createElementNS(svgNS,etiqueta);
+   for(const [k,v] of Object.entries(atributos))nodo.setAttribute(k,v);
+   return nodo;
+ }
+ function enCancha(grupo,url){
+   const aro=grupo.querySelector(':scope > circle[r="23"]'),valor=grupo.querySelector(':scope > text[font-size="24"]');
+   if(!aro||!valor)return;
+   const cx=Number(aro.getAttribute('cx')),cy=Number(aro.getAttribute('cy'));
+   const recorte='e25-cara-'+(++idRecorte);
+   const retrato=dibujo('svg',{x:cx-21,y:cy-21,width:61,height:47,overflow:'visible'});
+   const clip=dibujo('clipPath',{id:recorte});
+   clip.append(dibujo('rect',{width:42,height:42,rx:21}));
+   const nivel=dibujo('text',{x:45,y:36,'text-anchor':'middle','font-size':19,'font-weight':800});
+   nivel.style.fill=valor.getAttribute('fill'); // cine.css trata el último texto SVG como un apellido.
+   nivel.textContent=valor.textContent;
+   // Mantenemos la zona pulsable, el aro de compatibilidad, la cantera y el nombre.
+   retrato.append(clip,dibujo('rect',{width:42,height:42,rx:21,fill:'#24292b'}),
+     dibujo('image',{href:url,x:-10,y:-1,width:62,height:62,'clip-path':'url(#'+recorte+')'}),
+     dibujo('rect',{x:29,y:16,width:32,height:26,rx:11,fill:aro.getAttribute('fill'),stroke:aro.getAttribute('stroke'),'stroke-width':1.5}),nivel);
+   return retrato;
+ }
+ function enLista(imagen){
+   const caja=document.createElement('span');
+   imagen.alt='';imagen.draggable=false;
+   caja.append(imagen);
+   return caja;
+ }
+ function colocar(lugar,jugador,url){
+   const imagen=new Image(),entrada={jugador,url};
+   puestos.set(lugar,entrada);
+   imagen.src=url;
+   Promise.all([hoja(),imagen.decode()]).then(async()=>{
+     // La pantalla entra con un desplazamiento. Esperarlo deja el retrato fijo.
+     const entradaDePantalla=lugar.closest('.v31-entra > *')?.getAnimations?.().find(a=>a.animationName==='v31sube');
+     if(entradaDePantalla)await entradaDePantalla.finished.catch(()=>{});
+     if(!encendido||puestos.get(lugar)!==entrada||!lugar.isConnected||!S?.plantel?.includes(jugador))return;
+     const nodo=lugar.namespaceURI===svgNS?enCancha(lugar,url):enLista(imagen);
+     if(!nodo)return;
+     nodo.classList.add('e25-futbolista');
+     nodo.setAttribute('aria-hidden','true');
+     entrada.nodo=nodo;lugar.append(nodo);
+   }).catch(()=>{}); // Sin conexión o sin retrato se conserva íntegro el indicador original.
+ }
+ function repasar(){
+   const pantalla=encendido&&pantallas.find(p=>p.classList.contains('on'));
+   const plantel=pantalla&&typeof S!=='undefined'&&S?.plantel;
+   const nuevas=new Map();
+   if(Array.isArray(plantel)){
+     // El fondo declarado en línea se consume en css/atmosfera.css.
+     // Resolver aquí la URL relativa al documento evita pedir /css/assets/.
+     if(pantalla.id==='s-plantel'){
+       const inicio=pantalla.querySelector('.escena-club.inicio-temporada');
+       const ruta=inicio?.style.getPropertyValue('--escena').trim().match(/^url\(["']?(assets\/[\w./-]+)["']?\)$/);
+       if(ruta)inicio.style.setProperty('--escena','url("'+new URL(ruta[1],document.baseURI).href+'")');
+     }
+     const anotar=(lugar,j)=>{
+       if(!lugar||!j||!plantel.includes(j))return;
+       const url=retratoJugador25(j);
+       if(url)nuevas.set(lugar,{jugador:j,url});
+     };
+     const unico=nombre=>{
+       const coincidencias=plantel.filter(j=>j.nom===nombre);
+       return coincidencias.length===1?coincidencias[0]:null;
+     };
+     const porIndice=el=>{
+       const m=/^verJugadorInterior\((\d+),(true|false)\)$/.exec(el.getAttribute('onclick'));
+       if(m)return m[2]==='true'?window.__banco?.[m[1]]:window.__once?.[m[1]]?.jug;
+     };
+     if(pantalla.id==='s-ruleta'){
+       // En la última noche del mercado a veces llama el propio jugador.
+       const cierre=tmp?.cierre,ev=cierre?.eventos?.[cierre.i];
+       const llamada=pantalla.querySelector('.reloj + .card > span.mini');
+       if(ev?.id==='pideIrse'&&ev.j&&llamada?.nextElementSibling?.textContent.startsWith(ev.j.nom+' '))anotar(llamada,ev.j);
+     }else{
+       pantalla.querySelectorAll('.persona-fila, .cine-titular').forEach(el=>{
+         const j=porIndice(el);
+         if(j&&el.querySelector('b')?.textContent===j.nom)anotar(el.querySelector(':scope > span:first-child'),j);
+       });
+       pantalla.querySelectorAll('.ficha-persona').forEach(el=>{
+         anotar(el.querySelector('.cine-posicion'),unico(el.querySelector('h3')?.textContent));
+       });
+       pantalla.querySelectorAll('.cancha-cuaderno > g[aria-label]').forEach(el=>{
+         const nombre=el.getAttribute('aria-label').split(', ')[0];
+         const j=el.hasAttribute('onclick')?porIndice(el):unico(nombre);
+         if(j?.nom===nombre)anotar(el,j);
+       });
+     }
+   }
+   for(const [lugar,previo] of puestos){
+     const actual=nuevas.get(lugar);
+     if(actual?.jugador===previo.jugador&&actual.url===previo.url&&(!previo.nodo||previo.nodo.parentNode===lugar))continue;
+     previo.nodo?.remove();puestos.delete(lugar);
+   }
+   for(const [lugar,actual] of nuevas)if(!puestos.has(lugar))colocar(lugar,actual.jugador,actual.url);
+ }
+ const cambios=new MutationObserver(registros=>{
+   if(!encendido&&!puestos.size)return;
+   for(const r of registros){
+     if(r.type==='attributes')return repasar();
+     if([...r.addedNodes,...r.removedNodes].some(n=>!n.classList?.contains('e25-futbolista')))return repasar();
+   }
+ });
+ const clases=new MutationObserver(repasar);
+ for(const p of pantallas){
+   cambios.observe(p,{childList:true,subtree:true});
+   clases.observe(p,{attributes:true,attributeFilter:['class']});
+ }
+ cambios.observe(portada,{attributes:true,attributeFilter:['aria-checked'],subtree:true});
+ repasar();
 })();
 })();

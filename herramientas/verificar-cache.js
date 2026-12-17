@@ -4,7 +4,17 @@ const sandbox={self:{addEventListener(){}}};
 vm.runInNewContext(fs.readFileSync(path.join(root,'sw.js'),'utf8')+'\nglobalThis.precache=PRECACHE;',sandbox);
 const urls=[...html.matchAll(/(?:src|href)="((?:js|css)\/[^\"]+)"/g)].map(m=>m[1]);
 assert(urls.length>25);
-for(const u of urls){assert(u.endsWith('?v=69.0.0'),u);assert(sandbox.precache.includes(u),'No precache: '+u);assert(fs.existsSync(path.join(root,u.split('?')[0])),u);}
+for(const u of urls){assert(u.endsWith('?v=70.0.0'),u);assert(sandbox.precache.includes(u),'No precache: '+u);assert(fs.existsSync(path.join(root,u.split('?')[0])),u);}
+const escenario=sandbox.precache.filter(u=>u.startsWith('assets/escenario/'));
+for(const u of escenario)assert(fs.existsSync(path.join(root,u)),'Falta recurso de Escenario 2.5D: '+u);
+for(const tam of ['chica','grande']){
+ for(const n of ['pasto','tecnico','banco','lluvia','ayudante-banco','encuentro-predio','encuentro-ronda']){
+  const u='assets/escenario/'+tam+'/'+n+'.webp';assert(escenario.includes(u),'No precache: '+u);
+ }
+}
+const rostros=fs.readdirSync(path.join(root,'assets/escenario/rostros')).filter(n=>n.endsWith('.webp'));
+assert(rostros.length>=24);
+for(const n of rostros)assert(escenario.includes('assets/escenario/rostros/'+n),'Falta retrato en el precache: '+n);
 const arte=sandbox.precache.filter(u=>u.startsWith('assets/v14/'));
 assert.equal(arte.length,15);
 for(const u of arte)assert(fs.existsSync(path.join(root,u)),'Falta arte: '+u);
@@ -20,4 +30,4 @@ assert.equal(ampliacion.length,34);
 for(const u of ampliacion){const p=path.join(root,u);assert(fs.existsSync(p),'Falta lugar: '+u);assert(fs.statSync(p).size<400000,'Imagen demasiado pesada: '+u);}
 const renders=sandbox.precache.filter(u=>u.startsWith('assets/escudos-3d/'));
 assert.equal(renders.length,0,'Los modelos archivados no se descargan al jugar');
-console.log('OK: '+urls.length+' scripts/estilos, 40 lugares de 20 clubes, escudos 2D y arte/audio anterior disponibles offline.');
+console.log('OK: '+urls.length+' scripts/estilos, '+rostros.length+' retratos, banco, predio, 40 lugares de 20 clubes, escudos 2D y arte/audio anterior disponibles offline.');

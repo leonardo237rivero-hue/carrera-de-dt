@@ -1,39 +1,34 @@
-# Primer encuentro con el plantel · Lista para revisión
+# v70 · Primer encuentro y caras del plantel · Lista para revisión
 
-15 de diciembre de 2026 · Sobre v68, 49ef0a5 · Entrega local para revisión, sin commit ni publicación
+16 de diciembre de 2026 · Sobre v69, 9428721
 
-[Probar después de la firma con Peñarol](../propuestas/tactica-cuatro-miradas/penarol-primer-dia.html) · [La llegada](revision/encuentro-primero.jpg) · [Express](revision/encuentro-express-pc.jpg) · [Con mis palabras](revision/encuentro-libre.jpg) · [Pide la palabra](revision/encuentro-capitan-pc.jpg) · [Pregunta](revision/encuentro-voz.jpg) · [Devolución](revision/encuentro-resultado-pc.jpg) · [Tablet vertical](revision/encuentro-capitan-vertical.jpg) · [Tablet horizontal](revision/encuentro-capitan-tablet.jpg) · [Teléfono](revision/encuentro-entrada-movil.jpg)
+[Abrir el juego con Escenario 2.5D](../../index.html?escenario=1). También se activa en Ajustes. El punto de entrada es la primera charla después de firmar. Si la partida ya pasó esa charla, los retratos se pueden ver en Plantel.
 
-El acceso directo se abre desde la carpeta local y necesita la estructura del repositorio. Empieza con la primera presentación tras una firma de Peñarol. Guarda en memoria, usa nombres ficticios para la captura y se reinicia al recargar. En una carrera normal, activar Escenario 2.5D en Ajustes o usar `?escenario=1`. El nombre del capitán y los candidatos son los que ya figuran en el plantel del juego.
+## Qué cambia
 
-## Qué se juega
+- La llegada muestra hasta tres referentes presentes en el plantel, con el capitán en primer plano si hay retrato. La vista se construye al ingresar. El predio y el ambiente conservan profundidad y sonido. Las caras pintadas son ilustraciones fijas.
+- Los seis primeros jugadores son Sebastián Britos, Washington Aguerre, Germán Pezzella, Maximiliano Olivera, Abel Hernández y Javier Cabrera. «Cambiar capitán» muestra sus miniaturas si son candidatos. Al elegir, cambian la identificación y el retrato. Los jugadores que no tienen ilustración conservan el nombre y la representación normal del juego. No se les asigna una cara ajena.
+- El retrato sigue al jugador por su identificador del registro de la carrera. Aparece en la ficha, el banco, la lista de titulares, la formación y la llamada de un jugador que pide irse en el cierre de mercado. La disponibilidad depende del plantel de la partida.
+- La cantera tiene seis identidades ficticias reutilizables. Los futbolistas que el juego identifica como canteranos o ascendidos pasan por tres edades de la misma familia de ilustraciones. Puede repetirse una familia. Queda pendiente ampliar el catálogo individual a más jugadores y clubes.
+- Se conserva el motor del discurso, la elección de capitán, el dictado, los cambios de jugadores y los pases. La versión 70 mantiene la lectura de guardados previos. La vista original sigue disponible con el interruptor apagado.
 
-- La vista es la del entrenador. El lugar, el escudo y la cantidad de jugadores comparten un solo encuadre con la cancha y el grupo. El plantel aparece por fundido, primero al fondo y después reunido. Hay luz de mañana, polvo a contraluz, profundidad con el puntero y sonido de viento, pájaros, pisadas y ropa según la mezcla elegida.
-- Express muestra la frase completa antes de «Hablarles». Con mis palabras conserva el editor y el dictado nativos, el estado de grabación y el ejemplo de la presentación. En móvil el indicador se aparta del escudo. Las dos vías delegan en los controles originales.
-- La lectura real de la charla se ve por partes. «Mi charla» recupera las palabras reconocidas y la devolución. El capitán aparece en cuatro dibujos completos. Se puede cambiar la cinta y ver el efecto que entrega el juego. El resultado muestra las consecuencias reales de la respuesta y de la presentación.
-- En la pretemporada corta el juego ya pasa a prensa o plantel en cuanto se responde. El cierre de la escena acompaña esa transición, se puede saltear y no agrega un paso obligatorio. Con movimiento reducido la imagen queda quieta y se avanza con «Seguir». El icono de lista recupera la vista original.
-- Se comparte una pintura del predio, un grupo y un intérprete ficticio para el rol de capitán. El escudo y los datos se adaptan. Al cambiar de capitán cambian el nombre y los datos, se conserva el dibujo del rol.
+## Archivos y comprobación
+
+Se actualizaron la presentación, las referencias de versión, el caché y su verificador. Las 24 pinturas WebP de `assets/escenario/rostros/` ocupan 1,16 MB. El caché incluye las dos escalas del predio y de la ronda, más la tanda del banco. Se retiró la dependencia del antiguo dibujo de capitán. [Referencias y consignas de pintura](PROMPTS.md).
+
+Se revisaron ambos modos de charla y el cambio de cinta en Chromium. Los tamaños emulados fueron 1440 × 810, 1024 × 768, 768 × 1024, 390 × 844, 844 × 390 y 320 × 568. Con el interruptor encendido y apagado coincidieron los resultados de siete recorridos por Peñarol, Nacional, Rampla Juniors, Real Madrid y formativas, en tres idiomas. El dictado se probó con reconocimiento simulado. Queda pendiente probar el micrófono y el teclado en iPad físico.
+
+En una partida aislada se comprobó el pase de Cabrera a Nacional, la salida del retrato de Peñarol, el cambio de cinta de Britos a Cabrera y las tres edades del mismo canterano. Se probaron el cambio de arquero, la llamada de mercado y la vista sin retrato. Pasaron los nueve verificadores del proyecto.
 
 ## Para Claude
 
-Se suman cambios a `js/escenario-25d.js` y `css/escenario-25d.css` sobre la entrega del banco que figura debajo. Los seis WebP de esta pantalla para el caché son los siguientes.
-
-```
-assets/escenario/grande/encuentro-predio.webp
-assets/escenario/grande/encuentro-ronda.webp
-assets/escenario/grande/encuentro-referente.webp
-assets/escenario/chica/encuentro-predio.webp
-assets/escenario/chica/encuentro-ronda.webp
-assets/escenario/chica/encuentro-referente.webp
-```
-
-Para revisar en la lógica original, la tercera frase de `PRESENTACIONES_EXPRESS` en `js/v34.js` anticipa una penalización de confianza, pero en español `lecturaDiscurso` no la clasificó como agresión en la prueba. La escena enseña lo detectado y no promete esa penalización. El texto de las presentaciones Express en portugués actualmente usa el español de reserva de v34. No se cambiaron las reglas, el contenido de las respuestas, la simulación, el guardado ni los archivos de versión.
-
-## Verificación
-
-Prueba local en Chromium de escritorio, con ratón, toque emulado y movimiento reducido. Se revisaron 1440 × 810, 1024 × 768, 768 × 1024, 390 × 844, 844 × 390 y 320 × 568. Se compararon siete recorridos con el interruptor encendido y apagado, en tres idiomas y con Peñarol, Nacional, Rampla Juniors y Real Madrid. Coincidieron el modo, el capitán, los vínculos individuales, el diario, los indicadores, la semilla y la pantalla siguiente. Se verificaron el cambio de cinta, la recuperación del borrador al salir a la interfaz original y el avance automático del cierre. El dictado se probó con reconocimiento simulado, incluido permiso denegado. Quedan por comprobar el micrófono y el teclado en iPad físico.
+El contenido de v34 queda a cargo de la capa original. La tercera frase Express anticipa una pérdida de confianza que la lectura en español puede no detectar. En portugués algunas frases usan el español de reserva. La escena muestra los efectos que devuelve el juego.
 
 ---
+
+## Archivo de entregas anteriores
+
+Las referencias a demos y capturas de desarrollo que siguen son locales.
 
 # Desde el banco · Peñarol · Lista para revisión
 
