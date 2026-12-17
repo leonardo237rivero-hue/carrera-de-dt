@@ -8,7 +8,7 @@ for(const u of urls){assert(u.endsWith('?v=70.0.0'),u);assert(sandbox.precache.i
 const escenario=sandbox.precache.filter(u=>u.startsWith('assets/escenario/'));
 for(const u of escenario)assert(fs.existsSync(path.join(root,u)),'Falta recurso de Escenario 2.5D: '+u);
 for(const tam of ['chica','grande']){
- for(const n of ['pasto','tecnico','banco','lluvia','ayudante-banco','encuentro-predio','encuentro-ronda']){
+ for(const n of ['inicio-tunel','inicio-tunel-vertical','pasto','tecnico','banco','lluvia','ayudante-banco','encuentro-predio','encuentro-ronda']){
   const u='assets/escenario/'+tam+'/'+n+'.webp';assert(escenario.includes(u),'No precache: '+u);
  }
 }
