@@ -4109,10 +4109,10 @@ function sonidoEncuentro25(signal){
  return sonar
 }
 
-// Los Aromos · primera charla. Las figuras son actores ficticios, sin identidad
+// Ciudad Deportiva de Peñarol · primera charla. Las figuras son actores ficticios, sin identidad
 // individual. El número sale de la partida. Los retratos sólo acompañan la ficha.
 async function arteAromos25(){
- const piezas=await Promise.all(['predio','dt','frente','lado','espalda'].map(async n=>{
+ const piezas=await Promise.all(['ciudad','dt','giro','lado','espalda','chalecos'].map(async n=>{
    const im=new Image();im.src='assets/escenario/aromos/'+n+'.webp';await im.decode();return [n,im]
  }));
  return Object.fromEntries(piezas)
@@ -4128,34 +4128,41 @@ function charlaAromos25(raiz,foto,arte,cantidad,audio,signal){
  const al=(n,t,f)=>n.addEventListener(t,f,{signal});
  const {cos,sin,PI,min,max,abs,exp}=Math,lim=(x,a,b)=>max(a,min(b,x));
  const curva=t=>{const u=lim(t,0,1);return u*u*(3-2*u)};
- // Proyección de una ronda con una calle visual hacia el entrenador.
- // Cada asiento conserva la misma altura relativa y su propia postura de espera.
+ // Herradura en dos filas escalonadas. Todas las botas pisan el lado de
+ // cámara del técnico. Los flancos miran al centro y la base le da la espalda a cámara.
  const lista=[],n=lim(cantidad,12,28);
- const atras=Math.round(n*.31),cerca=Math.round(n*.31),costado=n-atras-cerca;
- function puesto(zona,i,col,x,y,escala,inverso=false){
-   const k=lista.length;
-   lista.push({k,zona,col,x,y,escala:escala*(.975+.041*sin(k*4.71+i*2)),inverso,
-      base:[0,0,2,0,0,0,2,0,0,2,0,0,0,0,0,0,0,0,0,0][k%20]})
- }
- for(let j=0;j<atras;j++){
-   const t=(j+.5)/atras*2-1,x=Math.sign(t)*(.046+.249*abs(t));
-   puesto('frente',j,[2,0,4,1,3,5][j%6],x,.472+.073*t*t+.008*sin(j*4),.215+.048*t*t,j>=6)
- }
+ const dt={zona:'dt',col:0,x:0,y:.604,escala:.344,k:-1,base:0};
+ // Distancia a la línea central, profundidad, altura aparente, vista y prioridad.
+ const puestos=[
+  [.164,.644,.309,'lado',1],[.256,.668,.323,'chalecos',3],
+  [.353,.710,.360,'lado',4],[.404,.843,.429,'lado',5],
+  [.436,1.003,.528,'chalecos',10],[.328,.968,.513,'chalecos',2],
+  [.235,.856,.426,'chalecos',7],[.143,.923,.453,'espalda',6],
+  [.247,1.236,.666,'espalda',8],[.093,1.311,.717,'espalda',9],
+  [.366,1.285,.687,'chalecos',11],[.050,1.505,.794,'espalda',13],
+  [.096,.789,.364,'espalda',12],[.453,.684,.34,'lado',14]
+ ];
+ // Cada puesto conserva su futbolista en los tres dibujos. El signo invierte
+ // la vista completa para que los chalecos de las dos filas miren al DT.
+ const repartoIzq=[0,-4,1,2,0,1,2,1,0,2,-3,0,2,-3];
+ const repartoDer=[5,5,3,4,4,5,3,-1,3,4,-2,5,3,-2];
  for(const d of [-1,1]){
-   const total=d<0?Math.floor(costado/2):Math.ceil(costado/2);
-   for(let j=0;j<total;j++){
-     const t=(j+.5)/total;
-     const x=.277+.145*sin(PI*t*.8)+.006*sin(8*j+d);
-     const col=(d<0?[1,2,0,5,4]:[4,5,3,2,1])[j%5];
-     puesto('lado',j,col,d*x,.503+.38*t+.013*cos(23*j+d),.254+.161*t,(col<3)===(d>0))
-   }
+  const total=d<0?Math.floor(n/2):Math.ceil(n/2);
+  puestos.forEach(([u,v,h,zona,prio],j)=>{
+    if(prio>total)return;
+    // El material de cada costado se dibujó orientado hacia el interior.
+    // Los dos primeros lugares son los extremos que ve el DT al girar.
+    if(d>0&&j===5)zona='espalda';
+    if(d>0&&j===7)zona='chalecos';
+    const k=lista.length;
+    const id=(d<0?repartoIzq:repartoDer)[j];
+    lista.push({k,zona,col:Math.abs(id),inverso:id<0,x:d*(u+.006*cos(j*5+d)),y:v+.013*sin(3.8*j+d),
+      escala:h*(1+.027*sin(5*j+d)),base:(j===3&&d>0||j===6&&d<0)?2:0,
+      turno:u<.21?0:d,interlocutor:d>0&&j===0})
+  });
  }
- for(let j=0;j<cerca;j++){
-   const t=(j+.5)/cerca*2-1,x=Math.sign(t)*(.061+.324*abs(t));
-   puesto('espalda',j,[1,0,2,3,5,4][j%6],x,1.053-.179*t*t+.016*sin(5*j),.55-.094*t*t,j>=6)
- }
- const dt={zona:'dt',col:0,x:0,y:.638,escala:.353,k:-1,base:0};
  lista.push(dt);lista.sort((a,b)=>a.y-b.y);lienzo.dataset.plantel=String(n);
+ lienzo.dataset.chalecos=String(lista.filter(a=>a.zona==='chalecos').length);
  let anim=0,w=0,h=0,px=0,py=0,ex=0,ey=0,ultimo=0,reloj=0,pend=null,acto=null,editor=null,espera=0;
  let fase='',fin=false,aviso=0,previa='';
  const estado=()=>raiz.dataset.paso;
@@ -4215,62 +4222,99 @@ function charlaAromos25(raiz,foto,arte,cantidad,audio,signal){
    if(estado()!=='express'||!e.target.closest('.pe-guion .pe-eleccion')||reducido.matches)return;
    reaccionar(intencion(elegirTexto()))
  });
- // Los cambios de pose son dibujos enteros. Los de la primera fila se contagian
- // antes que los de atrás. Las pausas largas dejan ver el gesto del compañero.
+ // Tres partes de una misma frase. El técnico mira al grupo antes de
+ // pedir algo, recorre ambos lados y termina de frente, dando la palabra.
+ // 0–7 corresponden al atlas original y 8–15 a los giros de cabeza y cuerpo.
  const frases={
-  tarea:[0,1,1,2,3,4,4,3,5,5,5,5,5,4,4,3,3,2,2,0,0,1,2,3,3,4,4,3,3,2,2,0],
-  grupo:[0,1,2,3,4,4,4,3,3,2,2,6,6,6,6,6,2,2,3,4,4,3,3,2,2,6,6,6,2,2,0],
-  tension:[1,1,2,3,5,5,5,5,5,5,3,2,6,6,6,6,6,6,2,0,0,7,7,7,7,7,7,7],
-  escucha:[0,0,1,2,3,3,3,4,4,4,4,3,3,2,2,1,1,0,0,0,0,0],
-  pregunta:[0,0,1,1,7,7,7,7,7,7,7,7,7,7,7]
+  tarea:[8,9,10,10,11,13,12,12,12,13,11,10,10,9,3,4,5,5,5,5,3,2,10,10,9,9,8,8,15,15],
+  grupo:[8,9,9,10,11,13,13,13,11,11,9,9,10,10,3,4,4,4,3,2,6,6,6,2,10,9,9,8,8,8],
+  tension:[8,10,11,12,12,12,12,13,11,10,9,3,5,5,5,5,3,2,6,6,6,2,8,15,15,15,15,15,15,15],
+  escucha:[8,9,10,11,13,13,13,11,10,9,9,3,3,4,4,3,2,10,9,9,8,8,15,15,15,15,15,15,15,15],
+  pregunta:[8,0,7,7,14,14,14,14,14,14,14,14,7,7,7,7,7,7,7,7]
  };
  function cuadro(a,t){
    const quieto=reducido.matches;
    if(a===dt){
-     if(quieto)return fase==='capitan'?7:3;
+     if(quieto)return fase==='capitan'?14:9;
      if(acto){
       const guion=frases[acto.tipo],k=Math.floor(t*(acto.habla?8:11));
       if(k<guion.length)return guion[k];
-      if(acto.habla&&t<acto.duracion-.46)return [2,3,3,3,4,4,3,2][(k-guion.length)%8]
+      if(acto.habla){
+       if(t>=acto.duracion-.48)return 8;
+       return [8,9,10,10,11,13,13,11,10,9,3,3,2,8,8,8][(k-guion.length)%16]
+      }
      }
-     if(fase==='capitan')return 7;
-     if(fase==='cierre')return 0;
-     const f=reloj%13;return f<2.3?0:f<3.7?1:f<7?0:f<10?7:0
+     if(fase==='capitan')return 14;
+     if(fase==='cierre')return 15;
+     const f=reloj%14;
+     if(f<2.1||f>12)return 8;
+     if(f<4.7)return 0;
+     if(f<5.6)return 8;
+     if(f<7.9)return 15;
+     if(f<8.6)return 8;
+     if(f<9.1)return 9;
+     if(f<10.7)return 11;
+     return f<11.5?9:8
    }
    if(quieto)return a.base;
    const k=a.k;
    if(acto){
-    const at=t-(.23+((k*17+3)%11)*.081+(a.y<.56?.41:0));
-    if(at>=0){
-     const espalda=a.zona==='espalda',dur=.52+((k*13)%6)*.15;
-     if(acto.tipo==='pregunta'&&k%3!==1&&at<1.88)return 2;
-     if(acto.tipo==='grupo'&&k%4!==1&&at<dur+1.04)return espalda?(at<dur?2:0):(at<dur*.68?1:0);
-     if(acto.tipo==='tarea'&&k%5!==2&&at<dur+1.36)return at<dur*.58?1:(k%3===1?2:0);
-     if(acto.tipo==='tension'&&k%4&&at<dur+2)return at<.44?1:2;
-     if(acto.tipo==='escucha'&&k%3===0&&at<dur)return 1;
+    const tipo=acto.tipo,jitter=((k*7+1)%11)*.065;
+    // Primero los que reciben la mirada. Se sostiene el contacto mientras
+    // habla. Sólo algunos bajan la cabeza, un instante, al asentir.
+    const inicio=(a.turno<0?.42:a.turno===0?1.03:1.69)*(acto.habla?1:.72);
+    const at=t-inicio-jitter;
+    if(tipo==='pregunta'){
+      if(a.interlocutor)return 2;
+      return a.zona==='espalda'&&a.x<0&&t>jitter+.28&&t<2.42+jitter?2:0
+    }
+    if(tipo==='tarea'||tipo==='grupo'){
+      if(at<0)return t<.29+jitter?a.base:0;
+      if(tipo==='grupo'&&a.zona==='espalda'&&k%3===0&&at>.81&&at<1.54)return 2;
+      if(k%3===1&&at>.27&&at<.57)return 1;
+      return 0
+    }
+    if(tipo==='tension'){
+      if(at<0)return a.base;
+      // Sólo una mirada de reojo por sector. El resto sostiene la mirada,
+      // baja la cabeza un momento o se cierra de brazos ante la exigencia.
+      if(a.zona==='espalda'){
+        if(abs(a.x)<.12&&a.x>0&&at<1.64)return 2;
+        if(k%3===0&&at<1.28)return 1;
+        return 0
+      }
+      if(k%4===1&&at<1.64)return 1;
+      return k%4!==0?2:0
+    }
+    if(tipo==='escucha'){
+     if(at>.57&&at<1.42&&k%4===0)return 1;
+     if(at>1&&k%3===0)return 2;
+     return a.base
     }
    }
    const ciclo=(reloj+2.3*k+1.2*(k%3))%(13+(k%7));
-   return ciclo<.88&&reloj>1?(a.base===2?0:k%2+1):a.base
+   return ciclo<.8&&reloj>1.2?(a.base===2?0:k%2+1):a.base
  }
  function silueta(g,a,idx,x,y,alto,sombra){
-   const tecnico=a===dt,anchoCelda=tecnico?288:208,altoCelda=tecnico?500:424;
-   const fila=tecnico?Math.floor(idx/4):idx,col=tecnico?idx%4:a.col;
+   const tecnico=a===dt,giro=tecnico&&idx>=8;
+   const anchoCelda=tecnico?(giro?320:288):208,altoCelda=tecnico?500:424;
+   const fila=tecnico?Math.floor((idx%8)/4):idx,col=tecnico?idx%4:a.col;
    const ancho=alto*anchoCelda/altoCelda;
    g.save();g.translate(x,y);
    if(sombra)g.transform(1,0,.69,-.26,0,0);
    if(a.inverso)g.scale(-1,1);
-   g.drawImage(arte[a.zona],col*anchoCelda,fila*altoCelda,anchoCelda,altoCelda,-ancho/2,-alto,ancho,alto);
+   g.drawImage(giro?arte.giro:arte[a.zona],col*anchoCelda,fila*altoCelda,anchoCelda,altoCelda,
+     -ancho/2,-alto,ancho,alto);
    g.restore()
  }
  function fondo(zoom,desvio,altura){
-   const im=arte.predio;
+   const im=arte.ciudad;
    const escala=max(w/im.width,h/im.height)*1.09*(1+(zoom-1)*.16);
    const iw=im.width*escala,ih=im.height*escala;
    const izquierda=(w-iw)*.5+desvio*.16;
-   const arriba=(h-ih)*.56-altura*.16;
+   const arriba=max(-.045*h,(h-ih)*.29)-altura*.16;
    c.drawImage(im,izquierda,arriba,iw,ih);
-   // La línea de árboles cambia de plano antes del césped. El suelo se proyecta
+   // La tribuna cambia de plano antes del césped. El suelo se proyecta
    // por franjas continuas alrededor de la fuga, conservando la huella de los pies.
    const corte=arriba+ih*.406,paso=Math.ceil(h/110);
    for(let y=Math.ceil(corte);y<h;y+=paso){
@@ -4295,8 +4339,8 @@ function charlaAromos25(raiz,foto,arte,cantidad,audio,signal){
    px+=(ex-px)*coef;py+=(ey-py)*coef;
    const entrada=quieto?1:curva(reloj/3.1);
    const acercar=!quieto&&acto?.habla?curva(t/.98)*curva((acto.duracion-t)/.86):0;
-   const zoom=quieto?1:.94+.07*entrada+.265*acercar+.008*sin(reloj*.69);
-   const dx=quieto?0:w*(.027*px+.009*sin(reloj*.45)-.016*(1-entrada)+.019*acercar);
+   const zoom=quieto?1:.94+.07*entrada+.193*acercar+.008*sin(reloj*.69);
+   const dx=quieto?0:w*(.027*px+.009*sin(reloj*.45)-.016*(1-entrada)+.008*acercar);
    const dy=quieto?0:h*(.016*py+.003*cos(reloj*.74));
    const alto=min(h,w*.83);
    fondo(zoom,dx,dy);
@@ -4443,7 +4487,7 @@ function charlaAromos25(raiz,foto,arte,cantidad,audio,signal){
    const rotulo=poner(cab,'div','ubicacion');
    poner(rotulo,'b','nombre',S.club.n);
    const sede=typeof LUGARES_CLUB!=='undefined'?LUGARES_CLUB[S.club.n]:null;
-   const lugar=arte.aromos?'Los Aromos':S.division<3&&sede?.cantera?sede.cantera:sede?.ciudad||S.club.p;
+   const lugar=arte.aromos?'Ciudad Deportiva Néstor Gonçalves':S.division<3&&sede?.cantera?sede.cantera:sede?.ciudad||S.club.p;
    poner(rotulo,'span','lugar',[lugar,etapa].filter(Boolean).join('  ·  '));
    const cuerpo=poner(raiz,'div','guion');
    const pie=poner(raiz,'div','pie');

@@ -1,4 +1,20 @@
-# v70 · Los Aromos · Lista para revisión
+# v70 · Peñarol en la Ciudad Deportiva · Lista para revisión
+
+17 de diciembre de 2026 · Primer encuentro del plantel principal con Escenario 2.5D activo.
+
+Se reemplaza el plano de Los Aromos por una interpretación de la [Ciudad Deportiva Néstor «Tito» Gonçalves](https://www.montevideo.com.uy/Deportes/El-plantel-de-Penarol-entreno-por-primera-vez-en-la-flamante-ciudad-deportiva-uc855436). El talud y las gradas del Campeón del Siglo quedan detrás del técnico. La cámara mira entre los hombros de los futbolistas. La ronda se abre en herradura para que nadie quede a espaldas del DT. La cantidad sigue al plantel, con un mínimo visual de 12 y un máximo de 28. En la prueba de 20 futbolistas hay 8 con chalecos amarillos y 12 con la ropa negra de práctica. Los dibujos son ficticios y algunos se reutilizan.
+
+El técnico dispone de 16 dibujos completos. Barre los tres sectores con la mirada. La reacción llega con un breve retraso distinto en cada jugador. Se puede ensayar sin confirmar. Para comparar, entrar en «Con mis palabras» y probar «Cuando perdamos la pelota, uno presiona y otro cubre la espalda» y luego «El que no corra hoy se queda afuera». Con la primera se mantienen atentos y algunos asienten. Con la segunda algunos cruzan los brazos, bajan la cabeza o se miran. Los gestos interpretan el tono del texto. No anticipan el resultado ni modifican la confianza o la evaluación.
+
+Se conserva la ruta interna `assets/escenario/aromos/`. El caché de la escena usa `ciudad.webp`, `chalecos.webp`, `giro.webp`, `dt.webp`, `lado.webp` y `espalda.webp` (2,57 MB en total). Se retiran del precargado el fondo de Los Aromos y las vistas de frente. No hace falta un gancho adicional. Los otros clubes, las formativas y el modo clásico conservan la presentación anterior.
+
+### Pruebas
+
+Se compararon modo libre y Express, elección de capitán y vuelta al juego con la escena encendida y apagada. Se verificaron el movimiento reducido, la carga sin conexión y el aislamiento de las formativas de Peñarol, Nacional y Real Madrid. Pruebas en Chromium con ratón y toque emulado en 1024 × 768, 768 × 1024 y 390 × 844, más vista de escritorio en 1440 × 810. Pasaron los nueve verificadores del repositorio. Falta probar el rendimiento en un iPad físico.
+
+---
+
+# v70 · Los Aromos · Versión anterior
 
 17 de diciembre de 2026 · Primer entrenamiento de Peñarol, con Escenario 2.5D activo.
 
