@@ -2866,6 +2866,19 @@ function salaIdentidad25(root,signal){
    const despl=quieto?0:1;
    g.fillStyle=sombra(0,0,0,h,[[0,cara?'#131921':'#211911'],[.69,cara?'#080b0e':'#0c0a08'],[1,'#060708']]);
    g.fillRect(0,0,w,h);
+   // La sala o la tribuna se desplazan detrás del retrato y la libreta.
+   // Al retroceder, ver() descarta las cargas de una elección anterior.
+   const fondo=actual.fondo||base, altoF=arriba?h*.64:h;
+   const escala=max(w/fondo.width,altoF/fondo.height)*(quieto?1:1.065+.018*curva((t-inicio)/4));
+   const fw=fondo.width*escala,fh=fondo.height*escala;
+   g.save();
+   g.globalAlpha=actual.fondo?.78:.48;
+   g.drawImage(fondo,(w-fw)*(actual.fondo?.5:.68)-mx*w*.014*despl,(altoF-fh)*.46-my*altoF*.012*despl,fw,fh);
+   g.globalAlpha=1;
+   g.fillStyle=arriba?sombra(0,0,0,altoF,[[0,'#080a0b26'],[.42,'#080a0b44'],[.83,'#080a0bec'],[1,'#080a0b']]):
+     sombra(0,0,w,0,[[0,'#06090bf7'],[.25,'#06090bd8'],[.56,'#080b1080'],[1,'#06090b1a']]);
+   g.fillRect(0,0,w,h);
+   g.restore();
    g.save();g.translate(x+mx*despl*9,y+my*despl*6);g.scale(a/620,a/620);
    g.drawImage(lam,0,0,620,620);
    if(libro)agenda();
@@ -2944,10 +2957,10 @@ function salaIdentidad25(root,signal){
    if(actual?.key===key)return;
    const foto=o.tipo==='cancha';
    const d=foto?o.ruta:o.tipo==='sala'?null:ruta(o.tipo==='edad'?'edades':'memorias');
-   const im=d?await textura(d):null;
+   const [im,fondo]=await Promise.all([d?textura(d):null,o.fondo?textura(o.fondo):null]);
    if(signal.aborted||solicitud!==key)return;
    if(d&&!im){if(o.tipo!=='sala')ver({tipo:'sala',paso:o.paso});return}
-   cambiar({...o,key,im,lam:im&&!foto?lamina(im,o.indice,o.tipo):null});
+   cambiar({...o,key,im,fondo,lam:im&&!foto?lamina(im,o.indice,o.tipo):null});
  }
  function inclinar(e){
    if(quieto||document.hidden||!Number.isFinite(e.beta)||!Number.isFinite(e.gamma))return;
@@ -3047,7 +3060,7 @@ function salaIdentidad25(root,signal){
      }
      if(paso===1&&b)escena.ver({tipo:'edad',paso,indice});
      else if(paso===2&&b)escena.ver({tipo:'memoria',paso,indice});
-     else if(paso===4)escena.ver({tipo:'libro',paso,indice:3,temporadas:MODOS[indice]?.temporadas||0});
+     else if(paso===4)escena.ver({tipo:'libro',paso,indice:3,fondo:club?sede(club).ruta:null,temporadas:MODOS[indice]?.temporadas||0});
      else if(paso===2&&dt>=0)escena.ver({tipo:'edad',paso,indice:dt});
      else escena.ver({tipo:'sala',paso});
    }
@@ -3086,7 +3099,7 @@ function salaIdentidad25(root,signal){
        crear(mas,'summary','',tr('Por qué te reciben así','Por que te recebem assim','What shapes this reaction'));
        if(notas)mas.append(notas);if(ayuda)mas.append(ayuda);
      }
-     if(dt>=0)escena.ver({tipo:'edad',paso,indice:dt});else escena.ver({tipo:'sala',paso});
+     if(dt>=0)escena.ver({tipo:'edad',paso,indice:dt,fondo:club?sede(club).ruta:null});else escena.ver({tipo:'sala',paso});
    }
    function preparar(nodo){
      limpiar();contenido=nodo;

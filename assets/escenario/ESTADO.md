@@ -1,3 +1,9 @@
+# v71.0.0 · Entrada y creación del DT
+
+El vestuario acompaña el retrato y los recuerdos. El estadio elegido se ve detrás de la libreta y el resumen. Se conserva el interruptor en Ajustes y el acceso con ?escenario=1. Se actualizó la caché y la compatibilidad de guardados para v71. Se probaron los seis pasos hasta ofertas en seis tamaños, con vuelta atrás y controles originales. Las indicaciones de renovación de la v70 de las notas anteriores ya están resueltas.
+
+---
+
 # Directivas y estadios · Lista para revisión
 
 Cuatro dirigentes ficticios exclusivos para Boca, River, Barcelona y Peñarol. Se suman a la mesa propia del Real Madrid y al directivo de traje y anteojos de Nacional, también empleado en otros clubes. Los seis tienen rostros distintos entre sí. Se mantienen los nombres de ficción del juego y se comparten los asesores. En español los seis tienen preguntas propias según la categoría. Las decisiones y consecuencias siguen en los botones originales.
