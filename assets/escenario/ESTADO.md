@@ -1,3 +1,15 @@
+# Todos los clubes · Lista para revisión
+
+El selector de prueba permite elegir cualquiera de los 89 clubes, la división y la pantalla inicial. Generar con `node herramientas/probar-clubes.js` y abrir [Probar clubes](revision/clubes.html). Usar «Cambiar club» para repetir. Trabaja sobre una copia local de index con los recursos reales, datos efímeros y sin registrar el servicio de caché. No forma parte del menú publicado. Regenerar al actualizar el juego.
+
+Portada común, selección de club, oferta, entrevista, idea táctica, firma y primera charla. En el juego se mantiene el interruptor Escenario 2.5D. Para comprobar el vivo y el banco está la [galería filtrable](revision/muestra-88/recorrido.html), generada con `node herramientas/recorrido-escenario.js --trabajos=3`. Incluye Primera de todos los clubes y una muestra de formativas. El control automático abre las cuatro categorías.
+
+Además de los seis predios anteriores, se usan las vistas de campo disponibles de Al Hilal, Al Nassr, Flamengo, Inter Miami, Juventus y LA Galaxy. Se mantienen los fondos por nivel para las demás charlas, incluso donde la ilustración de la academia era aérea o mostraba el acceso. No se generaron imágenes nuevas. El grupo y el DT se comparten, los datos y colores proceden del club. El control verifica el encuadre lateral, los escudos de oferta y firma y las rutas de los predios propios.
+
+Al integrar, renovar la versión de caché de la v70. Sin cambios en la lógica de decisiones o simulación.
+
+---
+
 # Primera charla a la altura de los jugadores · Lista para revisión
 
 18 de diciembre de 2026 · Activar Escenario 2.5D en Ajustes o con `?escenario=1`.

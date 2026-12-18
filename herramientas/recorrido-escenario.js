@@ -16,7 +16,7 @@ const args=process.argv.slice(2);
 const valores=k=>args.filter(a=>a.startsWith('--'+k+'=')).map(a=>a.slice(k.length+3));
 const nom=valores('club'), divs=valores('div').flatMap(x=>x.split(',').map(Number));
 const trabajos=Number(valores('trabajos')[0]||2), capturar=!args.includes('--sin-capturas');
-const grandes=['Peñarol','Nacional','Boca Juniors','River Plate','Real Madrid','Barcelona'];
+
 assert.ok(args.every(a=>a==='--sin-capturas'||/^--(club|div|trabajos)=.+/.test(a)),'Opción desconocida');
 assert.ok(Number.isInteger(trabajos)&&trabajos>=1&&trabajos<=6,'Usá 1 a 6 trabajos');
 const slug=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-');
@@ -65,7 +65,8 @@ async function recorrer({nombre,pais,div,inicio,fotos}){
  function expediente(tipo){
    const e=q('.e25-expediente.e25-'+tipo);
    validarClub(e);
-   asegurar(e.querySelector('.e25-membrete')?.naturalWidth>0,'Falta escudo');
+   const escudo=e.querySelector('.e25-membrete');
+   asegurar(escudo?.naturalWidth>0&&escudo.src===new URL('escudos/'+slugClub(nombre)+'.png',document.baseURI).href,'Escudo incorrecto');
    asegurar(visible(e),'Expediente oculto');
  }
  sessionStorage.setItem('cdt-v31-sueno','1');
@@ -116,7 +117,12 @@ async function recorrer({nombre,pais,div,inicio,fotos}){
    asegurar(S.club?.n===nombre&&S.division===div,'El contrato no corresponde a la prueba');
  },()=>q('.pe-mundo[data-paso="llegada"] canvas.pe-ronda25'),()=>{
    validarClub(q('.pe-mundo'));const c=q('canvas.pe-ronda25');plano(c);nombreIgual('.pe-nombre');
-   asegurar(Number(c.dataset.plantel)>0,'Predio vacío');
+   asegurar(Number(c.dataset.plantel)>0&&c.dataset.encuadre==='lateral','Falta la charla lateral');
+   const lugar=LUGARES_CLUB[nombre];
+   if(lugar&&!['bayern-munchen','borussia-dortmund','corinthians','liverpool-fc','manchester-united','marsella','milan','paris-saint-germain'].includes(lugar.id)){
+     const ruta=nombre==='Peñarol'?'assets/escenario/aromos/ciudad.webp':arteCantera(club);
+     asegurar(c.dataset.predio===new URL(ruta,document.baseURI).href,'Predio propio ausente para '+nombre);
+   }
  });
  // Jornada real del calendario local. No se exige simular toda la carrera para abrir un directo.
  if(S.club?.n!==nombre||S.division!==div)return {vistas,fallos};
@@ -182,7 +188,7 @@ function galeria(archivos,resumen,prefijo){
    const {pais,nivel}=lista[0];
    const imagenes=lista.map(({archivo,paso})=>'<figure><a href="'+archivo+'"><img loading="lazy" width="1024" height="768" src="'+
      archivo+'" alt="'+esc(club)+' · '+esc(etapas[paso])+'"></a><figcaption>'+esc(etapas[paso])+'</figcaption></figure>').join('');
-   return '<article data-pais="'+esc(pais)+'" data-nivel="'+nivel+'"><h2>'+esc(club)+'</h2><p>'+esc(pais)+' · '+
+   return '<article data-club="'+esc(lista[0].nombre)+'" data-pais="'+esc(pais)+'" data-nivel="'+nivel+'"><h2>'+esc(club)+'</h2><p>'+esc(pais)+' · '+
      ['','Chico','Mediano','Grande'][nivel]+'</p><section>'+imagenes+'</section></article>';
  }).join('');
  const paises=[...new Set(archivos.map(a=>a.pais))].map(p=>'<option>'+esc(p)+'</option>').join('');
@@ -197,10 +203,10 @@ function galeria(archivos,resumen,prefijo){
  figure{margin:0}img{display:block;width:100%;height:auto;background:#14181a}a:focus-visible{outline:3px solid #edce89}
  </style><main><h1>Carrera de DT · Escenario 2.5D</h1>
  <p>Versión ${esc(resumen.version)} · ${resumen.clubes} clubes · ${resumen.vistas} de ${resumen.esperadas} vistas · ${archivos.length} capturas de muestra · 1024 × 768</p>
- <nav><select id="pais" aria-label="País"><option value="">Todos los países</option>${paises}</select>
+ <nav><select id="club" aria-label="Club"><option value="">Todos los clubes</option>${[...new Set(archivos.map(a=>a.nombre))].sort((a,b)=>a.localeCompare(b,'es')).map(n=>'<option>'+esc(n)+'</option>').join('')}</select><select id="pais" aria-label="País"><option value="">Todos los países</option>${paises}</select>
  <select id="nivel" aria-label="Tamaño del club"><option value="">Todos los tamaños</option><option value="3">Grande</option>
  <option value="2">Mediano</option><option value="1">Chico</option></select></nav>${tarjetas}</main>
- <script>document.addEventListener('change',()=>{for(const a of document.querySelectorAll('article'))a.hidden=Array.from(document.querySelectorAll('select')).some(s=>s.value&&a.dataset[s.id]!==s.value)})</script></html>`;
+ <script>document.addEventListener('change',e=>{for(const s of document.querySelectorAll('select'))if((s.id==='club')!==(e.target.id==='club'))s.value='';window.scrollTo(0,0);for(const a of document.querySelectorAll('article'))a.hidden=Array.from(document.querySelectorAll('select')).some(s=>s.value&&a.dataset[s.id]!==s.value)})</script></html>`;
  fs.writeFileSync(path.join(salida,prefijo+'.html'),pagina);
 }
 
@@ -257,12 +263,12 @@ async function main(){
    const muestra=new Set(),niveles=new Set(),casos=[];
    for(const club of equipos){
      const clave=club.pais+'|'+club.nivel;
-     const mostrar=nom.length||!muestra.has(clave)||grandes.includes(club.nombre);
+
      const base=nom.length||!niveles.has(club.nivel);
      muestra.add(clave);niveles.add(club.nivel);
      for(const [i,div] of divisiones.entries()){
        const fotos=[];
-       if(capturar&&mostrar&&!i)fotos.push('creacion','oferta','entrevista','idea','firma','encuentro','vivo-local','banco-local');
+       if(capturar&&!i)fotos.push('creacion','oferta','entrevista','idea','firma','encuentro','vivo-local','banco-local');
        if(capturar&&!casos.length)fotos.push('portada','vivo-visita','banco-visita');
        if(capturar&&base&&div!==3&&i===1)fotos.push('oferta','entrevista','firma','encuentro','vivo-local','banco-local');
        casos.push({...club,div,inicio:!i,fotos});

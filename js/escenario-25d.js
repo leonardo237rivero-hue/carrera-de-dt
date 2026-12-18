@@ -685,7 +685,9 @@ function identidad25(club,division=3){
  const [primario,secundario]=club.c||['#F0D08C','#162232'];
  const generica=['','assets/v31/estadio-chico.jpg','assets/v31/estadio-medio.jpg','assets/v15/noche-europea.jpg'];
  const fondoEstadio=(lugar||typeof CANCHAS_ARTE!=='undefined'&&CANCHAS_ARTE[nombre])&&typeof arteCancha==='function'?arteCancha(club,3):generica[nivel];
- const predio=especial==='penarol'?'assets/escenario/aromos/ciudad.webp':especial?arteCantera(club):
+ // Reservar los planos aéreos y el acceso al complejo para vistas de contexto.
+ const aPie=['al-hilal','al-nassr','flamengo','inter-miami','juventus','la-galaxy'].includes(lugar?.id);
+ const predio=especial==='penarol'?'assets/escenario/aromos/ciudad.webp':(especial||aPie)?arteCantera(club):
     nivel===3?'assets/v30/entrenamiento.jpg':nivel===2?'assets/v31/ciudad-deportiva-media.jpg':arte25('encuentro-predio');
  const despacho=especial==='madrid'?arte25('bernabeu'):nivel===2?'assets/v31/oficina-media.jpg':arte25(nivel===3?'despacho-grande':'despacho-barrio');
  return {nombre,pais,nivel,estadio,sede,especial,primario,secundario,region,fondoEstadio,predio,despacho,
@@ -4670,7 +4672,7 @@ async function arteAromos25(id){
    ...['tecnico','grupo','replica',...(id.especial==='penarol'?[]:['grupo-tela','replica-tela'])]
      .map(n=>capaCampo25(ruta(n),true))
  ]);
- return {ciudad:campoCorto25(predio,id),dt,
+ return {fondo:predio.src,ciudad:campoCorto25(predio,id),dt,
    grupo:telas.length?vestirRonda25(grupo,telas[0],id):grupo,
    replica:telas.length?vestirRonda25(replica,telas[1],id):replica}
 }
@@ -4682,6 +4684,7 @@ function charlaAromos25(raiz,foto,arte,cantidad,audio,signal){
  if(!c)return;
  raiz.classList.add('pe-aromos');lienzo.className='pe-ronda25';foto.append(lienzo);
  lienzo.dataset.plantel=String(cantidad);lienzo.dataset.encuadre='lateral';
+ lienzo.dataset.predio=arte.fondo;
  const boton=document.createElement('button'),voz=document.createElement('p');
  boton.type='button';boton.className='pe-ensayo';voz.className='pe-voz';voz.setAttribute('aria-live','polite');
  raiz.append(voz,boton);
