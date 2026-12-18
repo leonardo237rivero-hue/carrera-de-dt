@@ -10,8 +10,9 @@ const preferencia='cdt-escenario-25d',reducido=matchMedia('(prefers-reduced-moti
 const {sin,cos,exp,min,max,abs,floor,PI}=Math,lim=u=>min(1,max(0,u));
 const curva=u=>lim(u)**2*(3-2*lim(u));
 const tr=(a,b,c)=>typeof t3==='function'?t3(a,b,c):a;
-let encendido=false,estilo,sesion,pendiente=null,version=0,activarSensor=false;
-try{encendido=localStorage.getItem(preferencia)==='1'}catch{}
+// El acceso normal arranca en 2.5D. Sólo una elección explícita lo desactiva.
+let encendido=true,estilo,sesion,pendiente=null,version=0,activarSensor=false;
+try{encendido=localStorage.getItem(preferencia)!=='0'}catch{}
 const desdeURL=new URLSearchParams(location.search).get('escenario');
 if(desdeURL==='0'||desdeURL==='1')encendido=desdeURL==='1';
 function ajustes(){

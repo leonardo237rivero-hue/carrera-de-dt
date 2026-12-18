@@ -247,7 +247,10 @@ async function main(){
      await p.screenshot({path:path.join(salida,archivo),quality:83,animations:'disabled'});
      archivos.push({archivo,pais:caso.pais,nombre:caso.nombre,nivel:caso.nivel,div:caso.div,paso:n});
    });
-   await p.goto(origen+'/index.html?escenario=1');
+   // Reproducir el acceso público sin parámetros ni preferencias previas.
+   await p.goto(origen+'/index.html');
+   await p.locator('.noche-portada[data-tunel] canvas.tunel25').waitFor({timeout:10000});
+   assert.equal(await p.locator('#e25-interruptor').getAttribute('aria-checked'),'true');
    return {p,usar:async d=>{
      caso=d;
      try{return await p.evaluate(recorrer,d)}

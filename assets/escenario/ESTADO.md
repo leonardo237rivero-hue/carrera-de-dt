@@ -1,3 +1,7 @@
+# v71.0.1 · Entrada normal en 2.5D
+
+El enlace principal abre el escenario por defecto. Se respeta el modo clásico elegido en Ajustes. El recorrido automatizado parte sin parámetros y comprueba el túnel. Las opciones ?escenario=0 y ?escenario=1 siguen disponibles para comparar.
+
 # v71.0.0 · Entrada y creación del DT
 
 El vestuario acompaña el retrato y los recuerdos. El estadio elegido se ve detrás de la libreta y el resumen. Se conserva el interruptor en Ajustes y el acceso con ?escenario=1. Se actualizó la caché y la compatibilidad de guardados para v71. Se probaron los seis pasos hasta ofertas en seis tamaños, con vuelta atrás y controles originales. Las indicaciones de renovación de la v70 de las notas anteriores ya están resueltas.

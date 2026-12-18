@@ -11,7 +11,7 @@ function aislar(){
  const fetchOriginal=window.fetch.bind(window);
  window.fetch=(url,...args)=>fetchOriginal(Object.hasOwn(audios,url)?audios[url]:url,...args);
  for(const k of ['localStorage','sessionStorage']){
-   const datos=new Map([['cdt-escenario-25d','1'],['cdt-v31-sueno','1']]);
+   const datos=new Map([['cdt-v31-sueno','1']]);
    Object.defineProperty(window,k,{value:{getItem:k=>datos.get(k)??null,setItem:(k,v)=>datos.set(k,String(v)),
     removeItem:k=>datos.delete(k),clear:()=>datos.clear(),key:i=>[...datos.keys()][i]??null,get length(){return datos.size}}});
  }
