@@ -27,7 +27,7 @@ const CLUBES_ARTE=[
 const ARTE_V161=["boca-juniors","river-plate","flamengo","corinthians","real-madrid","liverpool-fc","manchester-united","milan","juventus","bayern-munchen","borussia-dortmund","paris-saint-germain","marsella","inter-miami","la-galaxy","al-hilal","al-nassr"].flatMap(n=>['assets/v16.1/'+n+'.jpg','assets/v16.1/'+n+'-cantera.jpg']);
 const BANCO_Y_PREDIO=['chica','grande'].flatMap(tam=>
  ['inicio-tunel','inicio-tunel-vertical','pasto','tecnico','banco','lluvia','ayudante-banco','encuentro-predio','encuentro-ronda'].map(n=>'assets/escenario/'+tam+'/'+n+'.webp'))
- .concat(['ciudad','dt','giro','lado','espalda','chalecos','telas'].map(n=>'assets/escenario/aromos/'+n+'.webp'));
+ .concat(['ciudad','charla-tecnico','charla-grupo','charla-replica','charla-grupo-tela','charla-replica-tela'].map(n=>'assets/escenario/aromos/'+n+'.webp'));
 // Versión liviana de los interiores y efectos para la primera visita sin red.
 // Las láminas grandes quedan guardadas a medida que se usan.
 const ESCENAS_25D=[

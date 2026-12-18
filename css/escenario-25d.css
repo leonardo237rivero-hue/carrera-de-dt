@@ -183,6 +183,43 @@ body #app #s-partido.e25-activo>.controles-banco>button.e25-visor.e25-largo{font
  body #app #s-partido.e25-activo>.controles-banco>button.btn{top:77%;inset-block-start:77%;transform:translateY(-50%)}
 }
 
+/* Cartel bajo de chapa, con reloj central y dos postes junto al tejido. */
+body #app #s-partido.e25-activo.e25-formativas>.marcador-editorial{
+ height:calc(var(--e-ancho)*.35);box-sizing:border-box;
+ border:2px solid #353c3c;border-top-color:#b6b4a1;border-bottom-color:#151e20;
+ background:
+   linear-gradient(110deg,#ece0b81f,transparent 41%),
+   repeating-linear-gradient(0deg,#18242700 0 3px,#050c0f35 3px 4px),
+   linear-gradient(#243235,#0c1518);
+ box-shadow:0 1px 0 #070f14,0 4px 8px #07131f5c,inset 0 0 0 1px #88826e69;
+}
+body #app #s-partido.e25-activo.e25-formativas>.marcador-editorial:before{
+ inset:0 0 auto;height:24%;border-bottom:1px solid var(--e-club);
+ background:radial-gradient(circle at 3% 50%,#a9a896 1px,transparent 1.5px),
+ radial-gradient(circle at 97% 50%,#a9a896 1px,transparent 1.5px),#0f1618;
+}
+body #app #s-partido.e25-activo.e25-formativas>.marcador-editorial:after{
+ content:'';position:absolute;top:27%;left:34%;right:34%;bottom:4%;
+ background:linear-gradient(178deg,#03090a,#192628);box-shadow:0 1px #92856e9e,inset 0 1px 3px #000;
+ z-index:-1
+}
+#s-partido.e25-formativas .e25-sede{
+ top:0;display:grid;align-items:center;height:24%;color:#e9e3ce;font-size:clamp(9px,3.95cqw,13px);
+ letter-spacing:.07em;text-shadow:none;
+}
+#s-partido.e25-formativas .e25-sede-larga{font-size:clamp(8px,3.5cqw,12px);letter-spacing:.01em}
+body #app #s-partido.e25-formativas .marcador-club{
+ top:27%;height:68%;left:1%;width:32%;font-size:clamp(8.5px,3.94cqw,14px);gap:1cqw;letter-spacing:0;
+}
+body #app #s-partido.e25-formativas .marcador-club.visitante{left:67%}
+body #app #s-partido.e25-formativas .marcador-club span:not(.escudo){font-size:3.7cqw;letter-spacing:-.03em}
+#s-partido.e25-formativas .marcador-club .escudo{width:10cqw!important;height:11.5cqw!important}
+body #app #s-partido.e25-formativas #vvM{
+ top:32.5%;font-size:10.4cqw;color:#f0ebdc;text-shadow:0 1px #000;
+}
+body #app #s-partido.e25-formativas #vvMin{top:70%;font-size:5.3cqw;color:#ebe5d1}
+body #app #s-partido.e25-formativas>.controles-banco{filter:saturate(.62) drop-shadow(0 .6em .56em #090f0dbf)}
+
 /* Directiva · la respuesta sucede en la mesa, dentro de la escena. */
 html:has(body>.e25-sala),body:has(>.e25-sala){overflow:hidden;overscroll-behavior:none}
 body>.e25-sala{
@@ -1599,16 +1636,21 @@ body>.e25-banda{
  width:auto;height:auto;background:linear-gradient(0deg,#080a1099,transparent 43%,#05080e1a 88%,#070d148c)
 }
 .e25-expediente .e25-insignia-mesa{
- position:absolute;z-index:1;bottom:39%;right:4.3%;height:clamp(96px,21dvh,250px);width:auto;
- transform:translate(calc(1.78 * var(--ex)),calc(1.62 * var(--ey)));
- transition:transform .78s ease-out;filter:drop-shadow(3px 5px 6px #000a) brightness(.84);
+ position:absolute;z-index:1;bottom:29%;right:3%;height:clamp(92px,20dvh,245px);width:auto;
+ transform:translate(calc(1.8 * var(--ex)),calc(1.6 * var(--ey)));
+ transition:transform .75s ease-out;filter:drop-shadow(2px 3px 2px #060402b8) brightness(.85);
 }
-.e25-expediente[data-nivel="1"] .e25-insignia-mesa{height:16dvh;bottom:38%}
+.e25-expediente[data-nivel="1"] .e25-insignia-mesa{height:16dvh}
+#s-ofertas .e25-expediente.e25-oferta>.e25-escritorio{object-position:78% 64%}
+#s-ofertas .e25-expediente.e25-oferta[data-nivel="2"]>.e25-escritorio{
+ /* El despacho intermedio ya tiene una lámpara en la izquierda. */
+ width:138%;right:-7%;object-position:50% 64%
+}
+#s-ofertas .e25-expediente.e25-oferta>.e25-vidriera{object-position:70% 64%}
 #s-ofertas .e25-expediente>img.e25-cancha-ventana{
- top:0;right:8%;width:62%;height:56%;object-position:50% 58%;
+ top:-3%;right:-3%;width:106%;height:102%;object-position:55% 59%;
  transform:translate(calc(.62 * var(--ex)),calc(.58 * var(--ey)));
- mask-image:radial-gradient(ellipse 58% 57% at 53% 46%,black 53%,transparent 95%);
- filter:saturate(.75) brightness(.82);opacity:.8
+ filter:saturate(.85) brightness(1.06)
 }
 #s-ofertas .e25-expediente[data-nivel="2"] .e25-fondo{filter:saturate(.74) brightness(.94)}
 #s-ofertas .e25-expediente[data-nivel="1"] .e25-fondo{object-position:82% 50%}
@@ -1617,19 +1659,138 @@ body>.e25-banda{
  transform:rotate(-2deg);background:linear-gradient(90deg,var(--e25-local) 67%,var(--e25-detalle) 67%);
  box-shadow:0 1px 2px #0006
 }
-#s-ofertas .e25-expediente.e25-firma .e25-documento::after{left:29%;right:27%;bottom:17%;opacity:.52}
 .e25-idea .e25-club-idea .escudo{filter:drop-shadow(0 1px 4px #000a)}
 .e25-idea.e25-papel .e25-club-idea .escudo{filter:none}
 #s-identidad[data-e25-inicio] .e25-institucion span{text-wrap:balance}
-@media (max-aspect-ratio:1/1){
- #s-ofertas .e25-expediente .e25-insignia-mesa{bottom:auto;top:9%;height:16dvh;right:7%}
- #s-ofertas .e25-expediente>img.e25-cancha-ventana{height:45%;right:-10%;width:100%}
+@media (max-aspect-ratio:1/1),(max-width:720px),(max-height:550px){
+ #s-ofertas .e25-expediente .e25-insignia-mesa{display:none}
 }
-@media (max-width:560px){
- #s-ofertas .e25-expediente .e25-insignia-mesa{top:5.5%;height:11dvh;right:8%}
+@media (max-aspect-ratio:1/1),(max-width:720px) and (orientation:portrait){
+ #s-ofertas .e25-expediente>img.e25-cancha-ventana{height:78%}
 }
 @media(prefers-reduced-motion:reduce){
  #s-ofertas .e25-expediente .e25-insignia-mesa{transition:none}
+}
+
+/* Firma. La hoja y su botón nativo comparten el mismo encuadre.
+   La pestaña dorada aparece bajo la pluma, incluida en el área táctil. */
+body.noche-inmersiva #s-ofertas.on[data-e25-tramo=firma]{
+ --caja:min(40vw,630px);--ancho-papel:min(46vw,79dvh,730px);
+ --alto-papel:calc(.814 * var(--ancho-papel));--centro-papel:73%;
+ --y-papel:calc(46dvh - .5 * var(--alto-papel));
+}
+#s-ofertas.on[data-e25-tramo=firma] .e25-expediente.e25-firma{
+ background:#140f0d;inset:0;position:absolute;height:100%;width:100%;
+}
+#s-ofertas.on[data-e25-tramo=firma] .e25-expediente>img.e25-madera{
+ position:absolute;max-width:none;object-fit:fill;width:143%;height:337%;top:-224%;right:-9%;
+ filter:brightness(.7) saturate(.73);transform:translate(var(--ex),var(--ey));
+}
+#s-ofertas.on[data-e25-tramo=firma] .e25-expediente::before{
+ background:radial-gradient(ellipse at var(--centro-papel) 38dvh,#ffbe5b33,transparent 43%),
+   linear-gradient(90deg,#050a10fa 3%,#070b11e8 25%,#080b11b8 40%,transparent 72%);
+}
+#s-ofertas.on[data-e25-tramo=firma] .e25-expediente::after{
+ background:linear-gradient(#08080c7d,transparent 30%,transparent 72%,#090d13a3);
+ z-index:1
+}
+#s-ofertas.on[data-e25-tramo=firma] .e25-expediente.e25-firma .e25-documento{
+ width:var(--ancho-papel);top:var(--y-papel);right:auto;
+ left:calc(var(--centro-papel) - .5 * var(--ancho-papel));
+ filter:drop-shadow(-2px 6px 4px #000b) drop-shadow(7px 19px 18px #080403b8);
+ transform:translate(calc(.8 * var(--ex)),calc(.8 * var(--ey))) rotate(-5deg);
+ transition:filter .35s,transform .74s ease-out
+}
+#s-ofertas.on[data-e25-tramo=firma] .e25-expediente .e25-documento::after{
+ left:12%;right:auto;bottom:12%;width:12%;height:2px;opacity:.85;
+}
+#s-ofertas.on[data-e25-tramo=firma]>.acciones{position:static;transform:none;margin:0}
+body.recorrido-noche #app #s-ofertas.on[data-e25-tramo=firma] .acciones .btn.e25-rubrica{
+ position:absolute;z-index:2;top:var(--y-papel);
+ left:calc(var(--centro-papel) - .5 * var(--ancho-papel));
+ width:var(--ancho-papel);height:calc(var(--alto-papel) + 56px);
+ border:none!important;margin:0;padding:0;display:block;
+ background:none!important;box-shadow:none;transform:none;
+}
+body.recorrido-noche #app #s-ofertas .btn.e25-rubrica span{
+ position:absolute;bottom:0;left:50%;transform:translateX(-50%);
+ display:flex;align-items:center;gap:12px;min-height:44px;
+ font-size:clamp(17px,1.55vw,23px);font-weight:500;color:#f7d996;
+ text-shadow:0 2px 6px #000,0 1px 3px #000;white-space:nowrap;
+}
+#s-ofertas .e25-rubrica span::before{
+ content:'';display:block;width:10px;height:10px;border-radius:50%;border:1px solid #e7c178;
+ background:#17100854;box-shadow:0 0 0 4px #100a0655
+}
+#s-ofertas .e25-rubrica:is(:focus-visible,:hover) span::before{
+ background:#ffdf91;box-shadow:0 0 16px #ffb62e
+}
+#s-ofertas.on[data-e25-tramo=firma]:has(.e25-rubrica:is(:focus-visible,:hover)) .e25-expediente.e25-firma .e25-documento{
+ transform:translate(calc(.8 * var(--ex)),calc(.8 * var(--ey))) rotate(-4deg) scale(1.012);
+ filter:drop-shadow(-2px 9px 6px #000b) drop-shadow(6px 21px 19px #080403cf) brightness(1.05);
+}
+#s-ofertas.on[data-e25-tramo=firma]>.acciones .btn.sec{margin-left:-16px}
+#s-ofertas.on[data-e25-tramo=firma] .e25-condiciones{
+ border:0;border-top:1px solid #c6ad7352;border-radius:0;background:none;padding:0;
+ margin:1.2dvh 0 0;width:100%;color:#ede3d1
+}
+#s-ofertas.on[data-e25-tramo=firma] .e25-condiciones>summary{padding:13px 0;color:#e0c486;cursor:pointer;min-height:44px}
+#s-ofertas.on[data-e25-tramo=firma] .e25-condiciones>summary>.etq{display:inline;margin:0;color:inherit;font-size:12px;letter-spacing:.1em}
+#s-ofertas.on[data-e25-tramo=firma] .e25-condiciones .v52-recibe{margin:12px 0 4px;padding:0;border:0}
+#s-ofertas.on[data-e25-tramo=firma] .e25-condiciones .v52-cols{grid-template-columns:minmax(0,1fr)}
+#s-ofertas.on[data-e25-tramo=firma] .e25-condiciones .v52-encaje{margin-top:0}
+#s-ofertas.on[data-e25-tramo=firma] .e25-condiciones>p{font-size:14px;margin:6px 0 12px}
+@media (max-aspect-ratio:1/1){
+ body.noche-inmersiva #s-ofertas.on[data-e25-tramo=firma]{
+   --caja:100%;--centro-papel:50%;--ancho-papel:min(76vw,34dvh,430px);
+   --y-papel:max(23px,env(safe-area-inset-top));
+   padding-top:calc(var(--y-papel) + var(--alto-papel) + 72px)
+ }
+ #s-ofertas.on[data-e25-tramo=firma] .e25-expediente::before{
+   background:radial-gradient(ellipse at 50% 14dvh,#f7b05c38,transparent 30%),
+    linear-gradient(180deg,transparent 18dvh,#0a0d13d9 36dvh,#080e16 62dvh)
+ }
+ #s-ofertas.on[data-e25-tramo=firma] .e25-expediente::after{background:none}
+ #s-ofertas.on[data-e25-tramo=firma]>.acciones .btn.sec{margin-left:-10px}
+}
+@media(max-height:550px) and (orientation:landscape){
+ body.noche-inmersiva #s-ofertas.on[data-e25-tramo=firma]{
+   --caja:44vw;--centro-papel:73%;--ancho-papel:min(41vw,74dvh);padding-block:18px
+ }
+ #s-ofertas.on[data-e25-tramo=firma] .bc-nombre{font-size:23px}
+ #s-ofertas.on[data-e25-tramo=firma] .bc-escudo :is(.escudo,img,svg){width:40px!important;height:48px!important}
+ #s-ofertas.on[data-e25-tramo=firma]>.v30-sello{margin-bottom:3px;font-size:11px}
+ #s-ofertas.on[data-e25-tramo=firma]>h3{font-size:19px}
+ #s-ofertas.on[data-e25-tramo=firma]>p{font-size:14px}
+}
+@media(min-width:600px) and (max-aspect-ratio:1/1){
+ body.noche-inmersiva #s-ofertas.on[data-e25-tramo=firma]{
+   --ancho-papel:min(73vw,48dvh,560px);--y-papel:max(4.5dvh,env(safe-area-inset-top))
+ }
+}
+@media(max-height:675px) and (orientation:portrait){
+ body.noche-inmersiva #s-ofertas.on[data-e25-tramo=firma]{
+   --ancho-papel:min(72vw,31dvh);--y-papel:max(15px,env(safe-area-inset-top));
+   padding-top:calc(var(--y-papel) + var(--alto-papel) + 63px)
+ }
+ #s-ofertas.on[data-e25-tramo=firma] .bc-nombre{font-size:21px}
+ #s-ofertas.on[data-e25-tramo=firma] .bc-escudo :is(.escudo,img,svg){width:38px!important;height:44px!important}
+ #s-ofertas.on[data-e25-tramo=firma]>.v30-sello{font-size:12px;margin-bottom:2px}
+ #s-ofertas.on[data-e25-tramo=firma]>.e25-ubicacion{margin-block:2px 5px}
+ #s-ofertas.on[data-e25-tramo=firma]>.e25-condiciones{margin-top:2px}
+ #s-ofertas.on[data-e25-tramo=firma]>h3{font-size:18px}
+ #s-ofertas.on[data-e25-tramo=firma]>p{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){
+ #s-ofertas.on[data-e25-tramo=firma]:has(.e25-rubrica:is(:focus-visible,:hover)) .e25-expediente.e25-firma .e25-documento{
+   transform:rotate(-5deg)
+ }
+}
+@media(prefers-reduced-motion:no-preference){
+ #s-ofertas.on[data-e25-tramo=firma] .e25-documento .e25-cubierta{
+   animation:e25-apoya .7s cubic-bezier(.18,.7,.3,1) both
+ }
+ @keyframes e25-apoya{from{filter:brightness(.68)}to{filter:brightness(1)}}
 }
 
 /* Entrevista. Nombre del equipo y sede pueden ocupar dos líneas en móvil. */
@@ -1651,6 +1812,14 @@ body>.e25-banda{
  .e25-sala .e25-pregunta .e25-firma{font-size:10.5px;letter-spacing:.065em}
 }
 /* El final anticipado de la entrevista guarda el último plano del directivo. */
+.e25-sala:not([data-casa=madrid]):is([data-fase=gesto],[data-fase=reaccion]) .e25-opciones{
+ opacity:0;pointer-events:none
+}
+@media(prefers-reduced-motion:no-preference){
+ .e25-sala:not([data-casa=madrid]):is([data-fase=gesto],[data-fase=reaccion]) .e25-opciones{
+   transition:opacity .16s ease-out
+ }
+}
 #s-ofertas.on .v34-corte:has(.e25-despedida){
  position:fixed;inset:0;z-index:12;overflow:auto;isolation:isolate;
  display:flex;flex-direction:column;justify-content:safe center;align-items:flex-start;

@@ -1,3 +1,15 @@
+# Primera charla a la altura de los jugadores · Lista para revisión
+
+18 de diciembre de 2026 · Activar Escenario 2.5D en Ajustes o con `?escenario=1`.
+
+La cámara se mete a un costado de la ronda. Se ve una parte del plantel en distintos planos. El DT gesticula según el tono y escucha la réplica del capitán. Hay seis poses del técnico y dos dibujos del grupo. Los jugadores ficticios representan al plantel. La ropa toma los colores del club y el fondo depende del predio. El encuadre es compartido por los 89 clubes.
+
+La oferta y la entrevista usan el despacho. La firma se hace sobre el contrato. En formativas se ajustaron la cancha, el alambrado y el marcador y se quitaron las bengalas. Cambios de presentación sin modificar el plantel, la simulación ni el guardado.
+
+Pasaron los nueve verificadores, cinco pruebas sin red y seis comparaciones de resultados con y sin el interruptor en tablet y celular. El recorrido automático completó 3382 vistas de 89 clubes en Primera, Sub-19, Quinta y Séptima sin incidencias. Ver 245 capturas en la [galería local](revision/muestra-88/recorrido.html). Al publicar, renovar la versión del caché para que llegue el arte nuevo a quienes ya tienen la v70.
+
+---
+
 # Escenario 2.5D · Todos los clubes · Lista para revisión
 
 Entrega sobre la v70 publicada. La versión queda en manos de Claude al integrar. Activar en Ajustes → Escenario 2.5D o con `?escenario=1`. Para comparar se puede usar `?escenario=0`. El trabajo está limitado a presentación, recursos, caché y pruebas. No se modificaron los archivos vNN, el guardado, los criterios de respuesta ni la simulación.
