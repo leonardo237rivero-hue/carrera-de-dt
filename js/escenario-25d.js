@@ -1268,11 +1268,11 @@ function oficina25(o){
  const props=formal?['folio','magnetica','cafe']:['carpeta','pizarrita','taza'];
  // El coordinador de la cantera y el presidente de Primera comparten
  // la identidad del club. La elección del reparto no consume azar del juego.
- const local={river:false,nacional:true,boca:true,penarol:false,barcelona:true}[especial];
+ const propio=['boca','river','barcelona','penarol'].includes(especial);
  let reparto=nivel+(region==='plata'?1:region==='espana'?2:0);
  for(const letra of club.n)reparto=(reparto*31+letra.codePointAt(0))>>>0;
- const traje=local??(((reparto>>>3)&1)===1);
- const presidente=traje?'presidencia':'presidente';
+ const traje=especial==='nacional'||((reparto>>>3)&1)===1;
+ const presidente=propio?'directiva-'+especial:traje?'presidencia':'presidente';
  const asesor=!madrid&&nivel>1&&(o.div<3||especial==='boca'||especial==='barcelona'||region==='resto'&&nivel===3);
  return {...identidad,club,madrid,carbonero,casa,destino,formal,props,presidente,asesor,
    division:typeof DIVISIONES!=='undefined'&&DIVISIONES[o.div]?tDiv(DIVISIONES[o.div].n):''};
@@ -1624,7 +1624,7 @@ function mesaBernabeu25(sala,arte,g){
        // exteriores son opcionales, también con el juego sin conexión.
        if(id.nivel===3)capas.push(leer('sala'));
        else capas.push(leer('despacho',id.despacho).catch(()=>leer('despacho',arte25('despacho-barrio',tam))));
-       if(id.nivel>1)capas.push(leer('exterior',id.formativas?id.predio:id.carbonero?arte25('pasto',tam):id.fondoEstadio)
+       if(id.nivel>1)capas.push(leer('exterior',id.formativas?id.predio:id.fondoEstadio)
          .catch(()=>leer('exterior',arte25('ventana',tam))));
      }
      await Promise.all(capas);
@@ -1694,6 +1694,31 @@ function mesaBernabeu25(sala,arte,g){
        [base?'¿Qué les pedís a los gurises?':'¿Qué le prometés al hincha?', 'Decime una cosa que podamos medir a fin de año.'],
        ['¿Por qué vos para Peñarol?']
      ],
+     'Boca Juniors':[
+       base?['¿Cómo jugarían los pibes?', 'En Boca Predio ya se imaginan el debut en la Bombonera.']:
+         ['¿Cómo jugaría tu Boca?', 'En la Bombonera te van a pedir que vayas al frente. ¿Cómo?'],
+       [base?'¿Qué trabajarías en la cantera?':'¿Cómo llegás al debut?', 'Tenés seis semanas en Boca Predio.'],
+       [base?'¿Qué les exigís a los pibes?':'¿Qué le prometés al hincha de Boca?', 'A fin de año te lo vamos a preguntar de nuevo.'],
+       ['¿Por qué vos para Boca?']
+     ],
+     'River Plate':[
+       [base?'¿Qué River querés formar?':'¿Cómo jugaría tu River?',base?'La idea tiene que verse desde las inferiores.':'Empatamos de local y el rival se encierra. ¿Qué equipo querés ver?'],
+       [base?'¿Qué enseñás primero?':'¿Por dónde arrancás en River Camp?', 'Tenés seis semanas antes de empezar a competir.'],
+       [base?'¿Cómo medimos si crecieron?':'¿Qué nos asegurás a fin de año?', 'Dejemos un objetivo por escrito.'],
+       ['¿Por qué te elegimos para River?']
+     ],
+     'Barcelona':[
+       [base?'¿Qué fútbol enseñarías en La Masia?':'¿Cómo jugaría tu Barça?',base?'Mañana te toca dirigir la primera sesión.':'El Camp Nou quiere reconocer al equipo desde la primera jugada.'],
+       [base?'¿Qué trabajas con el grupo?':'¿Qué priorizas en la pretemporada?', 'Tienes seis semanas en la Ciutat Esportiva.'],
+       [base?'¿Qué les pides a los chicos?':'¿A qué te comprometes con el socio?', 'Concretemos un objetivo para esta temporada.'],
+       ['¿Por qué darte el banquillo del Barça?']
+     ],
+     'Nacional':[
+       [base?'¿Cómo jugarían tus gurises?':'¿Cómo jugaría tu Nacional?',base?'En Los Céspedes los miran pensando en Primera.':'La gente del Parque quiere verse reflejada en el equipo.'],
+       [base?'¿Qué les enseñás primero?':'¿Qué trabajás en Los Céspedes?', 'Tenés seis semanas antes del debut.'],
+       [base?'¿Qué esperás de esta generación?':'¿Qué le prometés al socio tricolor?', 'Dejemos una meta para fin de año.'],
+       ['¿Por qué vos para Nacional?']
+     ],
      'Rampla Juniors':[
        ['¿Cómo jugaría tu Rampla?'],
        base?['¿Qué hacés con los gurises?', 'Tenés seis semanas con chicos de 16 y 17 años.']:
@@ -1710,6 +1735,7 @@ function mesaBernabeu25(sala,arte,g){
    sala.className='e25-sala e25-frente';
    marcarClub25(sala,id);
    Object.assign(sala.dataset,{equipo:id.nombre,region:id.region,
+     exterior:id.madrid?arte['mesa-bernabeu'].src:arte.exterior?.src||'',
      directivo:id.madrid?'mesa-respuesta':id.presidente,division:id.division});
    sala.setAttribute('role','dialog');sala.setAttribute('aria-modal','true');
    sala.setAttribute('aria-labelledby','e25-pregunta');sala.tabIndex=-1;
@@ -1794,7 +1820,7 @@ function mesaBernabeu25(sala,arte,g){
      g.save();
      g.translate(izq+x*.43,y*.4-b*.016);
      if(grande){
-       g.drawImage(arte.exterior,-x*.23-a*.014,-y*.19-b*.032,a*1.028,b*(id.carbonero?1.19:1.05));
+       g.drawImage(arte.exterior,-x*.23-a*.014,-y*.19-b*.032,a*1.028,b*1.05);
      }else if(media){
        g.drawImage(arte.despacho,-a*.062,-b*.036,a*1.12,b*1.27);
      }else{
@@ -1869,7 +1895,7 @@ function mesaBernabeu25(sala,arte,g){
      }
      despacho(x,y,t,a,b,izq);
      const base=mesaY+h*.047+y*.77;
-     const traje=id.presidente==='presidencia';
+     const traje=id.presidente!=='presidente';
      const altoP=min(h*(compacto?.345:vertical?.399:traje?.425:.393),w*(traje?.626:.437))*(1+foco*.038);
      const anchoP=altoP*(traje?1:896/625);
      const posP=w*(compacto?.625:vertical?.61:arte.dirigente?.608:.641)+x*.68;

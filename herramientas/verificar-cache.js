@@ -18,7 +18,8 @@ for(const tam of ['chica','grande']){
 const rostros=fs.readdirSync(path.join(root,'assets/escenario/rostros')).filter(n=>n.endsWith('.webp'));
 // La versión pequeña también cubre una primera entrada sin red desde escritorio.
 for(const n of ['ayudante-cuaderno','ayudante-lapiz','bernabeu','mesa-bernabeu','mesa-vertical','mesa-dt','mesa-respuesta',
- 'inicio-vestuario','inicio-edades','inicio-memorias','presidente','presidencia','dirigente','contraplano',
+ 'inicio-vestuario','inicio-edades','inicio-memorias','presidente','directiva-boca','directiva-river','directiva-barcelona','directiva-penarol',
+ 'presidencia','dirigente','contraplano',
  'despacho-barrio','despacho-grande','mesa','sala','ventana','cafe','carpeta','taza','pizarrita','folio',
  'magnetica','contrato','flash','fuego','humo','papeles','banco','tecnico','lluvia','grito','vidrio','cielo','radio','tablero']){
  const url='assets/escenario/chica/'+n+'.webp';

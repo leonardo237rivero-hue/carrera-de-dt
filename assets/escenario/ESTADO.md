@@ -1,3 +1,13 @@
+# Directivas y estadios · Lista para revisión
+
+Cuatro dirigentes ficticios exclusivos para Boca, River, Barcelona y Peñarol. Se suman a la mesa propia del Real Madrid y al directivo de traje y anteojos de Nacional, también empleado en otros clubes. Los seis tienen rostros distintos entre sí. Se mantienen los nombres de ficción del juego y se comparten los asesores. En español los seis tienen preguntas propias según la categoría. Las decisiones y consecuencias siguen en los botones originales.
+
+La ventana de Peñarol ahora usa el Campeón del Siglo del catálogo. La prueba revisa la imagen del estadio de Primera en los despachos con ventanal y sede propia. Madrid mantiene la sala del Bernabéu pintada. Los despachos de menor nivel y los clubes sin vista individual siguen usando escenarios por tamaño.
+
+Para publicar, actualizar la versión del caché en la integración. Las cuatro hojas directiva-*.webp se incluyen en chica y grande, con precarga de las chicas. Para probar localmente abrir [el selector](revision/clubes.html) y elegir Entrevista.
+
+---
+
 # Todos los clubes · Lista para revisión
 
 El selector de prueba permite elegir cualquiera de los 89 clubes, la división y la pantalla inicial. Generar con `node herramientas/probar-clubes.js` y abrir [Probar clubes](revision/clubes.html). Usar «Cambiar club» para repetir. Trabaja sobre una copia local de index con los recursos reales, datos efímeros y sin registrar el servicio de caché. No forma parte del menú publicado. Regenerar al actualizar el juego.

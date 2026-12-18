@@ -37,7 +37,8 @@ const ESCENAS_25D=[
  'dt-explica','flash','folio','fuego','grito',
  'humo','inicio-edades','inicio-memorias','inicio-vestuario','magnetica',
  'mesa-bernabeu','mesa-dt','mesa-respuesta','mesa-vertical','mesa',
- 'papeles','pizarrita','presidencia','presidente','radio',
+ 'papeles','pizarrita','directiva-boca','directiva-river','directiva-barcelona','directiva-penarol',
+ 'presidencia','presidente','radio',
  'sala','tablero','taza','ventana','vidrio'
 ].map(n=>'assets/escenario/chica/'+n+'.webp').concat(
  'assets/v30/entrenamiento.jpg','assets/v31/ciudad-deportiva-media.jpg',

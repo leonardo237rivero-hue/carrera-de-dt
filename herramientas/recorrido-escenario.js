@@ -97,6 +97,12 @@ async function recorrer({nombre,pais,div,inicio,fotos}){
  },()=>q(oferta)?.dataset.club===nombre,()=>expediente('oferta'));
  await abrir('entrevista',()=>enviarCV(0),()=>q('.e25-sala[data-fase="elegir"]'),()=>{
    validarClub(q('.e25-sala'));plano(q('.e25-sala canvas'));nombreIgual('.e25-club strong');
+   const sala=q('.e25-sala').dataset;
+   const titular={'Boca Juniors':'directiva-boca','River Plate':'directiva-river','Peñarol':'directiva-penarol',
+     'Barcelona':'directiva-barcelona','Nacional':'presidencia','Real Madrid':'mesa-respuesta'}[nombre];
+   if(titular)asegurar(sala.directivo===titular,'Directivo incorrecto para '+nombre);
+   if(div===3&&LUGARES_CLUB[nombre]&&nombre!=='Real Madrid'&&Number(sala.nivel)>1)
+     asegurar(sala.exterior===new URL(arteCancha(club,3),document.baseURI).href,'Vista del estadio incorrecta para '+nombre);
    asegurar(todos('.e25-objeto').filter(visible).length===3,'Faltan objetos para responder');
  });
  const estilo=adnClub(club).id==='pragmatico'?'contra':'protagonista';
