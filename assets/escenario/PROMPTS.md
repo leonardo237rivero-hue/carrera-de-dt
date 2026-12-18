@@ -1,5 +1,23 @@
 # Óleo de estadio · Decisiones
 
+## Clubes y formativas · 17 de diciembre de 2026
+
+### Cuerpo técnico
+
+Generación con la herramienta de imágenes integrada. Referencia de luz, encuadre y gestos en `assets/escenario/chica/ayudante-banco.webp`. Se hizo una lámina transparente con dos personas ficticias y cuatro dibujos por persona. La fila superior alimenta `ayudante-cuaderno.webp` y la inferior `ayudante-lapiz.webp`. Se guardaron en `chica` (600 × 600) y `grande` (888 × 888), dos columnas y dos filas para los mismos cuatro momentos del ayudante anterior.
+
+One production animation sprite atlas with transparent background, wide landscape ratio 2:1. EXACTLY four columns by two rows, eight separate waist-up cutouts on a perfectly equal invisible grid. Each frame is square. Use the supplied image solely as a style, framing and acting reference from this original football manager game. Paint TWO NEW and clearly different fictional assistant coaches. Neither person may resemble any real public figure. No curly hair or glasses as in the reference. Only two identities, the same man repeated four times in each row. Natural anatomy, detailed credible portraiture, restrained hand-painted oil on canvas, expressive textured brushwork, dark navy technical rain jackets, warm golden backlight from screen left catching hair and knuckles, quiet cool fill on faces. Sophisticated football at night. No text, logos, borders, scenery, ground or shadows outside the figures.
+TOP ROW (four poses of ONE man): 51 year old Spanish assistant coach with dense swept back silver hair, broad angular cheekbones, heavy straight nose, short cropped grey sideburns, clean shaven, olive skin, zipped-up dark blue rain jacket with a tall stand collar. Quiet gravitas.
+BOTTOM ROW (four poses of a SECOND man): 39 year old assistant coach with dark brown skin, very short neat black fade and gently coiled hair on top, close trimmed beard and mustache, narrow expressive brown eyes, dark graphite weatherproof high collar jacket with a muted cool gray hood. Sleek athletic presence.
+Repeat the same four action beats left to right in BOTH rows. All eight look intently to the viewer’s RIGHT, never at the viewer. Column 1: watch the field, lips closed, holding yellow pencil at chest level. Column 2: starting to speak, raising the pencil near chin. Column 3: urgently giving advice, reaching forward and pointing towards the viewer's right with pencil in hand. Column 4: leans forward watching closely, pencil lowered. Clear differences between poses of each man. Hands fully readable. Each figure fills its own square with the waist cut off precisely on the bottom edge of its cell, a small air gap above hair, no hands or elbows crossing cells. Precisely aligned eye heights and scale across all eight drawings. Transparent alpha in all gaps, no decorative elements.
+
+### Composición y reutilización
+
+- Los despachos combinan las ilustraciones del juego, el ventanal, la mesa y el banderín. Se recuperaron las figuras ficticias `presidencia.webp` y `dirigente.webp` del material de la entrevista. No se usó la figura retirada de `encuentro-referente.webp`.
+- `aromos/telas.webp` es una máscara generada por código. Contiene dos columnas, una para la camiseta y otra para los vivos y chalecos. Cada fila se corresponde con un atlas de `lado`, `espalda` y `chalecos`, respectivamente. El lienzo aplica el tinte una sola vez por charla. Peñarol conserva su indumentaria original.
+- Los seis predios destacados se componen a partir de `aromos/ciudad.webp` y de las vistas que ya existían en `v15.1` y `v16.1`. El resto usa los espacios compartidos de `v30`, `v31` y `escenario`. No se generaron fondos por club.
+- El [escudo oficial del Real Betis](https://www.realbetisbalompie.es/media/img/graphics/new_logos/logo_shield.svg) proviene de la [web del club](https://www.realbetisbalompie.es/). Se exportó a `escudos/real-betis.png` con transparencia, sin redibujarlo. Los demás escudos ya estaban en el juego.
+
 ## Ciudad Deportiva · 17 de diciembre de 2026
 
 Primer entrenamiento del plantel principal de Peñarol. La ubicación y los rasgos de la tribuna parten de [la primera práctica del plantel en la Ciudad Deportiva](https://www.montevideo.com.uy/Deportes/El-plantel-de-Penarol-entreno-por-primera-vez-en-la-flamante-ciudad-deportiva-uc855436) y de la [vista de referencia del predio](https://imagenes.montevideo.com.uy/imgnoticias/202305/_W933_80/844612.jpg). Se tomó como referencia pictórica del proyecto `assets/v15.1/penarol-cantera.jpg`. La luz, el encuadre y la distancia hasta la tribuna son decisiones de arte. Todos los personajes de la charla son ficticios.

@@ -9,22 +9,54 @@ const NUCLEO=['./','index.html','manifest.webmanifest','css/estilos.css','css/di
 const ARTE_V14=["sala.jpg","practica.jpg","diario.jpg","llamada.jpg","dt-joven.jpg","dt-medio.jpg","dt-maduro.jpg","dt-veterano.jpg","sala-grande.jpg","practica-ronda.jpg","prensa.jpg","vestuario-plantel.jpg","cierre-vestuario.jpg","festejo.jpg","revelacion.jpg"].map(n=>'assets/v14/'+n);
 const ARTE_V15=['penarol','nacional','boca','river','racing','noche-europea'].map(n=>'assets/v15/'+n+'.jpg').concat(['assets/audio/tribuna-cantos.mp3','assets/audio/tribuna-gol.mp3']);
 const ARTE_V151=['penarol','nacional','barcelona','penarol-cantera','nacional-cantera','barcelona-cantera'].map(n=>'assets/v15.1/'+n+'.jpg');
-const CLUBES_ARTE=["penarol","nacional","boca-juniors","river-plate","flamengo","corinthians","barcelona","real-madrid","liverpool-fc","manchester-united","milan","juventus","bayern-munchen","borussia-dortmund","paris-saint-germain","marsella","inter-miami","la-galaxy","al-hilal","al-nassr"];
+const CLUBES_ARTE=[
+ 'al-ahli','al-ettifaq','al-hilal','al-ittihad','al-nassr','al-shabab','argentinos-juniors',
+ 'arsenal','aston-villa','atalanta','athletic-club','atlanta-united','atletico-de-madrid','atletico-mineiro',
+ 'bahia','barcelona','bayer-leverkusen','bayern-munchen','boca-juniors','borussia-dortmund','boston-river',
+ 'botafogo','cerro-largo','cerro','chelsea','columbus-crew','corinthians','cruzeiro',
+ 'danubio','defensor-sporting','eintracht-frankfurt','estudiantes','fiorentina','flamengo','fluminense',
+ 'gremio','huracan','independiente','inter-miami','inter','internacional','juventus',
+ 'la-galaxy','lafc','lanus','lazio','lille','liverpool-fc','liverpool',
+ 'lyon','manchester-city','manchester-united','marsella','milan','monaco','montevideo-wanderers',
+ 'nacional','napoli','newcastle','newell-s-old-boys','niza','palmeiras','paris-saint-germain',
+ 'penarol','platense','plaza-colonia','progreso','racing-club','racing-de-montevideo','rampla-juniors',
+ 'rb-leipzig','real-betis','real-madrid','real-sociedad','river-plate-de-montevideo','river-plate','roma',
+ 'rosario-central','san-lorenzo','sao-paulo','seattle-sounders','sevilla','stuttgart','talleres',
+ 'tottenham','valencia','vasco-da-gama','velez-sarsfield','villarreal'
+];
 const ARTE_V161=["boca-juniors","river-plate","flamengo","corinthians","real-madrid","liverpool-fc","manchester-united","milan","juventus","bayern-munchen","borussia-dortmund","paris-saint-germain","marsella","inter-miami","la-galaxy","al-hilal","al-nassr"].flatMap(n=>['assets/v16.1/'+n+'.jpg','assets/v16.1/'+n+'-cantera.jpg']);
 const BANCO_Y_PREDIO=['chica','grande'].flatMap(tam=>
  ['inicio-tunel','inicio-tunel-vertical','pasto','tecnico','banco','lluvia','ayudante-banco','encuentro-predio','encuentro-ronda'].map(n=>'assets/escenario/'+tam+'/'+n+'.webp'))
- .concat(['ciudad','dt','giro','lado','espalda','chalecos'].map(n=>'assets/escenario/aromos/'+n+'.webp'));
+ .concat(['ciudad','dt','giro','lado','espalda','chalecos','telas'].map(n=>'assets/escenario/aromos/'+n+'.webp'));
+// Versión liviana de los interiores y efectos para la primera visita sin red.
+// Las láminas grandes quedan guardadas a medida que se usan.
+const ESCENAS_25D=[
+ 'ayudante-cuaderno','ayudante-lapiz',
+ 'bernabeu','cafe','carpeta','cielo','contraplano',
+ 'contrato','despacho-barrio','despacho-grande','dirigente','dt-compite',
+ 'dt-explica','flash','folio','fuego','grito',
+ 'humo','inicio-edades','inicio-memorias','inicio-vestuario','magnetica',
+ 'mesa-bernabeu','mesa-dt','mesa-respuesta','mesa-vertical','mesa',
+ 'papeles','pizarrita','presidencia','presidente','radio',
+ 'sala','tablero','taza','ventana','vidrio'
+].map(n=>'assets/escenario/chica/'+n+'.webp').concat(
+ 'assets/v30/entrenamiento.jpg','assets/v31/ciudad-deportiva-media.jpg',
+ 'assets/v31/oficina-media.jpg','assets/v31/estadio-medio.jpg','assets/v31/estadio-chico.jpg');
 const ROSTROS=['aguerre','britos','cabrera','hernandez','olivera','pezzella']
  .concat([1,2,3,4,5,6].flatMap(i=>['joven','adulto','veterano'].map(edad=>'base-'+i+'-'+edad)))
  .map(n=>'assets/escenario/rostros/'+n+'.webp');
 // El juego usa los escudos 2D; modelos y renders anteriores quedan archivados fuera del precache.
-const PRECACHE=NUCLEO.concat('js/portada-noche.js','css/portada-noche.css','js/recorrido-noche.js','css/recorrido-noche.css','js/escenario-25d.js','css/escenario-25d.css','assets/escenario/chica/idea-mirada.webp','assets/escenario/chica/idea-cuaderno.webp','assets/escenario/grande/idea-mirada.webp','assets/escenario/grande/idea-cuaderno.webp','assets/escenario/letras/Barlow-Regular.ttf','assets/escenario/letras/Barlow-Medium.ttf','assets/escenario/letras/newsreader.ttf','js/v33.js','js/v34.js','js/v35.js','js/v36.js','js/v37.js','js/v38.js','js/v40.js','js/v41.js','js/v42.js','js/v43.js','js/v44.js','js/v46.js','js/v48.js','js/v49.js','js/v51.js','js/v52.js','js/v53.js','js/v56.js','js/v58.js','js/v59.js','js/v61.js','js/v62.js','js/v63.js','js/v64.js','js/v65.js','js/v66.js','js/v67.js','js/v68.js','js/v69.js','js/v70.js','assets/v32/portada-noche.jpg','assets/v32/cesped-corto-a.webp','assets/v32/historieta-tensiones.webp','assets/v32/medios/as.svg','assets/v32/medios/marca.svg','assets/v32/medios/el-pais.svg','assets/v32/medios/chiringuito.webp','assets/v32/medios/f90.webp','assets/v32/medios/espectador.webp','assets/v32/medios/observador.webp','assets/v32/medios/athletic.webp','assets/v32/medios/bild.webp','assets/v32/medios/corriere.webp','assets/v32/medios/donos.webp','assets/v32/medios/doppelpass.webp','assets/v32/medios/equipe.webp','assets/v32/medios/espnfc.webp','assets/v32/medios/gazzetta.webp','assets/v32/medios/kicker.webp','assets/v32/medios/lance.webp','assets/v32/medios/riyadiyah.webp','assets/v32/medios/skysport24.webp','assets/v32/medios/ssc.webp','assets/v32/medios/thmanyah.webp','assets/v32/medios/sun.webp','assets/v32/medios/talksport.webp','assets/v32/medios/times.webp','assets/v30/ofertas.jpg','assets/v30/entrevista-grande.jpg','assets/v31/firma-contrato.jpg','assets/v31/llegada-plantel.jpg').map(p=>/\.(js|css)$/.test(p)?p+'?v=70.0.0':p).concat(BANCO_Y_PREDIO,ROSTROS,ARTE_V14,ARTE_V15,ARTE_V151,ARTE_V161,CLUBES_ARTE.map(n=>'escudos/'+n+'.png'));
+const PRECACHE=NUCLEO.concat('js/portada-noche.js','css/portada-noche.css','js/recorrido-noche.js','css/recorrido-noche.css','js/escenario-25d.js','css/escenario-25d.css','assets/escenario/chica/idea-mirada.webp','assets/escenario/chica/idea-cuaderno.webp','assets/escenario/grande/idea-mirada.webp','assets/escenario/grande/idea-cuaderno.webp','assets/escenario/letras/Barlow-Regular.ttf','assets/escenario/letras/Barlow-Medium.ttf','assets/escenario/letras/newsreader.ttf','js/v33.js','js/v34.js','js/v35.js','js/v36.js','js/v37.js','js/v38.js','js/v40.js','js/v41.js','js/v42.js','js/v43.js','js/v44.js','js/v46.js','js/v48.js','js/v49.js','js/v51.js','js/v52.js','js/v53.js','js/v56.js','js/v58.js','js/v59.js','js/v61.js','js/v62.js','js/v63.js','js/v64.js','js/v65.js','js/v66.js','js/v67.js','js/v68.js','js/v69.js','js/v70.js','assets/v32/portada-noche.jpg','assets/v32/cesped-corto-a.webp','assets/v32/historieta-tensiones.webp','assets/v32/medios/as.svg','assets/v32/medios/marca.svg','assets/v32/medios/el-pais.svg','assets/v32/medios/chiringuito.webp','assets/v32/medios/f90.webp','assets/v32/medios/espectador.webp','assets/v32/medios/observador.webp','assets/v32/medios/athletic.webp','assets/v32/medios/bild.webp','assets/v32/medios/corriere.webp','assets/v32/medios/donos.webp','assets/v32/medios/doppelpass.webp','assets/v32/medios/equipe.webp','assets/v32/medios/espnfc.webp','assets/v32/medios/gazzetta.webp','assets/v32/medios/kicker.webp','assets/v32/medios/lance.webp','assets/v32/medios/riyadiyah.webp','assets/v32/medios/skysport24.webp','assets/v32/medios/ssc.webp','assets/v32/medios/thmanyah.webp','assets/v32/medios/sun.webp','assets/v32/medios/talksport.webp','assets/v32/medios/times.webp','assets/v30/ofertas.jpg','assets/v30/entrevista-grande.jpg','assets/v31/firma-contrato.jpg','assets/v31/llegada-plantel.jpg').map(p=>/\.(js|css)$/.test(p)?p+'?v=70.0.0':p).concat(ESCENAS_25D,BANCO_Y_PREDIO,ROSTROS,ARTE_V14,ARTE_V15,ARTE_V151,ARTE_V161,CLUBES_ARTE.map(n=>'escudos/'+n+'.png'));
 self.addEventListener('install',e=>e.waitUntil(caches.open(VERSION).then(c=>c.addAll(PRECACHE)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('cdt-')&&k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
  const req=e.request;if(req.method!=='GET'||new URL(req.url).origin!==location.origin)return;
  e.respondWith(fetch(req).then(res=>{if(res.ok){const copia=res.clone();e.waitUntil(caches.open(VERSION).then(c=>c.put(req,copia)));}return res;}).catch(async()=>{
   const r=await caches.match(req);if(r)return r;
+  if(new URL(req.url).pathname.includes('/assets/escenario/grande/')){
+   const chica=await caches.match(req.url.replace('/assets/escenario/grande/','/assets/escenario/chica/'));
+   if(chica)return chica;
+  }
   if(req.mode==='navigate')return caches.match('index.html');
   return new Response('',{status:503,statusText:'Offline resource unavailable'});
  }));

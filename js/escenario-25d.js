@@ -58,8 +58,8 @@ reducido.addEventListener('change',()=>{
 function encuentro(){
  if(!encendido||!pista.matches('.on[data-fase="vivo"]')||typeof tmp==='undefined'||typeof S==='undefined')return null;
  const V=tmp?.vivo,i=V?.info;
- if(!V?.marc||!i||i.neutral||S.pant!=='partido'||S.division!==3||S.esSeleccion)return null;
- if((i.soyA?S.club:i.rival?.club)?.n!=='Peñarol'||!pista.querySelector('#vvPanel:empty')||!pista.querySelector('.banco-escena'))return null;
+ if(!V?.marc||!i?.rival?.club||!S.club||S.pant!=='partido'||S.esSeleccion)return null;
+ if(!pista.querySelector('#vvPanel:empty')||!pista.querySelector('.banco-escena'))return null;
  return V;
 }
 function hoja(){
@@ -72,13 +72,90 @@ function hoja(){
  return estilo;
 }
 const fotos='pasto tecnico grito fuego banco lluvia humo flash papeles vidrio cielo radio tablero'.split(' ');
-async function laminas(){
+// El orden del marcador es A, B incluso cuando dirigimos a B. La grada
+// pertenece a la sede, el técnico y el ayudante a nuestro club.
+function sedeBanda25(local,visita,neutral){
+ const id=identidad25(local,S.division),base=S.division<3;
+ const nivel=neutral?3:id.nivel;
+ const escala=base?[0,.14,.20,.26][nivel]:[0,.37,.68,1][nivel];
+ const fondo=neutral?'assets/v15/noche-europea.jpg':base?id.predio:id.fondoEstadio;
+ const nombre=neutral?tr('Sede neutral','Sede neutra','Neutral venue'):base?id.sede:id.estadio;
+ const cancha=neutral?{...id,especial:'',nombre:'',secundario:visita.c[0]===id.primario?visita.c[1]:visita.c[0]}:id;
+ return {...cancha,local,visita,neutral:!!neutral,lugar:nombre,base,nivel,fondo,escala,
+   carbonero:!base&&cancha.especial==='penarol'};
+}
+function identificarBanda25(nodo,id){
+ marcarClub25(nodo,id);
+ nodo.dataset.local=id.nombre;
+ nodo.dataset.estadio=id.lugar;
+}
+// El estadio se compone una vez. De cada vista se conserva la arquitectura
+// hasta el pie de la grada; la cancha vacía y el banco forman planos aparte.
+async function fondoBanda25(id){
+ if(id.carbonero)return null;
+ const generico=id.base?'assets/v31/ciudad-deportiva-media.jpg':
+   ['','assets/v31/estadio-chico.jpg','assets/v31/estadio-medio.jpg','assets/v15/noche-europea.jpg'][id.nivel];
+ for(const url of new Set([id.fondo,generico])){
+   if(!url)continue;
+   try{
+     const img=new Image();img.decoding='async';img.src=url;await img.decode();return img
+   }catch{}
+ }
+ return null
+}
+function componerBanda25(id,img,pasto){
+ if(id.carbonero)return pasto;
+ const cuadro=document.createElement('canvas');
+ cuadro.width=min(pasto.width,1600);cuadro.height=Math.round(cuadro.width*9/16);
+ const g=cuadro.getContext('2d'),s=cuadro.width/1600;
+ g.scale(s,s);
+ if(img){
+   // Recorte normalizado de cada tribuna, en el orden izquierda, arriba,
+   // ancho y altura. Los recintos con un punto de fuga elevado se aproximan.
+   const cuadroDe={
+    'noche-europea':[.316,0,.684,.62],'estadio-chico':[0,.046,1,.385],
+    'estadio-medio':[0,.045,1,.49],'boca-juniors':[.13,.174,.86,.435],
+    'river-plate':[.045,0,.94,.64],'nacional':[.025,.033,.975,.46],
+    'real-madrid':[.017,.05,.98,.722],'barcelona':[.056,.22,.935,.338],
+    'boca-juniors-cantera':[.09,.03,.90,.42],'penarol-cantera':[0,0,1,.50],
+    'nacional-cantera':[0,.02,1,.565],'real-madrid-cantera':[.336,.19,.652,.47],
+    'barcelona-cantera':[.1,0,.90,.536],'river-plate-cantera':[0,0,1,.46],
+    'cantera-chica':[.11,0,.885,.53],'ciudad-deportiva-media':[.18,0,.82,.56],
+    'entrenamiento':[.38,0,.62,.385],'ciudad':[0,0,1,.427],
+    'encuentro-predio':[0,0,1,.52]
+   };
+   const nombre=img.src.split('/').at(-1).split('.')[0];
+   const [x,y,w,h]=cuadroDe[nombre]||[0,0,1,id.base?.52:.59];
+   g.drawImage(img,x*img.width,y*img.height,w*img.width,h*img.height,0,0,1600,443);
+   const velo=g.createLinearGradient(0,0,0,446);
+   velo.addColorStop(0,id.base?'#0c142976':'#0c142942');
+   velo.addColorStop(.52,id.base?'#131b3185':'#0a1a3035');
+   velo.addColorStop(1,'#050e1bc7');
+   g.fillStyle=velo;g.fillRect(0,0,1600,445);
+ }else{
+   // Si no está la sede sin conexión, se conserva la escena y su identidad.
+   g.drawImage(pasto,0,0,pasto.width,pasto.height*.26,0,0,1600,445);
+ }
+ g.drawImage(pasto,0,pasto.height*.503,pasto.width,pasto.height*.497,0,440,1600,460);
+ const sombra=g.createLinearGradient(0,403,0,482);
+ sombra.addColorStop(0,'#08101800');sombra.addColorStop(.46,'#061016ef');sombra.addColorStop(1,'#060e1600');
+ g.fillStyle=sombra;g.fillRect(0,403,1600,80);
+ // El cordón separa las primeras filas del campo. Deja libre la malla
+ // cuando hay poco público en un predio de divisiones juveniles.
+ g.fillStyle='#0b101bce';g.fillRect(0,420,1600,18);
+ g.globalAlpha=.64;g.fillStyle=id.primario;g.fillRect(0,421,1600,2);
+ g.fillStyle=id.secundario;g.fillRect(0,434,1600,2);
+ g.fillStyle='#0f1422';for(let x=0;x<1600;x+=67)g.fillRect(x,418,3,21);
+ return cuadro
+}
+async function laminas(id){
  const carpeta=innerWidth<=720||max(innerWidth,innerHeight)<=860?'chica':'grande';
  const arte={};
- await Promise.all([hoja(),...fotos.map(async k=>{
+ const [fondo]=await Promise.all([fondoBanda25(id),hoja(),...fotos.map(async k=>{
    const img=new Image();img.decoding='async';img.src='assets/escenario/'+carpeta+'/'+k+'.webp';
    await img.decode();arte[k]=img;
  })]);
+ arte.pasto=componerBanda25(id,fondo,arte.pasto);
  return {arte,carpeta};
 }
 async function sincronizar(){
@@ -89,9 +166,11 @@ async function sincronizar(){
  const n=++version;pendiente=V;
  vigilarPanel.disconnect();vigilarPanel.observe(panel,{childList:true});
  try{
-   const {arte,carpeta}=await laminas();
+   const rival=V.info.rival.club;
+   const id=sedeBanda25(V.info.soyA?S.club:rival,V.info.soyA?rival:S.club,V.info.neutral);
+   const {arte,carpeta}=await laminas(id);
    if(version!==n||encuentro()!==V)return;
-   sesion=montar(V,arte,carpeta);
+   sesion=montar(V,arte,carpeta,id);
    sesion.iniciar();
  }catch(e){
    if(n!==version)return;
@@ -105,12 +184,13 @@ new MutationObserver(ajustes).observe(portada,{childList:true,subtree:true});
 ajustes();sincronizar();
 
 // Solo observa eventos ya aplicados y el progreso visible de la jugada en curso.
-function montar(V,arte,carpeta){
- const propio=V.info.soyA,visitante=propio?V.info.rival.club.n:S.club.n;
- const local='Peñarol',equipo=lado=>lado==='a'?local:visitante;
+function montar(V,arte,carpeta,id){
+ const propio=V.info.soyA,visitante=id.visita.n;
+ const local=id.local.n,equipo=lado=>lado==='a'?local:visitante;
  const cont=pista.querySelector('.controles-banco'),marc=pista.querySelector('.marcador-editorial'),audio=pista.querySelector('.mezcla-audio');
- const c=document.createElement('canvas'),g=c.getContext('2d',{alpha:false}),publico=crearPopular();
+ const c=document.createElement('canvas'),g=c.getContext('2d',{alpha:false}),publico=crearPopular(id);
  const escenario=document.createElement('div');escenario.className='e25-escena';
+ identificarBanda25(escenario,id);
  c.className='e25-mundo';c.setAttribute('aria-hidden','true');escenario.append(c);
  const leer=tr('Leé el partido','Leia o jogo','Read the match');
  const lectura=document.createElement('button');lectura.type='button';lectura.className='e25-leer';
@@ -121,7 +201,8 @@ function montar(V,arte,carpeta){
  visor.innerHTML='<span><i></i>'+tr('EN VIVO','AO VIVO','LIVE')+'  ·  89.1 FM</span><b aria-live="polite"></b>';
  const boletin=visor.querySelector('b');
  const historial=document.createElement('div');historial.className='e25-historial';
- const sello=document.createElement('div');sello.className='e25-sede';sello.textContent='CAMPEÓN DEL SIGLO';
+ const sello=document.createElement('div');sello.className='e25-sede';sello.textContent=id.lugar.toUpperCase();
+ if(id.lugar.length>25)sello.classList.add('e25-sede-larga');
  
  let lector='',vuelta=null;
  const abort=new AbortController();
@@ -148,7 +229,8 @@ function montar(V,arte,carpeta){
      texto='',caduca=-1,relato='',lineas=[],camX=0,camY=0,objetivoX=0,objetivoY=0,
      origen=null,alto=0,ancho=0,dpr=1,ratio=1,vertical=false,raf=0,previo=0,quieto=false;
  const chico=carpeta==='chica',presupuesto=chico?30:56;
- const inicioRadio=tr('Rueda la pelota en el Campeón del Siglo.','Bola rolando no Campeón del Siglo.','Kick-off at the Campeón del Siglo.');
+ const inicioRadio=id.carbonero?tr('Rueda la pelota en el Campeón del Siglo.','Bola rolando no Campeón del Siglo.','Kick-off at the Campeón del Siglo.'):
+   tr('Rueda la pelota','Bola rolando','Kick-off')+' · '+id.lugar;
  const disputa=tr('Se juega en la mitad de la cancha.','Jogo disputado no meio.','A battle in midfield.');
  const patron=pat=>pat&&typeof nomPatron==='function'?String(nomPatron(pat)||'').replace(/<[^>]+>/g,''):'';
  function registrar(m,s){
@@ -222,7 +304,7 @@ function montar(V,arte,carpeta){
  const atlasPopular=document.createElement('canvas');
  atlasPopular.width=chico?1120:1600;atlasPopular.height=chico?217:310;
  const grada=atlasPopular.getContext('2d');
- let lote='',factor=1,centroX=0,horizonte=0;
+ let lote='',factor=1,centroX=0,horizonte=0,anchoPanel=0;
  function medir(){
    ancho=innerWidth;alto=innerHeight;ratio=ancho/alto;vertical=ratio<1.04;
    dpr=min(devicePixelRatio||1,1.75,Math.sqrt((chico?970000:1740000)/(ancho*alto)));
@@ -230,7 +312,7 @@ function montar(V,arte,carpeta){
    factor=max(ancho/1600,alto*(vertical?1.02:1.49)/1600);
    centroX=ancho*(vertical?.5:.387);
    horizonte=alto*(vertical?.28:.312);
-   const tablero=min(ancho*(vertical?.74:.338),alto*(vertical?.51:.615),434);
+   const tablero=anchoPanel=min(ancho*(vertical?.74:.338),alto*(vertical?.51:.615),434);
    const wRadio=min(ancho*.945,max(326,min(ancho*(vertical?.78:.35),alto*(vertical?.51:.535),462)));
    const css={'--e-ancho':tablero,'--e-radio':wRadio,'--e-cx':centroX,'--e-apoyo':horizonte+2};
    for(const [k,v] of Object.entries(css))pista.style.setProperty(k,v+'px');
@@ -244,6 +326,22 @@ function montar(V,arte,carpeta){
    luz.addColorStop(0,'rgba('+rgb+','+a+')');luz.addColorStop(1,'rgba('+rgb+',0)');
    g.fillStyle=luz;g.fillRect(x-r,y-r,2*r,2*r);
  }
+ // El marcador se sostiene en el mismo plano que la popular. En las canchas
+ // bajas se ve el enrejado de los pilares hasta las primeras filas.
+ function pilares(pivot,sx){
+   const tabla=anchoPanel/sx;
+   for(const lado of [-1,1]){
+     const centro=pivot+lado*.301*tabla,a=centro-.044*tabla,b=centro+.044*tabla;
+     g.fillStyle='#0b121b85';g.fillRect(a,282,b-a,141);
+     g.beginPath();
+     for(const x of [a,b]){g.moveTo(x,282);g.lineTo(x,424)}
+     for(let y=286;y<418;y+=33){
+       g.moveTo(a,y);g.lineTo(b,y+33);g.moveTo(b,y);g.lineTo(a,y+33)
+     }
+     g.lineWidth=4.5;g.strokeStyle='#0a0e15';g.stroke();
+     g.lineWidth=1.15;g.strokeStyle='#674e34';g.stroke();
+   }
+ }
  function tribuna(reloj){
    const fps=chico?8:10,edad=quieto?4:t-inicio;
    const clave=estado+'-'+floor(reloj*fps);
@@ -254,14 +352,14 @@ function montar(V,arte,carpeta){
      lote=clave;
    }
    g.drawImage(atlasPopular,0,165,1600,310);
-   if(estado==='llegando'||estado==='silencio')return;
+   if(id.base||estado==='llegando'||estado==='silencio')return;
    const gol=estado==='gol',humo=estado==='alentando'||gol;
    g.save();g.globalCompositeOperation='screen';
    if(humo||estado==='cantando'){
      const fuegos=[[361,343,0],[851,378,2],[1028,328,5],[556,317,6],[82,375,4],[1121,385,1]];
-     const cantidad=gol?6:humo?3:1;
+     const cantidad=Math.round((gol?6:humo?3:1)*id.escala);
      for(let i=0;i<cantidad;i++){
-       const [x,y,k]=fuegos[i],n=floor(reloj*10)+k;
+       const [x,fila,k]=fuegos[i],n=floor(reloj*10)+k,y=420-(420-fila)*id.escala;
        const f=1+.12*sin(n*4.1)+.09*cos(n*1.7),r=(gol?97:humo?70:51)*f;
        const viento=9*sin(reloj*.97+k),h=128+k*7+(gol?36:0);
        g.globalAlpha=gol?.88:humo?.69:.44;
@@ -362,9 +460,12 @@ function montar(V,arte,carpeta){
      g.save();g.globalAlpha=.14*zoom;g.globalCompositeOperation='screen';
      g.drawImage(arte.cielo,-45+x*.12,-79,1800,1012);g.restore();
    }
+   if(!id.carbonero)pilares(pivot,sx);
    tribuna(reloj);
-   halo(961,77,130,'255,193,103',.145+.026*sin(3.8*reloj));
-   halo(1345,265,165,'255,157,42',.068+.015*sin(2.6*reloj));
+   if(id.carbonero){
+    halo(961,77,130,'255,193,103',.145+.026*sin(3.8*reloj));
+    halo(1345,265,165,'255,157,42',.068+.015*sin(2.6*reloj));
+   }
    g.restore();
    // La marquesina queda detrás del hombro del DT. El vidrio es el plano más próximo.
    const bancoH=alto*(vertical?.46:.542)*(1+zoom*.08),bancoW=bancoH*16/9;
@@ -377,14 +478,14 @@ function montar(V,arte,carpeta){
    celda(arte.lluvia,floor(reloj*12)%8,4,2,-5,-8,ancho+10,alto+16);
    g.globalAlpha=.31;g.drawImage(arte.vidrio,x*1.52*sx-ancho*.068,y*1.54*sy-alto*.053,ancho*1.136,alto*1.11);
    g.restore();
-   if(gol&&!quieto){
+   if(gol&&!quieto&&!id.base){
      g.save();g.globalAlpha=.65;celda(arte.papeles,floor(reloj*10)%8,4,2,0,0,ancho,alto);g.restore();
      // La ráfaga está limitada. Cada papel sigue una trayectoria con profundidad propia.
-     for(let i=0;i<presupuesto;i++){
+     for(let i=0;i<presupuesto*id.escala;i++){
        const a=(dist+i*.081)%2.75,p=i*.313,px=ancho*.5+ancho*.65*sin(6*p)+a*57*cos(p);
        const py=alto*(.48-.63*a*(.55+.5*sin(p))+.31*a*a);
        g.save();g.translate(px,py);g.rotate(p+a*4);
-       g.fillStyle=i%3?'#f8bc2f':'#ecdfc6';g.fillRect(-3,-2,5+3*sin(p),1+5*abs(cos(p*8+a*9)));g.restore();
+       g.fillStyle=i%3?id.primario:id.secundario;g.fillRect(-3,-2,5+3*sin(p),1+5*abs(cos(p*8+a*9)));g.restore();
      }
    }
    marc.style.setProperty('--e-tx',(.43*x*sx).toFixed(2)+'px');
@@ -476,8 +577,42 @@ function montar(V,arte,carpeta){
  return {V,c,iniciar,salir,inclinacion};
 }
 
-// La popular del Campeón del Siglo. Superficie de 1600 × 900 en el plano de las gradas.
-function crearPopular(){
+// En una entrevista importa el club que ofrece el puesto. En cancha, el local.
+// No se usa S.club como fuente implícita ni se guarda nada en la partida.
+function identidad25(club,division=3){
+ const nombre=club.n,pais=club.p,cat=club.nivHist??club.niv??3;
+ const nivel=cat>=4?3:cat===3?2:1;
+ const especial=({'Boca Juniors':'boca','River Plate':'river','Real Madrid':'madrid',
+   'Barcelona':'barcelona','Peñarol':'penarol','Nacional':'nacional'})[nombre]||'';
+ const region=pais==='España'?'espana':pais==='Uruguay'||pais==='Argentina'?'plata':'resto';
+ const lugar=typeof LUGARES_CLUB!=='undefined'&&LUGARES_CLUB[nombre];
+ const info=typeof CLUB_INFO!=='undefined'&&CLUB_INFO[nombre];
+ const estadio=lugar?.cancha||info?.est||nombre;
+ // Sólo se imprime un nombre propio del predio si existe en el catálogo.
+ const sede=lugar?.cantera||tr('Predio de ','Centro de treinos · ','Training ground · ')+nombre;
+ const [primario,secundario]=club.c||['#F0D08C','#162232'];
+ const generica=['','assets/v31/estadio-chico.jpg','assets/v31/estadio-medio.jpg','assets/v15/noche-europea.jpg'];
+ const fondoEstadio=(lugar||typeof CANCHAS_ARTE!=='undefined'&&CANCHAS_ARTE[nombre])&&typeof arteCancha==='function'?arteCancha(club,3):generica[nivel];
+ const predio=especial==='penarol'?'assets/escenario/aromos/ciudad.webp':especial?arteCantera(club):
+    nivel===3?'assets/v30/entrenamiento.jpg':nivel===2?'assets/v31/ciudad-deportiva-media.jpg':arte25('encuentro-predio');
+ const despacho=especial==='madrid'?arte25('bernabeu'):nivel===2?'assets/v31/oficina-media.jpg':arte25(nivel===3?'despacho-grande':'despacho-barrio');
+ return {nombre,pais,nivel,estadio,sede,especial,primario,secundario,region,fondoEstadio,predio,despacho,
+   formativas:division<3,escudo:'escudos/'+slugClub(nombre)+'.png'};
+}
+function marcarClub25(el,id){
+ el.dataset.club=id.nombre;
+ el.dataset.nivel=String(id.nivel);
+ el.dataset.sede=id.sede;
+ el.dataset.estadio=id.estadio;
+ el.dataset.casa=id.especial||'club';
+ el.dataset.categoria=id.formativas?'base':'primera';
+ el.style.setProperty('--e25-local',id.primario);
+ el.style.setProperty('--e25-detalle',id.secundario);
+}
+
+// Las gradas comparten un plano de 1600 × 900. El número de filas y
+// los sectores ocupados cambian con la sede y la categoría.
+function crearPopular(id){
   'use strict';
   const plano = {
     // pasto-noche.png. La cabecera se corta antes de los palcos. El hueco
@@ -514,6 +649,39 @@ function crearPopular(){
   };
 
   const {PI,sin,cos,abs,max,min,floor,ceil}=Math, tau=PI*2;
+  const {primario,secundario,carbonero,escala,base,especial}=id;
+  // Matices de tinta bajo reflectores, siempre partiendo de los colores del club.
+  function tinta(hex,luz){
+    const n=parseInt(hex.slice(1),16);
+    return 'rgb('+[16,8,0].map(i=>{
+      const v=n>>i&255;
+      return Math.round(luz>0?v+(255-v)*luz:v+(v-8)*luz);
+    }).join(',')+')'
+  }
+  const oro0=carbonero?'#e79b19':tinta(primario,-.09),oscuro=carbonero?'#161321':tinta(secundario,-.20);
+  const luces=[.06,.22,-.06,.12,.15].map(k=>tinta(primario,k));
+  const sombras=[-.44,-.10,-.31,-.23].map(k=>tinta(secundario,k));
+  const fila=y=>420-(420-y)*escala;
+  if(!carbonero){
+    const sup=fila(274),sup2=fila(290);
+    plano.grada=new Path2D('M-8 '+sup+' L1608 '+sup2+' V422 H-8Z');
+    plano.gradas=[[-9,1608,sup+7,sup2+8,426,426,9.2,8.6]];
+    plano.banderas.push([218,409,34,3,.13],[260,360,32,2,-.2],[1198,404,33,3,.22],
+      [1254,368,38,3,.21],[1337,401,30,3,-.12],[1398,334,40,2,.1],[1498,395,28,2,.12],[1569,347,38,3,.16]);
+    plano.banderas=plano.banderas.map(([x,y,w,n,r])=>[x,fila(y),w*(.52+.48*escala),n,r]);
+    plano.escaleras=plano.escaleras.map(([x,y,a,b])=>[x,fila(y),a,fila(b)]);
+    plano.tiras=escala<.5?[]:plano.tiras.map(([x,y,a,b,w])=>[x,fila(y),a,fila(b),w]);
+    const cantos={
+      boca:['LA BOCA','BARRIO DE LA BOCA','DALE BO'],
+      river:['NÚÑEZ','LOS MILLONARIOS','RIVER'],
+      nacional:['LA BLANCA','GRAN PARQUE CENTRAL','BOLSOS'],
+      madrid:['HALA MADRID','MADRIDISTA','MADRID'],
+      barcelona:['VISCA','SOM BLAUGRANA','BARÇA']
+    };
+    const voz=tr('VAMOS','VAMOS','COME ON');
+    const textos=id.neutral?[id.local.n,voz,id.visita.n]:base?[voz,id.nombre,'']:cantos[especial]||[voz,id.nombre,''];
+    plano.trapos=plano.trapos.flatMap(([x,y,w,h],i)=>textos[i]?[[x,y,w,h,textos[i].toUpperCase()]]:[]);
+  }
   const pulso=104/60, n=8, ancho=128, alto=52, variantes=12;
   const mezclar=(a,b,f)=>a+(b-a)*f;
   function azar(s){return ()=>((s=Math.imul(1664525,s)+1013904223>>>0)/4294967296)}
@@ -586,9 +754,10 @@ function crearPopular(){
     for(let m=0;m<hinchas;m++){
       const tono=floor(rnd()*4), piel=['#642f22','#843f24','#a4532e','#b1784a'][tono];
       const foco=['#915238','#bc7844','#d08b4d','#edb16d'][tono];
-      const oro=['#cc7920','#e1991a','#faba26','#ac5d1d','#ffcc60'][m%5];
+      const oro=carbonero?['#cc7920','#e1991a','#faba26','#ac5d1d','#ffcc60'][m%5]:luces[m%5];
       const negro=['#10131b','#22222b','#0b111a','#28242c'][m%4];
-      const camiseta=m<10 ? negro : m<15 ? oro:'#baa884';
+      const segundo=carbonero?negro:sombras[m%4];
+      const camiseta=m<10 ? (m<3?negro:segundo) : m<15 ? oro:'#baa884';
       for(let j=0;j<gestos.length;j++){
         const [x,y,s,p]=gestos[j], a=x*.61, b=y+6;
         c.save();c.translate(anchoPersona*(j+.5),altoPersona*m+1);
@@ -599,8 +768,16 @@ function crearPopular(){
         c.save();c.clip(pecho);
         if(m%4!==0&&m!==15){
           const r=x/3;
-          for(const u of [-6,1]){
-            c.fillStyle=m<10?oro:negro;
+          c.fillStyle=m<10?oro:segundo;
+          if(especial==='river'){
+            c.fillStyle='#f0eddf';c.fillRect(-13,b,26,32);
+            c.strokeStyle=secundario;c.lineWidth=6;c.beginPath();c.moveTo(-13,48);c.lineTo(12,b);c.stroke()
+          }else if(especial==='boca'){
+            c.fillStyle=primario;c.fillRect(-13,b,26,32);
+            c.fillStyle=secundario;c.fillRect(-13,b+6,26,8)
+          }else if(especial==='madrid'||especial==='nacional'){
+            c.fillStyle=oro;c.fillRect(-13,b,26,32);c.fillStyle=segundo;c.fillRect(-13,b,26,4)
+          }else for(const u of [-6,1]){
             c.beginPath();c.moveTo(u+r*2,b);c.lineTo(u+5+r*2,b+2);c.lineTo(u+4,40);
             c.lineTo(u+6,49);c.lineTo(u,52);c.lineTo(u+1,43);c.lineTo(u-1+r,36);c.fill();
           }
@@ -608,7 +785,7 @@ function crearPopular(){
         c.fillStyle='rgba(7,11,29,.6)';
         c.beginPath();c.moveTo(-18,18);c.lineTo(a-4,b+4);c.lineTo(-3,41);
         c.lineTo(6,35);c.lineTo(1,42);c.lineTo(11,40);c.lineTo(13,55);c.lineTo(-15,55);c.fill();
-        c.fillStyle='rgba(254,202,97,.48)';
+        c.fillStyle=carbonero?'rgba(254,202,97,.48)':'#fff2ce66';
         c.beginPath();c.moveTo(a+2,b+2);c.lineTo(a+8,b-1);c.lineTo(a+12,b+8);
         c.lineTo(a+8,b+5);c.lineTo(8,35);c.lineTo(a+6,b+5);c.fill();
         c.restore();
@@ -689,8 +866,11 @@ function crearPopular(){
         const w=columna*(9.3+rnd()*.68), paso=w*.91;
         const g={x,y:y+(rnd()-.5)*4,w,h:w*alto/ancho,fila:floor(rnd()*variantes),retardo:rnd()*.14,
           nivel:.7+.29*rnd(),orden:.6*rnd()+.4*(1-v)};
-        grupos.push(g);
-        if(rnd()<.38)puntos.push(g);
+        const cerca=rnd()<.38;
+        if(carbonero||g.nivel>(base?1.009-escala*.35:.972-escala*.32)){
+          grupos.push(g);
+          if(cerca)puntos.push(g)
+        }
         x+=paso;
       }
     }
@@ -720,16 +900,16 @@ function crearPopular(){
     }
     // El rincón abierto se enfría contra el cielo. El reflector queda
     // sobre el tercer sector, a la izquierda de los palcos encendidos.
-    c.globalAlpha=opa;
+    c.globalAlpha=opa*(base?.48:1);
     const sombra=c.createLinearGradient(0,330,1200,330);
     for(const [u,col] of [[0,'#0b101575'],[.25,'#0812215e'],[.36,'#251f1a2c'],[.53,'#090f1958'],[.69,'#15141b35'],[.8,'#49351f24'],[1,'#0b0e1970']])sombra.addColorStop(u,col);
-    c.fillStyle=sombra;c.fillRect(0,260,1210,175);
+    c.fillStyle=sombra;c.fillRect(0,260,1600,175);
     const contraluz=c.createLinearGradient(0,275,-4,421);
     for(const [u,col] of [[0,'#12101c00'],[.23,'#10121d5c'],[.49,'#080e1a32'],[.66,'#160e1227'],[1,'#05060d6a']])contraluz.addColorStop(u,col);
-    c.fillStyle=contraluz;c.fillRect(0,260,1210,175);
+    c.fillStyle=contraluz;c.fillRect(0,260,1600,175);
     c.globalCompositeOperation='lighter';
     const puntosLuz=estado==='cantando'?42:gol?82:estado==='silencio'?4:13;
-    for(let i=0;i<ceil(puntosLuz*calidad);i++){
+    for(let i=0;puntos.length&&i<ceil(puntosLuz*calidad*escala);i++){
       const h=puntos[(i*41)%puntos.length];
       if(h.orden>lleno)continue;
       const p=t*(gol?1.07:.38)+i*.618;
@@ -769,8 +949,12 @@ function crearPopular(){
       for(let i=k;i>=0;i--)p.lineTo(i*v/k,borde[i]+b*largo[i]);
       p.closePath();return p;
     }
-    const tela=franja(0,1);mancha(c,'#161321',tela);
-    for(let i=n===2?0:1;i<n;i+=2)mancha(c,x%5?'#e79b19':'#d37a17',franja(i/n,(i+1)/n));
+    const tela=franja(0,1);mancha(c,oscuro,tela);
+    if(especial==='nacional'){
+      mancha(c,'#d42132',franja(0,.28));mancha(c,primario,franja(.28,.72));
+    }else if(especial==='boca'){
+      mancha(c,oro0,tela);mancha(c,secundario,franja(.34,.66));
+    }else for(let i=n===2?0:1;i<n;i+=2)mancha(c,x%5?oro0:carbonero?'#d37a17':luces[2],franja(i/n,(i+1)/n));
     mancha(c,g,tela);
     for(let i=0;i<6;i++) {
       const a=(i+.17*sin(x+i))/6+.05;
@@ -785,10 +969,10 @@ function crearPopular(){
       const z=w*1.6,s=p*2.1*cos(t*4.7+x);
       c.save();c.translate(x,y);
       const g=c.createLinearGradient(0,0,0,y2-y);
-      g.addColorStop(0,'#8f4014');g.addColorStop(.44,'#efa721');g.addColorStop(.68,'#b7721b');g.addColorStop(1,'#f2b832');
+      g.addColorStop(0,carbonero?'#8f4014':tinta(primario,-.41));g.addColorStop(.44,carbonero?'#efa721':primario);g.addColorStop(.68,carbonero?'#b7721b':oro0);g.addColorStop(1,carbonero?'#f2b832':luces[1]);
       for(let j=0;j<3;j++){
         const a=[-.5,-.22,.27][j], b=[.5,.24,.35][j];
-        c.fillStyle=[g,'#1a1420d6','#ffe2a6ae'][j];
+        c.fillStyle=[g,carbonero?'#1a1420d6':oscuro,'#ffe2a6ae'][j];
         c.beginPath();c.moveTo(a*w,0);
         c.quadraticCurveTo((x2-x)*.42+s+a*w*1.2,(y2-y)*.69,x2-x+a*z,y2-y);
         c.lineTo(x2-x+b*z,y2-y);
@@ -839,17 +1023,19 @@ function crearPopular(){
     for(let i=0;i<=w;i+=2)lona.lineTo(i,cuelga(i));
     for(let i=w;i>=0;i-=2)lona.lineTo(i,cuelga(i)+h*(.91+.06*r()));
     lona.closePath();
-    mancha(c,'#13111b',lona);
-    c.strokeStyle='#9e581c';c.lineWidth=1;c.stroke(lona);
-    c.strokeStyle='#f3bb48';c.lineJoin='bevel';c.lineCap='square';
+    mancha(c,carbonero?'#13111b':tinta(secundario,-.72),lona);
+    c.strokeStyle=carbonero?'#9e581c':primario;c.lineWidth=1;c.stroke(lona);
+    c.strokeStyle=carbonero?'#f3bb48':tinta(primario,.68);c.lineJoin='bevel';c.lineCap='square';
     const paso=(w-12)/texto.length;
     for(let i=0;i<texto.length;i++){
       const letra=letras[texto[i]];
-      if(!letra)continue;
+      if(texto[i]===' ')continue;
       const a=i*paso+6;
       c.save();c.translate(a,h*.21+cuelga(a)+r()-.5);c.rotate((r()-.5)*.087);
       c.transform(paso/7.6,0,-.052,h*(.064+.011*r()),0,0);
-      c.lineWidth=1.2+r()*.53;c.stroke(new Path2D(letra));c.restore();
+      if(letra){c.lineWidth=1.2+r()*.53;c.stroke(new Path2D(letra))}
+      else{c.font='bold 10px sans-serif';c.fillStyle=c.strokeStyle;c.fillText(texto[i],0,8,6)}
+      c.restore();
     }
     c.clip(lona);
     for(let i=0;i<w;i+=2+r()*7){
@@ -859,6 +1045,23 @@ function crearPopular(){
     return [c.canvas,x-4,y-3,w+8,h+9];
   }
   const trapos=plano.trapos.map(cartel);
+  // La valla y la red se pintan una vez en el borde de la cancha.
+  function porteria(){
+    const g=lienzo(302,110);
+    g.scale(2,2);g.translate(16,12);
+    g.fillStyle='#090e1a40';g.fillRect(-11,-5,116,36);
+    g.beginPath();
+    for(let i=-10;i<105;i+=4){g.moveTo(i,-5);g.lineTo(i+2,30)}
+    for(let i=-5;i<31;i+=4){g.moveTo(-10,i);g.lineTo(105,i-.3)}
+    for(let i=0;i<117;i+=4){g.moveTo(i,0);g.lineTo(i-11,-5)}
+    for(let i=0;i<35;i+=4){g.moveTo(0,i);g.lineTo(-11,i-5)}
+    g.lineWidth=.6;g.strokeStyle='#dad6c879';g.stroke();
+    g.beginPath();g.moveTo(0,35);g.lineTo(0,0);g.lineTo(116,0);g.lineTo(116,35);
+    g.lineWidth=3.5;g.strokeStyle='#2d2921';g.stroke();
+    g.lineWidth=1.9;g.strokeStyle='#efe0bd';g.stroke();
+    return g.canvas
+  }
+  const arco=carbonero?null:porteria();
   function banderon(c,t){
     // Las filas levantan una bandera por sectores, desde el costado al centro.
     const fase=t*4.72, x=671+17*cos(t*.64);
@@ -875,7 +1078,18 @@ function crearPopular(){
     }
     const pano=faja(0,1);
     c.save();c.translate(0,5);mancha(c,'#04031077',pano);c.restore();
-    mancha(c,'#171323',pano);mancha(c,'#d69215',faja(.2,.42));mancha(c,'#f5ac18',faja(.58,.78));
+    mancha(c,carbonero?'#171323':oscuro,pano);
+    if(especial==='boca'||especial==='madrid'){
+      mancha(c,primario,pano);mancha(c,secundario,faja(.34,.67));
+    }else if(especial==='river'){
+      mancha(c,primario,pano);c.save();c.clip(pano);c.fillStyle=secundario;
+      c.fill(new Path2D('M10 72L143 -6H210L59 74Z'));c.restore();
+    }else if(especial==='nacional'){
+      mancha(c,'#ce1828',faja(0,.32));mancha(c,primario,faja(.32,.68));
+    }else{
+      mancha(c,carbonero?'#d69215':oro0,faja(.2,.42));
+      mancha(c,carbonero?'#f5ac18':primario,faja(.58,.78))
+    }
     const g=c.createLinearGradient(7,0,181,-6);
     for(let i=0;i<=28;i++){
       const u=i/28,k=.36*sin(13*u-fase)+.17*sin(24*u-fase*2.3)+.08*cos(u*53+fase)-.18;
@@ -900,7 +1114,7 @@ function crearPopular(){
     if(t>=4.5)return;
     c.save();
     for(const [x1,y1,x2,y2] of plano.escaleras){
-      for(let i=0;i<5;i++){
+      for(let i=0;i<Math.round(5*escala);i++){
         const a=t*(.21+.04*cos(x1+i))+i*.21;
         const u=a-floor(a), h=19+8*u;
         const paso=floor(t*5+i)%2, persona=(x1+5*i)%hinchas;
@@ -920,19 +1134,22 @@ function crearPopular(){
     if(estado==='llegando')entradas(ctx,floor(edad*10)*.1);
     ctx.globalAlpha*=.86;
     telones(ctx,fotograma,energia);
-    for(const b of plano.bombos)bombo(ctx,b,fotograma,estado==='silencio'?0:energia);
+    if(!base)for(const b of plano.bombos)bombo(ctx,b,fotograma,estado==='silencio'?0:energia);
     for(let i=0;i<plano.banderas.length;i++){
+      if((i*17%37)>=37*escala)continue;
       if((estado==='silencio'&&i%4!==1)||(estado==='llegando'&&edad<.12*(i*11%27))||(estado==='puteando'&&i%3===1))continue;
       bandera(ctx,plano.banderas[i],fotograma,energia,calidad);
     }
-    if(estado==='cantando')banderon(ctx,fotograma);
-    if(estado==='puteando'){ctx.save();silbidos(ctx,fotograma);ctx.restore()}
+    if(estado==='cantando'&&escala>.8)banderon(ctx,fotograma);
+    if(estado==='puteando'&&escala>.5){ctx.save();silbidos(ctx,fotograma);ctx.restore()}
     for(const [img,x,y,w,h] of trapos)ctx.drawImage(img,x,y,w,h);
+    if(arco)ctx.drawImage(arco,606,392,151,55);
     ctx.restore();
   }
   function destruir(){
     recientes.forEach(liberar);recientes.length=0;
     for(const [img] of trapos)img.width=img.height=1;
+    if(arco)arco.width=1;
     luz.width=luz.height=poses.canvas.width=poses.canvas.height=1;
   }
   return {dibujar,destruir};
@@ -941,19 +1158,20 @@ function crearPopular(){
 // Identidad de la institución que ofrece el trabajo. En una candidatura el
 // equipo que se dirige todavía puede ser el anterior.
 function oficina25(o){
- const club=o.club,madrid=club.n==='Real Madrid',carbonero=club.n==='Peñarol';
- const lugar=typeof LUGARES_CLUB!=='undefined'?LUGARES_CLUB[club.n]:null;
- const info=typeof CLUB_INFO!=='undefined'?CLUB_INFO[club.n]:null;
- const casa=lugar?.cancha||info?.est||club.p;
- const destino=o.div<3&&lugar?.cantera?lugar.cantera:casa;
- const formal=club.niv>=4||madrid;
+ const club=o.club,identidad=identidad25(club,o.div);
+ const {especial,region,nivel,estadio:casa}=identidad;
+ const madrid=especial==='madrid',carbonero=especial==='penarol';
+ const destino=o.div<3&&identidad.sede?identidad.sede:casa;
+ const formal=nivel===3;
  const props=formal?['folio','magnetica','cafe']:['carpeta','pizarrita','taza'];
- const sede=madrid?'bernabeu':carbonero?'pasto':'ventana';
- const fondos=madrid?[sede]:[sede,'sala','mesa'];
- const presidente=madrid?'presidencia':'presidente';
- return {club,madrid,carbonero,casa,destino,formal,props,fondos,presidente,
-   division:typeof DIVISIONES!=='undefined'&&DIVISIONES[o.div]?tDiv(DIVISIONES[o.div].n):'',
-   escudo:'escudos/'+slugClub(club.n)+'.png'};
+ // El coordinador de la cantera y el presidente de Primera comparten
+ // la identidad del club. La elección del reparto no consume azar del juego.
+ const local={river:true,nacional:true,boca:false,penarol:false,barcelona:true}[especial];
+ const traje=local??(region==='espana'?nivel>1:region==='plata'?nivel===2:nivel===3);
+ const presidente=traje?'presidencia':'presidente';
+ const asesor=!madrid&&nivel>1&&(o.div<3||especial==='boca'||especial==='barcelona'||region==='resto'&&nivel===3);
+ return {...identidad,club,madrid,carbonero,casa,destino,formal,props,presidente,asesor,
+   division:typeof DIVISIONES!=='undefined'&&DIVISIONES[o.div]?tDiv(DIVISIONES[o.div].n):''};
 }
 function tamano25(){return innerWidth<=720||max(innerWidth,innerHeight)<=860?'chica':'grande'}
 function arte25(k,tam=tamano25()){return 'assets/escenario/'+tam+'/'+k+'.webp'}
@@ -962,7 +1180,7 @@ function arte25(k,tam=tamano25()){return 'assets/escenario/'+tam+'/'+k+'.webp'}
 // El relieve depende de la luz y se compone una sola vez por reunión.
 function banderin25(id,img){
  const pa=document.createElement('canvas');pa.width=240;pa.height=452;
- const l=pa.getContext('2d'),[a,b]=id.club.c||['#EEE','#92733A'];
+ const l=pa.getContext('2d'),a=id.primario,b=id.secundario;
  const luz=l.createLinearGradient(0,0,224,0);
  for(const [u,c] of [[0,'#5c4222'],[.15,'#eccd86'],[.24,'#795328'],[.49,'#fedc98'],[.6,'#926431'],[.82,'#e8c27a'],[1,'#5b361c']])luz.addColorStop(u,c);
  l.fillStyle=luz;l.beginPath();l.ellipse(120,420,85,17,0,0,2*PI);l.fill();
@@ -978,7 +1196,12 @@ function banderin25(id,img){
  if(patron==='banda'){l.beginPath();l.moveTo(25,77);l.lineTo(215,213);l.lineWidth=39;l.strokeStyle=b;l.stroke()}
  if(img.naturalWidth){
    const k=min(112/img.naturalWidth,142/img.naturalHeight),w=img.naturalWidth*k,h=img.naturalHeight*k;
-   l.save();l.shadowColor='#080a0b99';l.shadowBlur=6;l.shadowOffsetY=3;
+   l.save();
+   // Un filete de luz separa las insignias monocromas que comparten
+   // color con el paño, sin repintar el escudo de la institución.
+   l.shadowColor='#ffe8afde';l.shadowBlur=3;
+   l.drawImage(img,120-w/2,161-h/2,w,h);
+   l.shadowColor='#080a0b99';l.shadowBlur=6;l.shadowOffsetY=3;
    l.drawImage(img,120-w/2,161-h/2,w,h);l.restore();
  }
  const pliegue=l.createLinearGradient(30,0,206,10);
@@ -1024,24 +1247,36 @@ function banderin25(id,img){
    const plano=document.createElement('div'),ubicacion=document.createElement('div');
    const abort=new AbortController();
    const sesion=actual={plano,ubicacion,banner,abort};
-   plano.className='e25-expediente';plano.setAttribute('aria-hidden','true');
-   plano.dataset.fondo=id.fondos[0];
+   plano.className='e25-expediente e25-'+tramo;plano.setAttribute('aria-hidden','true');
+   marcarClub25(plano,id);
+   plano.dataset.fondo=id.despacho;
    const imagenes=[];
-   function placa(k,clase){
+   function placa(k,clase,ruta){
      const img=new Image();img.className=clase;img.alt='';img.draggable=false;
-     img.src=arte25(k,tam);plano.append(img);imagenes.push(img.decode());
+     img.src=ruta||arte25(k,tam);plano.append(img);imagenes.push(img.decode());
      return img;
    }
-   placa(id.fondos[0],'e25-fondo');
-   if(!id.madrid){placa('sala','e25-vidriera');placa('mesa','e25-escritorio')}
+   placa(null,'e25-fondo',id.despacho);
+   if(!id.madrid){
+     if(id.nivel===3){
+       placa(null,'e25-cancha-ventana',id.fondoEstadio);
+     }
+     placa('mesa','e25-escritorio')
+   }
    const papel=document.createElement('div');papel.className='e25-documento';
    papel.append(placa(firma?'contrato':'folio','e25-cubierta'));
    const sello=new Image();sello.className='e25-membrete';sello.alt='';sello.src=id.escudo;
+   imagenes.push(sello.decode().then(()=>{
+     if(abort.signal.aborted)return;
+     const bandera=banderin25(id,sello);
+     bandera.className='e25-insignia-mesa';
+     plano.append(bandera);
+   }).catch(()=>sello.remove()));
    papel.append(sello);plano.append(papel);
    sello.onerror=()=>sello.remove();
    ubicacion.className='e25-ubicacion';
    ubicacion.textContent=id.destino;
-   if(id.destino!==id.casa&&id.madrid)ubicacion.title=tr('Reunión en ','Reunião no ','Meeting at ')+id.casa;
+   ubicacion.title=id.formativas?id.casa:id.sede;
    const apuntar=e=>{
      if(reducido.matches||document.hidden)return;
      const k=innerWidth<660?6:13;
@@ -1056,7 +1291,8 @@ function banderin25(id,img){
    }).catch(()=>{if(actual===sesion)quitar()});
  }
  function refrescar(){if(!pendiente)pendiente=requestAnimationFrame(actualizar)}
- new MutationObserver(refrescar).observe(root,{childList:true,attributes:true,attributeFilter:['class','data-oferta-noche','data-escena-noche']});
+ new MutationObserver(refrescar).observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['class','data-oferta-noche','data-escena-noche']});
+ new MutationObserver(refrescar).observe(portada,{subtree:true,attributes:true,attributeFilter:['aria-checked']});
  refrescar();
 })();
 
@@ -1219,6 +1455,7 @@ function mesaBernabeu25(sala,arte,g){
  async function revisar(){
    const d=datos();
    if(!d){desmontar();return}
+   if(actual&&!d.corte&&d.o!==actual.oferta)desmontar();
    if(actual){
      if(actual.esperando()||actual.pregunta()===d.q)return;
      if(d.corte){desmontar();return}
@@ -1232,23 +1469,40 @@ function mesaBernabeu25(sala,arte,g){
    try{
      const id=oficina25(d.o),arte={},tam=tamano25();
      const recursos=id.madrid?['mesa-bernabeu','mesa-vertical','mesa-dt','mesa-respuesta']:
-       [...id.fondos,id.presidente,'contraplano',...id.props];
-     await Promise.all([hoja(),...recursos.map(async nombre=>{
-       const img=new Image();img.decoding='async';img.src=arte25(nombre,tam);
+       ['mesa',id.presidente,'contraplano',...id.props];
+     async function leer(nombre,url=arte25(nombre,tam)){
+       const img=new Image();img.decoding='async';img.src=url;
        await img.decode();arte[nombre]=img;
-     })]);
+     }
+     const capas=[hoja(),...recursos.map(n=>leer(n))];
+     if(!id.madrid){
+       if(id.asesor)capas.push(leer('dirigente'));
+       // Las ventanas y los despachos ocupan planos separados. Las vistas
+       // exteriores son opcionales, también con el juego sin conexión.
+       if(id.nivel===3)capas.push(leer('sala'));
+       else capas.push(leer('despacho',id.despacho).catch(()=>leer('despacho',arte25('despacho-barrio',tam))));
+       if(id.nivel>1)capas.push(leer('exterior',id.carbonero?arte25('pasto',tam):id.fondoEstadio)
+         .catch(()=>leer('exterior',arte25('ventana',tam))));
+     }
+     await Promise.all(capas);
      if(!id.madrid){
        const emblema=consulta('.v14-mesa .escudo img')||new Image();
        if(!emblema.src)emblema.src=id.escudo;
        try{await emblema.decode()}catch{}
        arte.banderin=banderin25(id,emblema);
      }
-     const vigente=datos();if(!vigente||vigente.corte||vigente.o.club.n!==id.club.n)return;
+     const vigente=datos();if(!vigente||vigente.corte||vigente.o!==d.o)return;
      actual=abrir(arte,id);actual.presentar(vigente);
    }catch(e){
      fallo=datos()?.q;desmontar();
      console.warn('Se conserva la entrevista original.',e);
-   }finally{entrada?.cancel();cargando=false}
+   }finally{
+     entrada?.cancel();cargando=false;
+     // En un salto rápido a otra candidatura puede cambiar la pregunta
+     // mientras se decodifica la anterior.
+     const vigente=datos();
+     if(!actual&&vigente?.q&&vigente.q!==d.q)queueMicrotask(revisar);
+   }
  }
  new MutationObserver(revisar).observe(root,{childList:true,attributes:true,attributeFilter:['class']});
  revisar();
@@ -1310,7 +1564,11 @@ function mesaBernabeu25(sala,arte,g){
  function abrir(arte,id){
    const sala=document.createElement('div'),canvas=document.createElement('canvas'),g=canvas.getContext('2d',{alpha:false});
    if(!g)throw Error('Canvas no disponible');
-   sala.className='e25-sala e25-frente';sala.dataset.casa=id.madrid?'madrid':id.carbonero?'penarol':'club';sala.setAttribute('role','dialog');sala.setAttribute('aria-modal','true');
+   sala.className='e25-sala e25-frente';
+   marcarClub25(sala,id);
+   Object.assign(sala.dataset,{equipo:id.nombre,region:id.region,
+     directivo:id.madrid?'mesa-respuesta':id.presidente,division:id.division});
+   sala.setAttribute('role','dialog');sala.setAttribute('aria-modal','true');
    sala.setAttribute('aria-labelledby','e25-pregunta');sala.tabIndex=-1;
    canvas.setAttribute('aria-hidden','true');sala.append(canvas);
    const interfaz=document.createElement('div');interfaz.className='e25-dialogo';sala.append(interfaz);
@@ -1386,6 +1644,62 @@ function mesaBernabeu25(sala,arte,g){
      c.addColorStop(0,'rgba(9,4,2,'+op+')');c.addColorStop(1,'rgba(9,4,2,0)');
      g.fillStyle=c;g.fillRect(-1,-1,2,2);g.restore();
    }
+   function despacho(x,y,t,a,b,izq){
+     // El fondo se mueve menos que la ventana y la mesa. El marco
+     // de la oficina media deja pasar el exterior sólo por el cristal.
+     const grande=id.nivel===3,media=id.nivel===2;
+     g.save();
+     g.translate(izq+x*.43,y*.4-b*.016);
+     if(grande){
+       g.drawImage(arte.exterior,-x*.23-a*.014,-y*.19-b*.032,a*1.028,b*(id.carbonero?1.19:1.05));
+     }else if(media){
+       g.drawImage(arte.despacho,-a*.062,-b*.036,a*1.12,b*1.27);
+     }else{
+       // En la sede de barrio la lámpara de pared y la foto del plantel
+       // enmarcan la cancha auxiliar. La ventana ya trae lluvia pintada.
+       g.drawImage(arte.despacho,-a*.55,-b*.024,a*1.56,b*1.31);
+     }
+     g.save();
+     if(media){
+       g.scale(a/400,b/225);
+       g.beginPath();g.moveTo(107,29);g.lineTo(251,25);g.lineTo(251,127);
+       g.lineTo(230,127);g.quadraticCurveTo(230,105,218,105);
+       g.lineTo(171,105);g.quadraticCurveTo(160,105,160,127);g.lineTo(107,127);g.closePath();
+       g.moveTo(260,25);g.lineTo(394,21);g.lineTo(394,127);g.lineTo(260,127);g.closePath();g.clip();
+       g.drawImage(arte.exterior,98-x*.14,-9-y*.09,310,173);
+       // El vidrio aporta tinte, sin superponer dos canchas distintas.
+       const reflejo=g.createLinearGradient(247,23,247,117);
+       reflejo.addColorStop(0,'#07101db0');reflejo.addColorStop(.53,'#10192665');reflejo.addColorStop(1,'#0c171f90');
+       g.fillStyle=reflejo;g.fillRect(106,20,291,108);
+       g.setTransform(dpr,0,0,dpr,izq*dpr,0);
+     }else if(!grande){
+       g.beginPath();g.rect(.47*a,0,.48*a,b*.446);g.clip();
+     }
+     if(!quieto){
+       g.strokeStyle='#e3ebff35';g.lineWidth=.85;g.beginPath();
+       for(let i=0;i<(compacto?24:49);i++){
+         const px=((i*131.41-t*21)%a+a)%a,py=(i*59+t*(215+i%7*23))%(mesaY*.9);
+         g.moveTo(px,py);g.lineTo(px-1.6,py+11+i%5*2);
+       }
+       g.stroke();
+     }
+     g.restore();
+     if(grande)g.drawImage(arte.sala,0,0,a,b*1.02);
+     // Reflejos del color institucional, detrás de los personajes.
+     const tinte=g.createLinearGradient(0,0,a,b*.55);
+     tinte.addColorStop(0,id.primario);tinte.addColorStop(1,id.secundario);
+     g.fillStyle=tinte;g.globalAlpha=.086;g.fillRect(0,0,a,b*.72);g.globalAlpha=1;
+     if(!grande){g.fillStyle=media?'#1017233b':'#27150a2b';g.fillRect(0,0,a,b*.72)}
+     g.restore();
+     if(arte.dirigente&&!vertical){
+       const al=h*.54,an=al*arte.dirigente.width/arte.dirigente.height;
+       const ax=w*.846+x*.53-an/2,ay=mesaY-al*.827+y*.57;
+       g.save();g.globalAlpha=.93;
+       g.drawImage(arte.dirigente,ax,ay,an,al);g.restore();
+     }
+     const altoMesa=max(b,(h-mesaY)*2.91);
+     g.drawImage(arte.mesa,izq+x*.84,mesaY-altoMesa*.641+y*.78,a,altoMesa);
+   }
    function dibujar(){
      const t=quieto?0:tiempo,edad=t-desde;
      if(mesaReal){
@@ -1400,27 +1714,14 @@ function mesaBernabeu25(sala,arte,g){
      const izq=(w-a)/2;
      g.setTransform(dpr,0,0,dpr,0,0);
      g.fillStyle='#101726';g.fillRect(0,0,w,h);
-     {
-       if(id.carbonero)g.drawImage(arte.pasto,izq+x*.21,-b*.055+y*.23,a,b*1.19);
-       else g.drawImage(arte.ventana,izq+x*.22,-b*.02+y*.17,a,b*1.04);
-       if(!quieto){
-         g.strokeStyle='#e3ebff31';g.lineWidth=.85;g.beginPath();
-         for(let i=0;i<(compacto?24:49);i++){
-           const px=((i*131.41-t*21)%w+w)%w,py=(i*59+t*(215+i%7*23))%(mesaY*.9);
-           g.moveTo(px,py);g.lineTo(px-1.6,py+11+i%5*2);
-         }
-         g.stroke();
-       }
-       g.drawImage(arte.sala,izq+x*.45,-b*.016+y*.4,a,b*1.02);
-       const altoMesa=max(b,(h-mesaY)*2.91);
-       g.drawImage(arte.mesa,izq+x*.84,mesaY-altoMesa*.641+y*.78,a,altoMesa);
-     }
+     despacho(x,y,t,a,b,izq);
      const base=mesaY+h*.047+y*.77;
-     const altoP=min(h*(compacto?.345:vertical?.399:id.madrid?.425:.393),w*(id.madrid?.626:.437))*(1+foco*.038);
-     const anchoP=altoP*(id.madrid?1:896/625);
-     const posP=w*(compacto?.625:vertical?.61:.641)+x*.68;
+     const traje=id.presidente==='presidencia';
+     const altoP=min(h*(compacto?.345:vertical?.399:traje?.425:.393),w*(traje?.626:.437))*(1+foco*.038);
+     const anchoP=altoP*(traje?1:896/625);
+     const posP=w*(compacto?.625:vertical?.61:arte.dirigente?.608:.641)+x*.68;
      sombra(posP,base-3,anchoP*.565,altoP*.084,.87);
-     const img=arte[id.presidente],cols=id.madrid?2:4,u=img.width/cols,v=img.height/(id.madrid?2:1);
+     const img=arte[id.presidente],cols=traje?2:4,u=img.width/cols,v=img.height/(traje?2:1);
      g.drawImage(img,(pres%cols)*u+1,floor(pres/cols)*v+1,u-2,v-2,posP-anchoP*.5,base-altoP,anchoP,altoP);
      const bandera=arte.banderin,fh=min(w*.196,h*.28),fw=fh*240/452;
      const fx=w*(vertical?.927:.897)+x*1.01,fy=base+fh*.039+y*.21;
@@ -1475,9 +1776,11 @@ function mesaBernabeu25(sala,arte,g){
      volver.onclick=()=>{if(!espera&&atras?.isConnected)atras.click()};
      const sello=consulta('.v14-mesa .escudo');
      if(sello)cabeza.append(sello.cloneNode(true));
+     else{const img=nodo('img',cabeza,'escudo');img.alt='';img.src=id.escudo}
      const quien=nodo('div',cabeza,'e25-club');
      nodo('strong',quien,'',d.o.club.n);
-     nodo('span',quien,'e25-lugar',id.casa);
+     const lugar=nodo('span',quien,'e25-lugar',id.destino);
+     lugar.title=[id.division,id.destino,id.casa!==id.destino?id.casa:''].filter(Boolean).join(' · ');
      nodo('span',cabeza,'e25-cuenta','0'+(d.n+1)+' / 04');
      const data=textos(d),bloque=nodo('div',interfaz,'e25-pregunta');
      const nombre=consulta('.v30-entrevistador b')?.textContent;
@@ -1605,9 +1908,15 @@ function mesaBernabeu25(sala,arte,g){
    oir(sala,'keydown',e=>{
      if(e.key==='Escape'&&matices&&!matices.hidden){matices.querySelector('button').click();e.preventDefault()}
    });
-   return {presentar,pregunta:()=>d?.q,esperando:()=>espera,destruir(){
+   return {presentar,get oferta(){return d?.o},pregunta:()=>d?.q,esperando:()=>espera,destruir(){
      cancelar();abort.abort();devolver();sala.remove();if(app)app.inert=antesInerte;
-     canvas.width=1;
+     // En un corte anticipado la directiva conserva el último gesto.
+     // La nota y el botón de vacantes continúan siendo los de la partida.
+     const cierre=consulta('.v34-corte');
+     if(encendido&&cierre&&reaccion==='corte'){
+       canvas.className='e25-despedida';cierre.prepend(canvas);
+       cierre.querySelector('button')?.focus({preventScroll:true});
+     }else canvas.width=1;
    }};
  }
 })();
@@ -2499,13 +2808,8 @@ function salaIdentidad25(root,signal){
    return n&&CLUBES.find(c=>c.n===n);
  };
  function sede(c){
-   const real=(typeof LUGARES_CLUB!=='undefined'&&LUGARES_CLUB[c.n])||
-       (typeof CANCHAS_ARTE!=='undefined'&&CANCHAS_ARTE[c.n]);
-   const nivel=max(c.nivHist||0,c.niv||0);
-   const ruta=real&&typeof arteCancha==='function'?arteCancha(c,3):
-    nivel>=4?'assets/v15/noche-europea.jpg':nivel===3?'assets/v31/estadio-medio.jpg':'assets/v31/estadio-chico.jpg';
-   const nombre=real&&typeof nombreCancha==='function'?nombreCancha(c,3):c.p;
-   return {ruta,nombre};
+   const id=identidad25(c);
+   return {ruta:id.fondoEstadio,nombre:id.estadio};
  }
  let sesion=null;
  function entrar(){
@@ -2525,7 +2829,7 @@ function salaIdentidad25(root,signal){
      }
      const {ruta,nombre}=sede(c);
      if(rotulo.dataset.club!==c.n){
-       rotulo.hidden=false;rotulo.dataset.club=c.n;
+       rotulo.hidden=false;marcarClub25(rotulo,identidad25(c));
        rotulo.dataset.estado=c===club?'elegido':'previa';
        rotulo.replaceChildren();
        const marca=crear(rotulo,'div','e25-institucion');
@@ -2761,6 +3065,9 @@ function salaIdentidad25(root,signal){
 // La cancha y los gestos son ilustraciones de cada plan. El marcador de tinta
 // deriva de la longitud del trazo para permanecer estable durante la animación.
 function trazoIdea25(cnv){
+// Doble filete del equipo propio. La tiza dorada continúa señalando a
+// los protagonistas de la jugada y la cruz sigue reservada para el rival.
+const camiseta=cnv.dataset.camiseta,vivo=cnv.dataset.vivo;
 const ctx=cnv.getContext('2d'),orden=['protagonista','vertigo','equilibrio','contra'],ejemplos=['ofe','tdef','def','tofe'];
 const clamp=lim,ease=curva;
 const cases=[
@@ -2852,6 +3159,10 @@ function player(point,n,active){
  mark(point,21,n*.88);
  if(!book)fill(active?'#f6d494':'#121d1d');else if(active)fill('#dda94c',.78);
  stroke(book?'#3a281b':active?'#fff4c6':'#ebc986',book?3.1:2.3,.96);
+ if(camiseta&&!book&&!active){
+   ctx.beginPath();ctx.arc(x,y,18.4,0,2*PI);stroke(camiseta,3.8,.94);
+   ctx.beginPath();ctx.arc(x,y,18.4,-.9,.9);stroke(vivo,3.8,.94);
+ }
  ctx.save();ctx.translate(x,y);ctx.rotate(book?-.045*(n%3):-.018);
  ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=(book||small?'600 ':'500 ')+(small?'29':'23')+'px E25Barlow, Barlow, sans-serif';
  ctx.fillStyle=book||active?'#211b12':'#ffe4aa';ctx.fillText(n,0,.5);ctx.restore();
@@ -3222,6 +3533,8 @@ function miradaIdea25(escena,arte,signal){
    const vida=new AbortController(),signal=vida.signal;
    const escena=document.createElement('div');
    escena.className='e25-idea';escena.dataset.fase='elegir';
+   const identidad=identidad25(d.o.club,d.o.div);
+   marcarClub25(escena,identidad);
    escena.setAttribute('role','region');escena.setAttribute('aria-label',tr('Tu idea táctica','Sua ideia tática','Your tactics'));
    const al=(n,k,f)=>n.addEventListener(k,f,{signal});
    function crear(p,tag,clase,txt){
@@ -3229,10 +3542,13 @@ function miradaIdea25(escena,arte,signal){
      if(txt)n.textContent=txt;if(tag==='button')n.type='button';p.append(n);return n;
    }
    const plano=crear(escena,'canvas','e25-aula');
+   plano.dataset.camiseta=identidad.primario;
+   plano.dataset.vivo=identidad.secundario;
    plano.setAttribute('role','button');plano.tabIndex=0;
    const tabla=crear(escena,'div','e25-tabla');
    escena.dataset.sala=arte.analisis?'analisis':'vestuario';
    const firma=crear(tabla,'div','e25-club-idea');
+   firma.title=identidad.formativas?identidad.sede:identidad.estadio;
    firma.insertAdjacentHTML('beforeend',escudo(d.o.club,40));
    crear(firma,'span','',d.o.club.n);
    const sistema=crear(firma,'strong','');
@@ -3636,10 +3952,30 @@ function tribunaBanco25(signal){
    actual=pista;previo=volumen
  }
 }
-// Campo inmóvil. La popular se dibuja sobre las gradas del Campeón del Siglo.
+// Cada uno de los tres ayudantes conserva sus cuatro gestos completos.
+// Una veladura cambia la campera en los cuatro dibujos sólo al abrir la escena.
+function indumentariaBanco25(imagen,equipo){
+ if(equipo.especial==='penarol')return imagen;
+ const lienzo=document.createElement('canvas');
+ const w=lienzo.width=imagen.width,h=lienzo.height=imagen.height;
+ const g=lienzo.getContext('2d');
+ g.drawImage(imagen,0,0,w,h);
+ g.globalCompositeOperation='source-atop';
+ const color=equipo.region==='plata'?equipo.secundario:equipo.primario;
+ for(let i=0;i<2;i++){
+   const alto=h/2,y=i*alto;
+   const velo=g.createLinearGradient(0,y+alto*.45,0,y+alto);
+   velo.addColorStop(0,'#10182700');
+   velo.addColorStop(.48,color+'33');
+   velo.addColorStop(1,color+'60');
+   g.fillStyle=velo;g.fillRect(0,y,w,alto);
+ }
+ return lienzo
+}
+// Campo inmóvil. La grada reacciona a favor del dueño de casa.
 // Cada gesto es una celda completa, con el mismo registro de hombros y cabeza.
-function gradaBanco25(canvas,arte,signal){
- const g=canvas.getContext('2d',{alpha:false}),popular=crearPopular();
+function gradaBanco25(canvas,arte,signal,id,local){
+ const g=canvas.getContext('2d',{alpha:false}),popular=crearPopular(id);
  let objetivoX=0,objetivoY=0,x=0,y=0;
  const ver=(a,b)=>{objetivoX=a;objetivoY=b};
  const fondo=canvas.parentElement;
@@ -3647,7 +3983,7 @@ function gradaBanco25(canvas,arte,signal){
  fondo.addEventListener('pointerleave',()=>ver(0,0),{signal});
  signal.addEventListener('abort',()=>{popular.destruir();canvas.width=canvas.height=1},{once:true});
  function foto(img,n,c,f,x,y,w,h){
-   const u=img.naturalWidth/c,v=img.naturalHeight/f;
+   const u=img.width/c,v=img.height/f;
    g.drawImage(img,n%c*u+2,floor(n/c)*v+2,u-4,v-4,x,y,w,h)
  }
  function dibujar(t,fase,seg,resp,solo){
@@ -3660,14 +3996,17 @@ function gradaBanco25(canvas,arte,signal){
    if(quieto){t=0;x=0;y=0}else{x+=.17*(objetivoX-x);y+=.17*(objetivoY-y)}
    const pulso=quieto?0:sin(.66*t);
    const enfasis=quieto?0:curva(t/2.8);
-   const estado=fase==='resultado'?(resp?.sale?'alentando':'silencio'):fase==='ejecucion'?'alentando':'cantando';
+   const estado=fase==='resultado'?(local===!!resp?.sale?'alentando':'silencio'):fase==='ejecucion'?'alentando':'cantando';
    g.setTransform(ratio,0,0,ratio,0,0);
    g.fillStyle='#0b1113';g.fillRect(0,0,W,H);
    const z=altura/900*(1.12+.024*enfasis);
    g.save();g.translate(W*(vertical?.53:.312)+x*10+pulso*1.8,-.022*altura+y*5);g.scale(z,z);g.translate(-966,0);
    g.drawImage(arte.pasto,0,0,1600,900);popular.dibujar(g,estado,t,.85,seg);
-   const luz=g.createRadialGradient(960,76,0,960,76,185);
-   luz.addColorStop(0,'#ffbe55a0');luz.addColorStop(1,'#eba94b00');g.fillStyle=luz;g.fillRect(770,-100,385,385);g.restore();
+   if(id.carbonero){
+     const luz=g.createRadialGradient(960,76,0,960,76,185);
+     luz.addColorStop(0,'#ffbe55a0');luz.addColorStop(1,'#eba94b00');g.fillStyle=luz;g.fillRect(770,-100,385,385);
+   }
+   g.restore();
    const bh=altura*.78,bw=bh*16/9;
    g.drawImage(arte.banco,-bw*.23+x*18,altura-bh+7+y*7,bw,bh);
    g.fillStyle='rgba(3,9,14,.20)';g.fillRect(0,0,W,altura);
@@ -3700,30 +4039,44 @@ function gradaBanco25(canvas,arte,signal){
  return dibujar;
 }
 
-// Banco de local. Consumimos la situación y el orden ya resueltos por el
+// Banco de local y visitante. Consumimos la situación y el orden ya resueltos por el
 // juego. Sólo sus controles originales pueden registrar y ejecutar una orden.
 (function decisionesBanco25(){
  const $=q=>document.querySelector(q);
  const vigente=(r,x)=>encendido&&r?.isConnected&&r===$('#v16-sit')&&typeof tmp!=='undefined'&&tmp.sit===x;
  let sesion=null,pendiente=null,omitida=null;
  function candidatos(r,x){
-   if(!vigente(r,x)||!x?.sit||x.res||tmp.labActivo||S.sinBanco||S.esSeleccion||S.division!==3||S.club?.n!=='Peñarol')return;
-   const local=x.jor?.partidos?.find(p=>S.temp?.equipos?.[p.a]?.yo);
-   if(!local||local.neutral||x.jor.neutral||x.jor.t!=='liga')return;
+   if(!vigente(r,x)||!x?.sit||x.res||tmp.labActivo||S.sinBanco||S.esSeleccion||!S.club||!x.rival?.club)return;
+   const mio=i=>!!S.temp?.equipos?.[i]?.yo;
+   const cruce=x.jor?.partidos?.find(p=>mio(p.a)||mio(p.b));
+   const emitido=tmp.vivo?.jor===x.jor?tmp.vivo.info:null;
+   const local=cruce?mio(cruce.a):emitido?.soyA??x.jor?.soyA??true;
+   const id=sedeBanda25(local?S.club:x.rival.club,local?x.rival.club:S.club,cruce?.neutral||x.jor?.neutral||emitido?.neutral);
    const botones=[...r.querySelectorAll('.v16-ops .card')],ops=opsDe(x.sit,x.c);
    if(![3,4].includes(botones.length)||botones.length!==ops.length||!r.querySelector('#v19-confirmar')||!r.querySelector('#v16-cancha .pel'))return;
    if(!botones.every((b,i)=>b.getAttribute('onclick')==='marcarOrden('+i+')'))return;
-   return {botones,ops}
+   return {botones,ops,id,local}
  }
  async function montar(r,x,eleccion){
-   const arte={},tam=tamano25();
-   await Promise.all([hoja(),...['pasto','tecnico','banco','lluvia','ayudante-banco'].map(async k=>{
-     const im=new Image();im.decoding='async';im.src=arte25(k,tam);await im.decode();arte[k==='ayudante-banco'?'ayudante':k]=im
+   const {id,local}=eleccion,arte={},tam=tamano25();
+   const propio=identidad25(S.club,S.division);
+   // Los atlas son ficticios. El auxiliar viaja con su equipo.
+   const reparto={plata:['cuaderno','lapiz','banco'],espana:['banco','lapiz','cuaderno'],resto:['lapiz','cuaderno','banco']};
+   const casas={penarol:'banco',nacional:'lapiz',boca:'cuaderno',river:'lapiz',madrid:'cuaderno',barcelona:'banco'};
+   const rol=casas[propio.especial]||reparto[propio.region][propio.nivel-1];
+   const auxiliar='ayudante-'+rol;
+   const [fondo]=await Promise.all([fondoBanda25(id),hoja(),...['pasto','tecnico','banco','lluvia',auxiliar].map(async k=>{
+     const im=new Image();im.decoding='async';im.src=arte25(k,tam);await im.decode();arte[k===auxiliar?'ayudante':k]=im
    })]);
    if(!vigente(r,x)||x.res||omitida===r)return;
+   arte.pasto=componerBanda25(id,fondo,arte.pasto);
+   arte.ayudante=indumentariaBanco25(arte.ayudante,propio);
    const vida=new AbortController(),{signal}=vida;
    const al=(el,evento,fn)=>el.addEventListener(evento,fn,{signal});
    const root=document.createElement('div');root.className='e25-banda';root.dataset.etapa='leer';
+   identificarBanda25(root,id);
+   root.dataset.auxiliar=S.sinAyudante?'':rol;
+   root.dataset.equipo=propio.nombre;
    root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');
    root.setAttribute('aria-label',tr('Desde el banco','Do banco','From the dugout'));
    const crear=(p,t,c,s='')=>{const n=document.createElement(t);n.className=c;n.textContent=s;if(t==='button')n.type='button';p.append(n);return n};
@@ -3734,12 +4087,13 @@ function gradaBanco25(canvas,arte,signal){
    const s=x.sit,frase=frasesBanco25(x,ops,q('.v16-relato')?.textContent);
    const partido=crear(root,'canvas','bd-escena');partido.setAttribute('aria-hidden','true');
    const cab=crear(root,'div','bd-cab');
-   for(const club of [S.club,x.rival.club]){
+   for(const club of [id.local,id.visita]){
      const lado=crear(cab,'span','bd-equipo');lado.title=club.n;lado.setAttribute('aria-label',club.n);
      lado.insertAdjacentHTML('beforeend',escudo(club,32));crear(lado,'span','',club.n);
-     if(club===S.club)crear(cab,'i','','·')
+     if(club===id.local)crear(cab,'i','','·')
    }
-   crear(cab,'small','',tr('Fecha','Rodada','Round')+' '+(x.jor.k+1));
+   crear(root,'span','bd-estadio',id.lugar);
+   if(Number.isInteger(x.jor?.k))crear(cab,'small','',tr('Fecha','Rodada','Round')+' '+(x.jor.k+1));
    const sentido=crear(cab,'span','bd-sentido');
    sentido.innerHTML='<svg viewBox="0 0 64 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M1 8H7M11 8H17M21 8H58L49 2M58 8L49 14"/></svg>';
    sentido.title=tr('Atacás hacia la derecha','Ataque para a direita','Attacking right');
@@ -3795,7 +4149,7 @@ function gradaBanco25(canvas,arte,signal){
    function fallo(err){console.warn('Se conserva la decisión original.',err);clasica()}
    document.body.append(root);
    try{
-     const dibujar=gradaBanco25(partido,arte,signal),plano=planoBanco25(cancha,x,r,ops);
+     const dibujar=gradaBanco25(partido,arte,signal,id,local),plano=planoBanco25(cancha,x,r,ops);
      const valido=()=>!signal.aborted&&vigente(r,x);
      const etapa=()=>root.dataset.etapa;
      const anunciar=(a,b)=>{titulo.textContent=a;orden.textContent=b};
@@ -3847,8 +4201,9 @@ function gradaBanco25(canvas,arte,signal){
          refrescar=false
        }
        const fase=etapa();
-       tribuna(notas.open?.06:fase==='resultado'?(x.res?.sale?.49:.035):fase==='ejecucion'?.28:
-         fase==='elegir'&&seg>=9?.36:.16);
+       const alienta=local===!!x.res?.sale;
+       tribuna((notas.open?.06:fase==='resultado'?(alienta?.49:.035):fase==='ejecucion'?.28:
+         fase==='elegir'&&seg>=9?.36:.16)*id.escala);
        dibujar(t,fase,t-inicio,x.res,S.sinAyudante)
      }
      function paso(ms){
@@ -3929,7 +4284,7 @@ function gradaBanco25(canvas,arte,signal){
        }else{
          ficha(tr('Leé la jugada','Leia o lance','Read the play'),true);
          ficha(frase.relato);
-         if(!S.cuaderno?.[s.p]?.v&&s.pista)ficha(tr(...s.pista));
+         if(!S.sinAyudante&&!S.cuaderno?.[s.p]?.v&&s.pista)ficha(tr(...s.pista));
          if(fija>=0)ficha(tr(...ops[fija].t));
          const consejo=q('.v29-ayu')?.textContent;
          if(consejo&&!S.sinAyudante)ficha(consejo)
@@ -4109,14 +4464,102 @@ function sonidoEncuentro25(signal){
  return sonar
 }
 
-// Ciudad Deportiva de Peñarol · primera charla. Las figuras son actores ficticios, sin identidad
-// individual. El número sale de la partida. Los retratos sólo acompañan la ficha.
-async function arteAromos25(){
- const piezas=await Promise.all(['ciudad','dt','giro','lado','espalda','chalecos'].map(async n=>{
-   const im=new Image();im.src='assets/escenario/aromos/'+n+'.webp';await im.decode();return [n,im]
- }));
- return Object.fromEntries(piezas)
+// Se precargan sólo las hojas que se comparten entre entrenamientos.
+// Un lienzo por prenda, sin leer pixeles del archivo ni teñir piel o césped.
+const hojasDeCampo25=new Map();
+async function capaCampo25(url,comun=false){
+ if(hojasDeCampo25.has(url))return hojasDeCampo25.get(url);
+ const im=new Image();im.decoding='async';im.src=url;
+ const lista=im.decode().then(()=>im).catch(err=>{hojasDeCampo25.delete(url);throw err});
+ if(comun)hojasDeCampo25.set(url,lista);
+ return lista
 }
+function lienzoCampo25(w,h){
+ const c=document.createElement('canvas');c.width=w;c.height=h;return c
+}
+function equiparPlantel25(arte,id,telas){
+ const corte=lienzoCampo25(936,954),t=corte.getContext('2d');
+ for(const [fila,n] of ['lado','espalda','chalecos'].entries()){
+   const im=arte[n],c=lienzoCampo25(im.width,im.height),g=c.getContext('2d');
+   g.drawImage(im,0,0);
+   const vivos=id.especial==='madrid'?'#D4AF37':id.secundario;
+   // El chaleco usa el segundo color. Para una segunda tinta negra, se
+   // conserva un peto visible aun a contraluz.
+   const peto=['#000000','#111111','#0A0A0A'].includes(vivos.toUpperCase())?'#efaa40':vivos;
+   for(let i=0;i<2;i++){
+     const color=i?(n==='chalecos'?peto:vivos):id.primario;
+     t.globalCompositeOperation='copy';
+     t.drawImage(telas,i*936,fila*954,936,954,0,0,936,954);
+     t.globalCompositeOperation='multiply';t.fillStyle=color;t.fillRect(0,0,936,954);
+     t.globalCompositeOperation='destination-in';
+     t.drawImage(telas,i*936,fila*954,936,954,0,0,936,954);
+     g.globalCompositeOperation='source-atop';g.drawImage(corte,0,0,im.width,im.height)
+   }
+   arte[n]=c
+ }
+ corte.width=corte.height=1
+}
+// Horizonte del predio. Se corta por encima de las figuras de las vistas
+// generales y se une al césped pintado sobre el que pisan los jugadores.
+function componerPredio25(id,im,pasto,escudo){
+ const w=tamano25()==='chica'?1152:1664,h=w*9/16;
+ const c=lienzoCampo25(w,h),g=c.getContext('2d');
+ const [x,ancho,pie]=({
+   madrid:[.24,.72,.542],barcelona:[.165,.79,.556],nacional:[0,.82,.61],
+   boca:[0,.995,.55],river:[0,1,.56]
+ })[id.especial]||[null,[0,.99,.527],[.2,.72,.575],[.245,.755,.432]][id.nivel];
+ const origen=max(0,pie-ancho*.47);
+ g.filter='saturate(.85) sepia(.15) brightness(.92)';
+ if(id.especial==='madrid'){
+   // La imagen original se tomó desde arriba. Separa el perfil de Madrid
+   // del edificio y deja bajo la tribuna el césped al nivel de los pies.
+   const banda=(a,b,y,z)=>g.drawImage(im,x*im.width,a*im.height,ancho*im.width,(b-a)*im.height,0,h*y,w,h*(z-y)+1);
+   banda(.043,.247,0,.212);
+   banda(.247,.39,.212,.24);
+   banda(.39,pie,.24,.462);
+ }else g.drawImage(im,x*im.width,origen*im.height,ancho*im.width,(pie-origen)*im.height,0,0,w,h*.462);
+ g.filter='none';
+ const unir=g.createLinearGradient(0,h*.36,0,h*.46);
+ unir.addColorStop(0,'#0000');unir.addColorStop(.57,'#0005');unir.addColorStop(1,'#000');
+ g.globalCompositeOperation='destination-out';g.fillStyle=unir;g.fillRect(0,0,w,h);
+ g.globalCompositeOperation='destination-over';
+ g.drawImage(pasto,0,pasto.height*.405,pasto.width,pasto.height*.595,0,.355*h,w,.645*h);
+ g.globalCompositeOperation='source-over';
+ const matiz=g.createLinearGradient(0,0,w,h*.45);
+ matiz.addColorStop(0,'#08142875');matiz.addColorStop(.48,'#47392928');matiz.addColorStop(1,'#f7c97e4a');
+ g.fillStyle=matiz;g.fillRect(0,0,w,h);
+ // Valla a escala del plano lejano, por debajo de la línea de visión del DT.
+ if(escudo){
+   g.save();g.scale(w/1600,w/1600);g.translate(980,323);
+   g.transform(1,-.02,0,1,0,0);g.globalAlpha=.86;
+   g.fillStyle='#1215129e';g.fillRect(3,4,397,34);
+   g.fillStyle=id.primario;g.fillRect(0,0,397,31);
+   g.fillStyle=id.secundario;g.fillRect(0,25,397,6);
+   g.fillStyle='#0a1220bf';g.fillRect(0,0,397,25);
+   g.font='600 15px Barlow, sans-serif';g.fillStyle='#f6ebd6';g.textAlign='center';
+   g.fillText(id.nombre.toLocaleUpperCase(),198,18,298);
+   const k=22/max(escudo.width,escudo.height);
+   for(const x of [27,369])g.drawImage(escudo,x-escudo.width*k/2,13-escudo.height*k/2,k*escudo.width,k*escudo.height);
+   g.restore()
+ }
+ return c
+}
+async function arteAromos25(id){
+ const ruta=n=>'assets/escenario/aromos/'+n+'.webp';
+ const base=await Promise.all(['ciudad','dt','giro','lado','espalda','chalecos'].map(async n=>[n,await capaCampo25(ruta(n),true)]));
+ const arte=Object.fromEntries(base);
+ if(id.especial==='penarol')return arte;
+ const [fondo,telas,emblema]=await Promise.all([
+   capaCampo25(id.predio).catch(()=>capaCampo25(arte25('encuentro-predio'))),
+   capaCampo25(ruta('telas'),true),capaCampo25(id.escudo).catch(()=>null)
+ ]);
+ arte.ciudad=componerPredio25(id,fondo,arte.ciudad,emblema);
+ equiparPlantel25(arte,id,telas);
+ return arte
+}
+
+// Primera charla de cada club. Las figuras son actores ficticios, sin identidad
+// individual. El número sale de la partida. Los retratos sólo acompañan la ficha.
 function charlaAromos25(raiz,foto,arte,cantidad,audio,signal){
  const lienzo=document.createElement('canvas'),c=lienzo.getContext('2d',{alpha:false});
  if(!c)return;
@@ -4404,7 +4847,10 @@ function charlaAromos25(raiz,foto,arte,cantidad,audio,signal){
  });
  al(raiz,'pointerleave',()=>{ex=ey=0});
  al(document,'visibilitychange',activar);al(reducido,'change',activar);
- signal.addEventListener('abort',()=>{fin=true;clearTimeout(espera);visor.disconnect();pasos.disconnect();cancelAnimationFrame(anim)},{once:true});
+ signal.addEventListener('abort',()=>{
+   fin=true;clearTimeout(espera);visor.disconnect();pasos.disconnect();cancelAnimationFrame(anim);
+   for(const c of [suelo,lienzo,...Object.values(arte)])if(c instanceof HTMLCanvasElement)c.width=c.height=1
+ },{once:true});
  activar();return hablar
 }
 
@@ -4438,6 +4884,7 @@ function charlaAromos25(raiz,foto,arte,cantidad,audio,signal){
    const boton=(p,c,txt,fn)=>{const b=poner(p,'button',c,txt);b.addEventListener('click',fn);return b};
    const linea=(p,d)=>p.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+d+'"/></svg>');
    const raiz=poner(document.body,'div','mundo');
+   marcarClub25(raiz,arte.id);
    raiz.classList.add('e25-encuentro');raiz.setAttribute('role','region');raiz.tabIndex=-1;
    const etapa=tr('Primer entrenamiento','Primeiro treino','First training session');
    raiz.setAttribute('aria-label',etapa);
@@ -4486,9 +4933,9 @@ function charlaAromos25(raiz,foto,arte,cantidad,audio,signal){
    cab.insertAdjacentHTML('afterbegin',escudo(S.club,42));
    const rotulo=poner(cab,'div','ubicacion');
    poner(rotulo,'b','nombre',S.club.n);
-   const sede=typeof LUGARES_CLUB!=='undefined'?LUGARES_CLUB[S.club.n]:null;
-   const lugar=arte.aromos?'Ciudad Deportiva Néstor Gonçalves':S.division<3&&sede?.cantera?sede.cantera:sede?.ciudad||S.club.p;
-   poner(rotulo,'span','lugar',[lugar,etapa].filter(Boolean).join('  ·  '));
+   const lugar=arte.id.sede;
+   const categoria=arte.id.formativas&&DIVISIONES[S.division]?tDiv(DIVISIONES[S.division].n):etapa;
+   poner(rotulo,'span','lugar',[lugar,categoria].filter(Boolean).join('  ·  '));
    const cuerpo=poner(raiz,'div','guion');
    const pie=poner(raiz,'div','pie');
    const apoyo=poner(pie,'div','apoyo'),atajos=poner(pie,'div','atajos');
@@ -4759,7 +5206,7 @@ function charlaAromos25(raiz,foto,arte,cantidad,audio,signal){
    cargando=true;
    try{
      if(!actual){
-       const tam=tamano25(),arte={};
+       const tam=tamano25(),arte={id:identidad25(S.club,S.division)};
        const retratos=Promise.all(futbolistas25().map(async ({j,ruta})=>{
          const imagen=new Image();imagen.src=ruta;
          try{await imagen.decode();return {j,imagen}}catch{return null}
@@ -4767,10 +5214,9 @@ function charlaAromos25(raiz,foto,arte,cantidad,audio,signal){
        const cargar=async k=>{
          const im=new Image();im.decoding='async';im.src=arte25('encuentro-'+k,tam);await im.decode();arte[k]=im
        };
-       const local=S.club.n==='Peñarol'&&S.division===3&&!S.esSeleccion;
        const mundo=async()=>{
-         if(local){
-           try{arte.aromos=await arteAromos25();return}catch{/* Conservar la vista de entrenamiento disponible. */}
+         if(!S.esSeleccion){
+           try{arte.aromos=await arteAromos25(arte.id);return}catch(error){console.warn('No se pudo componer el predio.',error)}
          }
          await cargar('predio')
        };

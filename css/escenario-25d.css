@@ -1,4 +1,4 @@
-/* Escenario 2.5D · Solo se monta en el vivo local tras decodificar el arte.
+/* Escenario 2.5D · Solo se monta en el vivo tras decodificar el arte.
    Los elementos de la pantalla y sus controladores siguen siendo los del juego. */
 body:has(#s-partido.e25-activo){overflow:hidden}
 body:has(#s-partido.e25-activo) #cab{display:none!important}
@@ -32,16 +32,16 @@ body #app #s-partido.e25-activo>.marcador-editorial:before{
 }
 body #app #s-partido.e25-activo .marcador-club{
  display:flex;flex-direction:column;justify-content:center;align-items:center;position:absolute;
- top:27%;height:43%;left:7%;width:28%;gap:1cqw;min-width:0;padding:0;
+ top:24.5%;height:48%;left:7%;width:28%;gap:.8cqw;min-width:0;padding:0;
  color:#fff4d9;text-align:center;letter-spacing:.05em;text-transform:uppercase;
  font:600 clamp(10px,3.1cqw,18px)/1.02 'Barlow Condensed',Barlow,system-ui,sans-serif;
 }
 body #app #s-partido.e25-activo .marcador-club.visitante{left:65%;flex-direction:column-reverse}
 #s-partido.e25-activo .marcador-club .escudo{
- width:9.7cqw!important;height:11.1cqw!important;max-height:64%!important;display:grid!important;place-items:center;
+ width:9.7cqw!important;height:11.1cqw!important;max-height:59%!important;display:grid!important;place-items:center;
 }
 #s-partido.e25-activo .escudo :is(img,svg){display:block;width:100%;height:100%;object-fit:contain}
-#s-partido.e25-activo .marcador-club span:not(.escudo){width:100%;overflow-wrap:normal;text-wrap:balance}
+#s-partido.e25-activo .marcador-club span:not(.escudo){width:100%;overflow-wrap:normal;text-wrap:balance;letter-spacing:.015em}
 body #app #s-partido.e25-activo #vvM,body #app #s-partido.e25-activo #vvMin{
  position:absolute;display:block;left:50%;transform:translateX(-50%);letter-spacing:.02em;
  text-align:center;text-shadow:0 0 .25em #feaf4052;color:#ffda89;
@@ -49,8 +49,9 @@ body #app #s-partido.e25-activo #vvM,body #app #s-partido.e25-activo #vvMin{
 }
 body #app #s-partido.e25-activo #vvM{top:28%;font:700 10.1cqw/.98 'Barlow Condensed',Barlow,system-ui,sans-serif;font-variant-numeric:tabular-nums}
 body #app #s-partido.e25-activo #vvMin{top:55.5%;font:600 4.5cqw/1 Barlow,system-ui,sans-serif;color:#f6e8cd}
-#s-partido.e25-activo .e25-sede{position:absolute;top:1.7%;width:100%;text-align:center;color:#fff1c8;text-shadow:0 1px 2px #000,0 0 8px #000;
- font:600 2.35cqw/1.2 Barlow,system-ui,sans-serif;letter-spacing:.23em}
+#s-partido.e25-activo .e25-sede{position:absolute;top:1.7%;left:5%;width:90%;text-align:center;color:#fff1c8;text-shadow:0 1px 2px #000,0 0 8px #000;
+ font:600 2.5cqw/1.2 Barlow,system-ui,sans-serif;letter-spacing:.18em;text-wrap:balance}
+#s-partido.e25-activo .e25-sede-larga{font-size:2.34cqw;letter-spacing:.075em}
 #s-partido.e25-activo[data-hinchada=gol] #vvM{filter:brightness(1.32)}
 /* El relato y los controles originales viven en el dial y las teclas de la radio. */
 body #app #s-partido.e25-activo>.controles-banco{
@@ -80,6 +81,7 @@ body #app #s-partido.e25-activo>.controles-banco>button.e25-visor{
  font:600 clamp(9px,2.2cqw,13px)/1 Barlow,system-ui,sans-serif;color:#ffcb63;letter-spacing:.13em}
 .e25-visor i{height:.56em;width:.56em;border-radius:100%;background:#ffa121;box-shadow:0 0 .6em #ffaa31}
 .e25-visor b{display:block;font-weight:500;text-wrap:pretty}
+body #app #s-partido.e25-activo>.controles-banco>button.e25-visor.e25-largo{font-size:clamp(11px,3.26cqw,16px)}
 body #app #s-partido.e25-activo>.mezcla-audio{
  position:absolute;z-index:6;bottom:calc(var(--e-piso) + var(--e-radio)*.038);
  right:calc(var(--e-derecha) + var(--e-radio)*.061);
@@ -1493,6 +1495,13 @@ body>.e25-banda{
 .e25-banda .bd-cab,.e25-banda .bd-pie{position:absolute;display:flex;align-items:center;right:var(--borde);transform:translateY(-50%)}
 .e25-banda .bd-cab{top:7.4%;left:37.3%;gap:1.15em}
 .e25-banda .bd-equipo{display:flex;gap:.65em;align-items:center;letter-spacing:.055em;font-size:1em}
+.e25-banda .bd-estadio{
+ position:absolute;top:7.4%;left:var(--borde);transform:translateY(-50%);max-width:30%;
+ color:#faf2dc;font-size:clamp(11px,1vw,16px);letter-spacing:.09em;line-height:1.22;
+ text-shadow:0 1px 4px #000,0 1px 12px #020617,0 0 1em #040d14;
+ padding-left:.85em;border-left:3px solid var(--e25-local);text-wrap:balance;
+}
+.e25-banda .bd-equipo .escudo{flex:none}
 .e25-banda .bd-cab i{font-style:normal;color:var(--oro)}
 .e25-banda .bd-cab small,.e25-banda .bd-firma{font-size:.72em;text-transform:uppercase;color:var(--oro);letter-spacing:.2em;font-weight:500}
 .e25-banda .bd-cab small{margin-left:auto;white-space:nowrap}
@@ -1532,7 +1541,7 @@ body>.e25-banda{
 .e25-banda .bd-sentido{display:none;margin-left:auto;width:clamp(38px,5vw,76px);color:var(--oro)}
 .e25-banda .bd-sentido svg{display:block;width:100%!important;height:auto!important}
 .e25-banda[data-etapa=elegir] .bd-sentido{display:block}
-.e25-banda[data-etapa=elegir] .bd-cab small,.e25-banda[data-etapa=elegir] .bd-equipo>span{display:none}
+.e25-banda[data-etapa=elegir] .bd-cab small,.e25-banda[data-etapa=elegir] .bd-equipo>span:not(.escudo){display:none}
 .e25-banda[data-etapa=elegir]:not(.bd-trazando) .bd-firma{visibility:hidden}
 .e25-banda[data-etapa=elegir]:not(.bd-trazando) .bd-firma::before{visibility:visible}
 .e25-banda .bd-marca:is(.bd-mira,[aria-pressed=true]):before{background:#fff2ca;box-shadow:0 0 0 1px #ffe7a1,0 0 0 3px #101714,0 0 29px #ffb847}
@@ -1546,7 +1555,8 @@ body>.e25-banda{
 .e25-banda .bd-cerrar:before{content:'←'}
 @keyframes e25-tinta-orden{from{opacity:.05;transform:translate(-50%,-50%) scale(.8)}to{transform:translate(-50%,-50%) scale(1)}}
 @media(max-aspect-ratio:11/10){
- .e25-banda .bd-cab{left:46%;top:7%;gap:.6em;flex-wrap:wrap}
+ .e25-banda .bd-cab{left:46%;top:7%;gap:.6em}
+ .e25-banda .bd-estadio{max-width:37%;top:5.5%;font-size:clamp(11px,1.8vw,15px);letter-spacing:.045em}
  .e25-banda .bd-equipo{font-size:clamp(12px,2.25vw,18px);letter-spacing:.015em}
  .e25-banda .bd-cab small{display:none}
  .e25-banda .bd-voz{top:14.3%;left:46%;width:50%}
@@ -1560,7 +1570,7 @@ body>.e25-banda{
  .e25-banda .bd-plano{top:57%;width:100%}
  .e25-banda .bd-cab{top:9%;gap:.44em}
  .e25-banda .bd-voz{top:17%}
- .e25-banda .bd-equipo span{display:none}
+ .e25-banda .bd-equipo span:not(.escudo){display:none}
  .e25-banda .bd-cab small{display:block;font-size:10px;letter-spacing:.1em}
  .e25-banda .bd-pie{top:91%;gap:1vw;font-size:13px}
  .e25-banda .bd-aviso{position:absolute;top:-68%;width:100%;text-align:center}
@@ -1570,6 +1580,7 @@ body>.e25-banda{
  .e25-banda .bd-aux{gap:0}
 }
 @media(orientation:landscape) and (max-height:530px){
+ .e25-banda .bd-estadio{max-width:32%;letter-spacing:.02em}
  .e25-banda .bd-grito{font-size:16px}
  .e25-banda .bd-voz{top:62.5%}
  .e25-banda .bd-plano{width:min(62vw,103dvh)}
@@ -1578,7 +1589,91 @@ body>.e25-banda{
  .e25-banda .bd-resumen{font-size:11px;gap:.51em;margin-top:.34em}
  .e25-banda .bd-cab{font-size:12px}
 }
+@media(max-width:920px){
+ .e25-banda .bd-equipo>span:not(.escudo){display:none}
+}
 @media(prefers-reduced-motion:reduce){body>.e25-banda,.e25-banda *,.e25-banda *::after,.e25-banda *::before{animation:none!important;transition:none!important}}
+
+/* La seña de la casa se traslada de la firma al campo de entrenamiento. */
+#s-ofertas .e25-expediente::before{
+ width:auto;height:auto;background:linear-gradient(0deg,#080a1099,transparent 43%,#05080e1a 88%,#070d148c)
+}
+.e25-expediente .e25-insignia-mesa{
+ position:absolute;z-index:1;bottom:39%;right:4.3%;height:clamp(96px,21dvh,250px);width:auto;
+ transform:translate(calc(1.78 * var(--ex)),calc(1.62 * var(--ey)));
+ transition:transform .78s ease-out;filter:drop-shadow(3px 5px 6px #000a) brightness(.84);
+}
+.e25-expediente[data-nivel="1"] .e25-insignia-mesa{height:16dvh;bottom:38%}
+#s-ofertas .e25-expediente>img.e25-cancha-ventana{
+ top:0;right:8%;width:62%;height:56%;object-position:50% 58%;
+ transform:translate(calc(.62 * var(--ex)),calc(.58 * var(--ey)));
+ mask-image:radial-gradient(ellipse 58% 57% at 53% 46%,black 53%,transparent 95%);
+ filter:saturate(.75) brightness(.82);opacity:.8
+}
+#s-ofertas .e25-expediente[data-nivel="2"] .e25-fondo{filter:saturate(.74) brightness(.94)}
+#s-ofertas .e25-expediente[data-nivel="1"] .e25-fondo{object-position:82% 50%}
+#s-ofertas .e25-expediente .e25-documento::after{
+ content:'';position:absolute;left:22%;right:21%;bottom:23%;height:3px;opacity:.72;
+ transform:rotate(-2deg);background:linear-gradient(90deg,var(--e25-local) 67%,var(--e25-detalle) 67%);
+ box-shadow:0 1px 2px #0006
+}
+#s-ofertas .e25-expediente.e25-firma .e25-documento::after{left:29%;right:27%;bottom:17%;opacity:.52}
+.e25-idea .e25-club-idea .escudo{filter:drop-shadow(0 1px 4px #000a)}
+.e25-idea.e25-papel .e25-club-idea .escudo{filter:none}
+#s-identidad[data-e25-inicio] .e25-institucion span{text-wrap:balance}
+@media (max-aspect-ratio:1/1){
+ #s-ofertas .e25-expediente .e25-insignia-mesa{bottom:auto;top:9%;height:16dvh;right:7%}
+ #s-ofertas .e25-expediente>img.e25-cancha-ventana{height:45%;right:-10%;width:100%}
+}
+@media (max-width:560px){
+ #s-ofertas .e25-expediente .e25-insignia-mesa{top:5.5%;height:11dvh;right:8%}
+}
+@media(prefers-reduced-motion:reduce){
+ #s-ofertas .e25-expediente .e25-insignia-mesa{transition:none}
+}
+
+/* Entrevista. Nombre del equipo y sede pueden ocupar dos líneas en móvil. */
+.e25-sala .e25-cabecera .e25-club{min-width:0}
+.e25-sala .e25-club strong,.e25-sala .e25-lugar{overflow-wrap:anywhere;text-wrap:balance}
+.e25-sala .e25-cabecera .e25-pistas{flex-shrink:0}
+.e25-sala:not([data-casa=madrid]) .e25-firma{line-height:1.2}
+@media(max-width:940px){
+ .e25-sala .e25-cabecera .e25-club{flex-direction:column;gap:3px;align-items:flex-start}
+ .e25-sala .e25-club strong{font-size:clamp(13px,1.8vw,17px)}
+ .e25-sala .e25-club .e25-lugar{font-size:clamp(11px,1.5vw,14px);padding-left:0;border:0}
+}
+@media(max-width:490px){
+ .e25-sala .e25-cabecera{gap:6px}
+ .e25-sala .e25-cabecera .e25-pistas::before{display:none}
+ .e25-sala .e25-club .e25-lugar{max-width:none;white-space:normal;text-wrap:pretty}
+ .e25-sala .e25-cabecera .e25-club{line-height:1.05}
+ .e25-sala .e25-pregunta{top:calc(max(2dvh,env(safe-area-inset-top)) + 66px)}
+ .e25-sala .e25-pregunta .e25-firma{font-size:10.5px;letter-spacing:.065em}
+}
+/* El final anticipado de la entrevista guarda el último plano del directivo. */
+#s-ofertas.on .v34-corte:has(.e25-despedida){
+ position:fixed;inset:0;z-index:12;overflow:auto;isolation:isolate;
+ display:flex;flex-direction:column;justify-content:safe center;align-items:flex-start;
+ background:#0c1014;color:#fbf3e1;padding:max(28px,env(safe-area-inset-top)) 6vw max(28px,env(safe-area-inset-bottom));
+}
+.v34-corte .e25-despedida{
+ position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;pointer-events:none
+}
+.v34-corte:has(.e25-despedida)::before{
+ content:'';position:fixed;inset:0;z-index:-1;
+ background:linear-gradient(90deg,#060a0df5 4%,#070b0ec4 39%,#05091126 83%),linear-gradient(0deg,#040810a3,transparent 76%);
+}
+.v34-corte:has(.e25-despedida)>:not(canvas){
+ max-width:min(48vw,54ch);text-shadow:0 1px 4px #000
+}
+.v34-corte:has(.e25-despedida) .v14-pregunta{display:none}
+.v34-corte:has(.e25-despedida) .alerta{background:none;border:0;padding:0}
+.v34-corte:has(.e25-despedida) .etq{color:#e6cc8b}
+@media(max-aspect-ratio:1/1){
+ #s-ofertas.on .v34-corte:has(.e25-despedida){justify-content:safe flex-end}
+ .v34-corte:has(.e25-despedida)::before{background:linear-gradient(#070d1600 18%,#060a0ddd 59%,#060a0d 90%)}
+ .v34-corte:has(.e25-despedida)>:not(canvas){max-width:100%}
+}
 
 /* Primer entrenamiento. Un encuadre, desde la llegada hasta la cinta. */
 body:has(>.e25-encuentro){overflow:hidden}

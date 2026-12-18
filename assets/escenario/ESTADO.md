@@ -1,4 +1,35 @@
-# v70 · Peñarol en la Ciudad Deportiva · Lista para revisión
+# Escenario 2.5D · Todos los clubes · Lista para revisión
+
+Entrega sobre la v70 publicada. La versión queda en manos de Claude al integrar. Activar en Ajustes → Escenario 2.5D o con `?escenario=1`. Para comparar se puede usar `?escenario=0`. El trabajo está limitado a presentación, recursos, caché y pruebas. No se modificaron los archivos vNN, el guardado, los criterios de respuesta ni la simulación.
+
+## Alcance
+
+El catálogo inicial tiene 88 clubes. El juego suma el Real Betis al arrancar, por lo que se cubren **89 clubes** en diez países. Primera, Sub-19, Quinta y Séptima comparten los mismos recursos visuales con rotulación y ocupación adaptadas. Se conserva el nivel histórico del club cuando existe. Los niveles 1 y 2 usan los espacios chicos, el 3 los medianos y el 4 y el 5 los grandes.
+
+- **Portada y creación** conservan el túnel y el vestuario. La selección de club muestra el estadio del catálogo también al previsualizar clubes sin una ilustración exclusiva.
+- **Oferta, entrevista y firma** toman la identidad del club que ofrece el contrato, aunque el DT siga en otro. Tres tipos de despacho, insignia sobre la mesa, escudo en la carpeta y el contrato, directivos ficticios y los objetos de respuesta. Madrid conserva su sala propia.
+- **Idea táctica** mantiene la mirada, el cuaderno y la cancha. Las fichas propias llevan los colores del club y la tiza dorada identifica la acción. El ajuste manual se sigue abriendo con los controles del juego.
+- **Primer entrenamiento** conserva la herradura, los chalecos y la atención por sectores. Cada prenda se tiñe al entrar. Se usan las sedes conocidas del juego. Donde no hay un nombre de predio cargado se lee «Predio de» y el club. Los futbolistas de la ronda son figuras ficticias y reutilizables.
+- **Vivo y problemas tácticos** usan la sede del local aunque el usuario sea visitante. El volumen de público, las banderas y los trapos se ajustan al club y la categoría. El ayudante acompaña al DT en los viajes. Hay tres ayudantes con cuatro dibujos cada uno. Se respetan las opciones de jugar sin banco y sin ayudante.
+- **Boca, River, Real Madrid, Barcelona, Peñarol y Nacional** tienen predio, cancha y elementos de tribuna propios. Se reaprovechan las vistas de estadio ya disponibles para otros equipos. Las restantes son composiciones por tamaño, sin pretensión de reproducir la arquitectura real de todas las sedes. Las selecciones nacionales quedan fuera de esta entrega.
+
+## Revisión
+
+Desde la raíz, con Playwright y Chrome disponibles, ejecutar `node herramientas/recorrido-escenario.js --trabajos=3`. Para un caso puntual, `node herramientas/recorrido-escenario.js --club="Rampla Juniors" --div=3,2`. El informe y la galería filtrable se generan en `assets/escenario/revision/muestra-88/recorrido.json` y `recorrido.html`. La carpeta de revisión se mantiene local para no distribuir las capturas con el juego.
+
+El recorrido usa perfiles aislados y estados de prueba con semilla. Abre la portada y la selección del club una vez por equipo, recorre las demás escenas por categoría y abre el vivo y el banco de local y visitante. Verifica identidad, presencia de los lienzos y controles, sede, escudos, instancia de la escena y errores del navegador. No simula 356 carreras completas.
+
+Pasaron las 3.382 comprobaciones en 356 recorridos, sin incidencias de consola. Se generaron 245 capturas de las 25 combinaciones de país y tamaño de club que existen en el catálogo, junto con muestras de formativas y visitas. Pasaron los nueve verificadores del proyecto.
+
+Se probaron aparte la entrevista, el primer encuentro con cambio de capitán y la decisión en el banco, comparando resultados con el interruptor encendido y apagado. Se comprobó también el ingreso sin conexión luego de instalar el caché para Betis, Peñarol, Rampla, Madrid y PSG. Pruebas en Chromium, con tablet y celular emulados. Queda pendiente validar rendimiento en un iPad físico.
+
+## Integración
+
+Los nuevos archivos son la máscara de ropa, los dos ayudantes, las dos figuras de oficina en dos tamaños, el escudo del Betis y el recorrido reproducible. Los recursos de menor resolución se guardan para uso sin conexión. Cuando no se haya descargado la versión de escritorio se sirve la lámina chica del mismo dibujo. El origen del escudo y el único pedido nuevo de ilustración quedan anotados en PROMPTS.md. No hacen falta ganchos nuevos de lógica.
+
+---
+
+# v70 · Peñarol en la Ciudad Deportiva · Publicada
 
 17 de diciembre de 2026 · Primer encuentro del plantel principal con Escenario 2.5D activo.
 

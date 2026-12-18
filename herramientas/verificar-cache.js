@@ -6,7 +6,7 @@ const urls=[...html.matchAll(/(?:src|href)="((?:js|css)\/[^\"]+)"/g)].map(m=>m[1
 assert(urls.length>25);
 for(const u of urls){assert(u.endsWith('?v=70.0.0'),u);assert(sandbox.precache.includes(u),'No precache: '+u);assert(fs.existsSync(path.join(root,u.split('?')[0])),u);}
 const escenario=sandbox.precache.filter(u=>u.startsWith('assets/escenario/'));
-for(const n of ['ciudad','dt','giro','lado','espalda','chalecos']){
+for(const n of ['ciudad','dt','giro','lado','espalda','chalecos','telas']){
  const u='assets/escenario/aromos/'+n+'.webp';assert(escenario.includes(u),'No precache: '+u);
 }
 for(const u of escenario)assert(fs.existsSync(path.join(root,u)),'Falta recurso de Escenario 2.5D: '+u);
@@ -16,6 +16,23 @@ for(const tam of ['chica','grande']){
  }
 }
 const rostros=fs.readdirSync(path.join(root,'assets/escenario/rostros')).filter(n=>n.endsWith('.webp'));
+// La versión pequeña también cubre una primera entrada sin red desde escritorio.
+for(const n of ['ayudante-cuaderno','ayudante-lapiz','bernabeu','mesa-bernabeu','mesa-vertical','mesa-dt','mesa-respuesta',
+ 'inicio-vestuario','inicio-edades','inicio-memorias','presidente','presidencia','dirigente','contraplano',
+ 'despacho-barrio','despacho-grande','mesa','sala','ventana','cafe','carpeta','taza','pizarrita','folio',
+ 'magnetica','contrato','flash','fuego','humo','papeles','banco','tecnico','lluvia','grito','vidrio','cielo','radio','tablero']){
+ const url='assets/escenario/chica/'+n+'.webp';
+ assert(escenario.includes(url),'No precache: '+url);
+ assert(fs.existsSync(path.join(root,'assets/escenario/grande/'+n+'.webp')),n);
+}
+for(const f of ['v30/entrenamiento','v31/oficina-media','v31/ciudad-deportiva-media','v31/estadio-chico','v31/estadio-medio']){
+ const url='assets/'+f+'.jpg';
+ assert(sandbox.precache.includes(url)&&fs.existsSync(path.join(root,url)),url);
+}
+const escudos=sandbox.precache.filter(u=>u.startsWith('escudos/'));
+assert(new Set(escudos).size>=89,'Faltan escudos del catálogo');
+for(const u of escudos)assert(fs.existsSync(path.join(root,u)),u);
+assert.equal(new Set(sandbox.precache).size,sandbox.precache.length,'Recurso duplicado en el precache');
 assert(rostros.length>=24);
 for(const n of rostros)assert(escenario.includes('assets/escenario/rostros/'+n),'Falta retrato en el precache: '+n);
 const arte=sandbox.precache.filter(u=>u.startsWith('assets/v14/'));
