@@ -2177,3 +2177,77 @@ span.e25-futbolista > img{
  inset:calc(50% - 12px) auto auto 0;width:24px;height:24px;border-radius:50%;text-indent:0
 }
 #s-ruleta .card > .mini:has(> .e25-futbolista){display:inline-block;position:relative;padding-left:30px}
+
+/* La sala y la mesa de trabajo */
+body :is(#s-club,#s-prensa,#s-plantel)[data-sala25]{isolation:isolate;position:relative}
+.sala25{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:-1;background:#070b0c;--sx:0px;--sy:0px}
+.sala25>div,.sala25:after{position:absolute;inset:-3%;transition:transform .8s ease-out}
+.s25-fondo{background:var(--ambiente) center/cover no-repeat;transform:translate(var(--sx),var(--sy))}
+[data-sala25=micro] .s25-fondo{left:24%;background-position:center 38%}
+.s25-luz{background:radial-gradient(ellipse 23% 65% at 77% 10%,#ffdfab38,transparent),radial-gradient(ellipse at 84% 35%,color-mix(in srgb,var(--e25-local) 12%,transparent),transparent 48%);transform:translate(calc(-1 * var(--sx)),calc(-1 * var(--sy)))}
+.s25-cerca{background:linear-gradient(166deg,transparent 74%,#080a0b91 74.5%,#060809 91%);filter:blur(7px);transform:translate(calc(-2.3 * var(--sx)),calc(-2 * var(--sy)))}
+.sala25:after{content:"";background:linear-gradient(90deg,#06090afa 3%,#080b0def 36%,#080b0dd9 49%,transparent 74%),linear-gradient(0deg,#050808c9,transparent 51%)}
+[data-sala25=once] .s25-fondo{filter:brightness(.52) saturate(.76)}
+[data-sala25=once] .sala25:after{background:linear-gradient(105deg,#070c0ef5 10%,#060b0d85 64%,#060a0c56),linear-gradient(0deg,#050808e6,transparent 74%)}
+@media(prefers-reduced-motion:no-preference){
+ .s25-fondo{animation:s25-entrada 1.1s ease-out both}
+ [data-sala25=micro] .s25-luz{animation:s25-flash .65s ease-out .35s}
+}
+@keyframes s25-entrada{from{scale:1.045;opacity:.36}}
+@keyframes s25-flash{0%,100%{opacity:1}18%{background-color:#d5e9ff55}}
+body :is(#s-club[data-sala25=puerta],#s-prensa[data-sala25=micro])>:not(.sala25){width:min(54%,650px)!important;max-width:none!important;margin-inline:0!important}
+body #s-club[data-sala25=puerta]>.v31-banner,body #s-prensa[data-sala25=micro]>:is(.v14-prensa-escena,.mini){display:none!important}
+body #s-prensa[data-sala25=micro]>.noche-medio{background:none;border:0;padding:0;min-height:40px;margin-block:0 8px}
+body #s-prensa[data-sala25=micro]>.noche-medio>small{display:none}
+body #s-prensa[data-sala25=micro]>.ficha-sit{border:0;background:none;padding:0;font:italic 18px/1.4 Georgia,serif;color:#efe7d7;margin-block:8px 16px}
+body #s-prensa[data-sala25=micro]>.disp,body #s-club[data-sala25=puerta]>.disp{font:500 clamp(23px,2.1vw,32px)/1.16 Barlow,sans-serif;letter-spacing:.01em;margin:14px 0 8px}
+body #s-prensa[data-sala25=micro] .v62-frases{gap:3px}
+body :is(#s-club[data-sala25=puerta]>.card,#s-prensa[data-sala25=micro] .v62-frases button){
+ display:block;text-align:left;padding:10px 14px;margin:0;min-height:44px;border:0;border-left:2px solid #ccae714a;border-radius:0;background:linear-gradient(90deg,#12171596,transparent);box-shadow:none;font:400 16px/1.32 Barlow,sans-serif;color:#f6f1e5;transition:padding .26s,color .3s}
+body #s-club[data-sala25=puerta]>.card{margin:10px 0;padding-block:14px}
+body #s-club[data-sala25=puerta]>.card b{font:500 20px/1.3 Barlow,sans-serif;color:#eed5a3}
+body #s-club[data-sala25=puerta]>.card :is(.sub,.efecto,.costo){font-size:14px;margin-top:4px;line-height:1.3}
+body #s-prensa[data-sala25=micro] .v62-frases small{font-size:13px;color:#e1bf81;opacity:1}
+body :is(#s-club[data-sala25=puerta]>.card,#s-prensa[data-sala25=micro] .v62-frases button):is(:hover,:focus-visible){border-color:#e2be75;background:linear-gradient(90deg,#ad81383d,transparent);color:#ffe3ac;padding-left:21px}
+body #s-plantel[data-sala25=once]>.inicio-temporada{display:none!important}
+body #s-plantel[data-sala25=once]>.s25-sede{border:0;background:none;padding:0;margin:0}
+.s25-sede summary{font:500 14px/1.4 Barlow,sans-serif;color:#d9bb7e;cursor:pointer;padding:7px 0}
+body #s-plantel[data-sala25=once]>.v21-pres{border:0;background:none;padding:0;margin:4px 0 10px}
+body #s-plantel[data-sala25=once]>.cine-titulo{margin:6px 0 12px;border-bottom:1px solid #daba752e;padding-bottom:10px}
+body #s-plantel[data-sala25=once] .gestion-editorial{gap:clamp(16px,3vw,48px);grid-template-columns:minmax(0,1fr) minmax(0,44%);margin:0}
+body #s-plantel[data-sala25=once] .gestion-cancha{position:sticky;top:10px;align-self:start}
+body #s-plantel[data-sala25=once] .pizarra-titulares{background:#0a100fee;border:1px solid #d4b47466;border-radius:3px;box-shadow:0 13px 38px #0009;max-width:min(100%,57vh);margin:auto}
+body #s-plantel[data-sala25=once] .cancha-cuaderno{background:linear-gradient(#08261c57,#02181170),url('../assets/v32/cesped-corto-a.webp') center/cover}
+body #s-plantel[data-sala25=once] .cancha-cuaderno>rect:first-child{fill:transparent}
+body #s-plantel[data-sala25=once] .persona-fila{background:#060b0d9c;min-height:48px;padding:5px 8px;border-bottom:1px solid #c6ad7336;border-radius:0}
+body #s-plantel[data-sala25=once] .persona-fila:is(:hover,:focus-visible,[aria-pressed=true]){background:linear-gradient(90deg,#8f692d69,#0b0e0fce)}
+body #s-plantel[data-sala25=once] .banco-titulo{display:none}
+@media(max-width:760px){
+ body :is(#s-club[data-sala25=puerta],#s-prensa[data-sala25=micro])>:not(.sala25){width:100%!important}
+ body :is(#s-club[data-sala25=puerta],#s-prensa[data-sala25=micro]){padding-top:clamp(90px,16vh,180px)!important}
+ [data-sala25]:not([data-sala25=once]) .s25-fondo{inset:0 0 auto;height:55vh;background-position:center 36%}
+ [data-sala25]:not([data-sala25=once]) .sala25:after{background:linear-gradient(transparent 14%,#060a0ce8 29%,#060a0c 52%)}
+ body #s-plantel[data-sala25=once] .gestion-editorial{grid-template-columns:1fr}
+ body #s-plantel[data-sala25=once] .gestion-cancha{position:static}
+}
+@media(prefers-reduced-motion:reduce){.sala25>div{transition:none;transform:none}body [data-sala25] button{transition:none!important}}
+
+/* Retorno de cámara en primer término, fuera del área interactiva. */
+[data-sala25=micro] .s25-cerca{filter:none}
+.s25-monitor{position:absolute;right:5%;bottom:10%;width:18%;aspect-ratio:1.62;background:#050608;border-radius:6%;transform:perspective(48vw) rotateY(-25deg) rotateZ(4deg);box-shadow:0 -2px 2px #97826f80,5vw 2vw 1vw 2vw #07080a,2vw 7vw 1vw -1vw black;filter:blur(1.3px)}
+.s25-monitor i{position:absolute;inset:9% 7%;background:var(--ambiente) center 42%/138% auto;border:1px solid #a7947459}
+.s25-monitor i:before{content:"";position:absolute;top:8%;right:6%;background:#ff5f45;border-radius:50%;width:4%;aspect-ratio:1;box-shadow:0 0 6px red}
+.s25-monitor i:after{content:"";position:absolute;inset:13% 36% 46%;border:1px solid #fff8}
+body #s-prensa[data-sala25=micro]>.noche-medio.noche-medio{background:transparent!important;border:none!important;padding:0!important}
+body #s-prensa[data-sala25=micro] .ficha-sit p{margin:0}
+body #s-prensa[data-sala25=micro]>.noche-detalle{background:none!important;border:0!important;margin:0!important}
+body #s-prensa[data-sala25=micro]>.noche-detalle>summary{padding:6px 0!important;min-height:32px}
+@media(max-width:760px){
+ .s25-monitor{display:none}
+ [data-sala25=micro] .s25-fondo{top:clamp(74px,11vh,124px)!important;height:42vh!important}
+ [data-sala25=micro] .sala25:after{background:linear-gradient(transparent 19%,#060a0ce8 31%,#060a0c 49%)!important}
+}
+@media(min-width:761px) and (max-height:820px){
+ [data-sala25=micro] .s25-fondo{top:7%;background-position:center 22%}
+ body #s-prensa[data-sala25=micro] .v62-frases button{padding-block:6px}
+}

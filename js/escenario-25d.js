@@ -5641,4 +5641,66 @@ function charlaAromos25(raiz,foto,arte,cantidad,audio,signal){
  cambios.observe(portada,{attributes:true,attributeFilter:['aria-checked'],subtree:true});
  repasar();
 })();
+
+// Salida del vestuario. Los botones, las respuestas y el once siguen siendo los del juego.
+(()=>{
+ const pantallas=['club','prensa','plantel'].map(k=>document.getElementById('s-'+k)).filter(Boolean);
+ let actual,frame;
+ function soltar(){
+   if(!actual)return;
+   const {root,fondo,info,banco}=actual;
+   root.removeAttribute('data-sala25');
+   fondo.remove();
+   if(info?.parentNode){info.replaceWith(...Array.from(info.children).slice(1))}
+   if(banco?.isConnected&&!banco.abiertoAntes)banco.open=false;
+   actual=null;
+ }
+ function revisar(){
+   frame=null;
+   const root=encendido&&pantallas.find(p=>p.classList.contains('on'));
+   const modo=root&&S.club&&(root.querySelector('button[onclick^="elegirPrensa"]')?'puerta':
+     root.id==='s-prensa'&&root.querySelector('.v62-frases,button[onclick^="cerrarConferencia"]')?'micro':
+     root.querySelector('.gestion-editorial')?'once':'');
+   if(!modo){soltar();return}
+   if(actual?.fondo.parentNode!==root||actual.modo!==modo||actual.club!==S.club.n){
+     soltar();
+     const id=identidad25(S.club,S.division),fondo=document.createElement('div');
+     fondo.className='sala25';fondo.setAttribute('aria-hidden','true');marcarClub25(fondo,id);
+     const cancha=modo==='once',sala=modo==='micro';
+     const imagen=cancha?id.predio:sala&&id.nivel===3?'assets/v31/sala-prensa-grande.jpg':
+       id.nivel===1?'assets/v14/prensa.jpg':'assets/cine/prensa.png';
+     fondo.style.setProperty('--ambiente','url("'+new URL(imagen,document.baseURI).href+'")');
+     fondo.innerHTML='<div class="s25-fondo"></div><div class="s25-luz"></div><div class="s25-cerca"></div>';
+     if(sala&&id.nivel===3)fondo.lastElementChild.innerHTML='<i class="s25-monitor"><i></i></i>';
+     root.dataset.sala25=modo;
+     root.prepend(fondo);
+     actual={root,fondo,modo,club:id.nombre};
+     if(cancha){
+       const franja=root.querySelector(':scope>.v21-franja');
+       if(franja){
+         const info=document.createElement('details'),titulo=document.createElement('summary');
+         titulo.textContent=id.nombre+'  ·  '+id.sede;
+         franja.before(info);info.className='s25-sede';info.append(titulo,franja);actual.info=info;
+       }
+     }
+   }
+   const banco=root.querySelector('.gestion-banco')?.closest('details');
+   if(banco&&actual.banco!==banco){
+     actual.banco=banco;banco.abiertoAntes=banco.open;banco.open=true;
+   }
+ }
+ const programar=()=>{if(frame==null)frame=requestAnimationFrame(revisar)};
+ const obs=new MutationObserver(programar);
+ for(const p of pantallas){
+   obs.observe(p,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+   p.addEventListener('pointermove',e=>{
+     if(actual?.root!==p||reducido.matches||document.hidden||e.pointerType==='touch')return;
+     const s=actual.fondo.style;
+     s.setProperty('--sx',((e.clientX/innerWidth-.5)*22).toFixed(1)+'px');
+     s.setProperty('--sy',((e.clientY/innerHeight-.5)*14).toFixed(1)+'px');
+   },{passive:true});
+ }
+ obs.observe(portada,{subtree:true,attributes:true,attributeFilter:['aria-checked']});
+ programar();
+})();
 })();

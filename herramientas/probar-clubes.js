@@ -24,6 +24,7 @@ function visor(){
  <label>Categoría<select name="div"></select></label>
  <label>Empezar en<select name="paso">
  <option value="charla">Primera charla</option><option value="oferta">Oferta</option>
+ <option value="previa">Después de la charla</option><option value="prensa">Conferencia (si corresponde)</option><option value="plantel">Pretemporada · Plantel</option>
  <option value="entrevista">Entrevista</option><option value="idea">Idea táctica</option>
  <option value="firma">Firma</option><option value="creacion">Elección de club</option>
  <option value="portada">Portada</option></select></label>
@@ -67,6 +68,15 @@ function visor(){
  elegirEstilo65(adnClub(club).id==='pragmatico'?'contra':'protagonista');confirmarIdea();
  if(paso==='firma')return;
  firmarProyecto();if(window.__sigueIdioma&&necesitaIdioma())elegirIdiomaClub(true);
+ if(['previa','prensa','plantel'].includes(paso)){
+   const r=document.querySelector('#s-club');
+   r.querySelectorAll('.v34-modo')[1].click();
+   r.querySelectorAll('.v14-respuestas button')[1].click();
+   r.querySelectorAll('.v14-respuestas button')[2].click();
+   if(paso==='previa')return;
+   if(S.pant==='club')r.querySelector('button[onclick^="elegirPrensa"]')?.click();
+   if(paso==='plantel'&&S.pant!=='plantel')verPlantel();
+ }
 }
 // file:// no permite leer los píxeles de imágenes vecinas para el grafito.
 const laminas={};

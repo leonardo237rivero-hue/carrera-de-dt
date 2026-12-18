@@ -1,3 +1,11 @@
+# De la charla al once · Lista para revisión
+
+En [la prueba local](revision/clubes.html) elegí Después de la charla, Conferencia o Pretemporada · Plantel. La partida real queda intacta. Si el juego saltea prensa, se abre el plantel.
+
+La sala cambia por nivel. Reutiliza tres fondos existentes con luz, movimiento por puntero y monitor en primer plano en la conferencia grande. Los personajes del fondo siguen fijos. El predio aparece detrás de la cancha y el banco se abre al entrar. La reseña del club queda en el nombre de la sede. Se conservan los controles originales y la opción de apagar el escenario.
+
+En Chrome se comprobaron 89 clubes en Primera y Sub-19, con 178 planteles, 67 conferencias y 34 decisiones de acceso de prensa. Se probaron cambios efectivos y salida al plan con Peñarol, Real Madrid y Rampla en tres tamaños simulados. Pasaron los nueve verificadores. El recorrido automático incluye el plantel. Sin recursos nuevos de caché. Sigue pendiente la pantalla de plan y la prueba en dispositivos físicos.
+
 # Decisiones en la pizarra y firma · Lista para revisión
 
 Abrir el [selector local](revision/clubes.html) generado por `node herramientas/probar-clubes.js`. Elegir Idea táctica, Firma u Oferta. Tanda local sobre 71.0.1.

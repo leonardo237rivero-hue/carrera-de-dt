@@ -39,7 +39,7 @@ async function recorrer({nombre,pais,div,inicio,fotos}){
  }
  async function abrir(paso,accion,ver,validar){
    try{
-     accion();
+     await accion();
      await hasta(ver,'Falta la escena 2.5D en '+S.pant);
      validar();
      asegurar(document.documentElement.scrollWidth<=innerWidth+2,'Desborde horizontal');
@@ -130,6 +130,25 @@ async function recorrer({nombre,pais,div,inicio,fotos}){
      asegurar(c.dataset.predio===new URL(ruta,document.baseURI).href,'Predio propio ausente para '+nombre);
    }
  });
+ await abrir('plantel',async()=>{
+   todos('#s-club .v34-modo')[1].click();
+   todos('#s-club .v14-respuestas button')[1].click();
+   todos('#s-club .v14-respuestas button')[2].click();
+   const politica=q('#s-club.on button[onclick^="elegirPrensa"]');
+   if(politica){
+     await hasta(()=>q('#s-club[data-sala25="puerta"]'),'Falta la política de prensa');
+     politica.click();
+   }
+   if(S.pant==='prensa'){
+     await hasta(()=>q('#s-prensa[data-sala25="micro"]'),'Falta la conferencia');
+     q('#s-prensa .v62-frases button').click();
+     await hasta(()=>q('#s-prensa .sala25'),'Falta la devolución');
+     q('#s-prensa button[onclick^="cerrarConferencia"]').click();
+   }
+ },()=>q('#s-plantel.on[data-sala25="once"] details[open] .gestion-banco'),()=>{
+   validarClub(q('#s-plantel .sala25'));
+   asegurar(todos('#s-plantel .cancha-cuaderno g[role=button]').length===11,'Once incompleto');
+ });
  // Jornada real del calendario local. No se exige simular toda la carrera para abrir un directo.
  if(S.club?.n!==nombre||S.division!==div)return {vistas,fallos};
  S.formacion=S.sistemaPref;S.estilo=S.estiloPref;S.plan=planDelModelo(S.modelo);
@@ -180,7 +199,7 @@ async function recorrer({nombre,pais,div,inicio,fotos}){
 // Índice offline sin rutas absolutas. El orden no depende de qué navegador terminó antes.
 function galeria(archivos,resumen,prefijo){
  const etapas={portada:'Portada',creacion:'Club de tus sueños',oferta:'Oferta',entrevista:'Entrevista',
-    idea:'Idea táctica',firma:'Firma',encuentro:'Primer entrenamiento','vivo-local':'Vivo · local',
+    idea:'Idea táctica',firma:'Firma',encuentro:'Primer entrenamiento',plantel:'Plantel','vivo-local':'Vivo · local',
     'banco-local':'Banco · local','vivo-visita':'Vivo · visitante','banco-visita':'Banco · visitante'};
  const orden=Object.keys(etapas),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
  const grupos=new Map();
@@ -277,7 +296,7 @@ async function main(){
      muestra.add(clave);niveles.add(club.nivel);
      for(const [i,div] of divisiones.entries()){
        const fotos=[];
-       if(capturar&&!i)fotos.push('creacion','oferta','entrevista','idea','firma','encuentro','vivo-local','banco-local');
+       if(capturar&&!i)fotos.push('creacion','oferta','entrevista','idea','firma','encuentro','plantel','vivo-local','banco-local');
        if(capturar&&!casos.length)fotos.push('portada','vivo-visita','banco-visita');
        if(capturar&&base&&div!==3&&i===1)fotos.push('oferta','entrevista','firma','encuentro','vivo-local','banco-local');
        casos.push({...club,div,inicio:!i,fotos});
@@ -294,7 +313,7 @@ async function main(){
      }
    }
    await Promise.all(Array.from({length:Math.min(casos.length,trabajos)},async(_,i)=>ejecutar(i?await preparar():uno)));
-   const vistas=resultados.reduce((s,r)=>s+r.vistas.length,0),esperadas=casos.length*9+equipos.length*2;
+   const vistas=resultados.reduce((s,r)=>s+r.vistas.length,0),esperadas=casos.length*10+equipos.length*2;
    const resumen={version,clubes:equipos.length,categorias:divisiones.map(i=>categorias[i]),combinaciones:muestra.size,
      segundos:Math.round((Date.now()-ini)/1000),vistas,esperadas,capturas:archivos.length,
      errores:resultados.filter(r=>r.fallos.length).length,incidencias:[...incidencias]};
