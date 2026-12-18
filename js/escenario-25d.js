@@ -1388,7 +1388,8 @@ function banderin25(id,img){
    const imagenes=[];
    function placa(k,clase,ruta){
      const img=new Image();img.className=clase;img.alt='';img.draggable=false;
-     img.src=ruta||arte25(k,tam);plano.append(img);imagenes.push(img.decode());
+     const src=ruta||arte25(k,tam);
+     img.src=location.protocol==='file:'&&window.__papelLocal?.[src]||src;plano.append(img);imagenes.push(img.decode());
      return img;
    }
    if(firma){
@@ -1431,6 +1432,7 @@ function banderin25(id,img){
      root.dataset.e25Tramo=tramo;
      root.append(plano);banner.after(ubicacion);
      if(firma)disponerFirma(abort.signal);
+     grafito25(papel,firma,abort.signal);
      root.addEventListener('pointermove',apuntar,{signal:abort.signal,passive:true});
    }).catch(()=>{if(actual===sesion)quitar()});
  }
@@ -1439,6 +1441,66 @@ function banderin25(id,img){
  new MutationObserver(refrescar).observe(portada,{subtree:true,attributes:true,attributeFilter:['aria-checked']});
  refrescar();
 })();
+
+// El papel se dibuja una vez, a la escala visible. Se retira el grafito
+// en pasadas irregulares. El contrato original permanece debajo y es pulsable.
+function grafito25(papel,firma,signal){
+ if(reducido.matches||signal.aborted)return;
+ const cubierta=papel.querySelector('.e25-cubierta');
+ const w=Math.min(840,Math.ceil(cubierta.clientWidth*Math.min(2,devicePixelRatio||1)));
+ if(!w||!cubierta.naturalWidth)return;
+ const h=Math.round(w*cubierta.naturalHeight/cubierta.naturalWidth);
+ const capa=document.createElement('canvas');
+ capa.width=w;capa.height=h;capa.className='e25-grafito';
+ const g=capa.getContext('2d',{willReadFrequently:true});
+ if(!g)return;
+ g.drawImage(cubierta,0,0,w,h);
+ let pixels;
+ try{pixels=g.getImageData(0,0,w,h)}catch{return}
+ const data=pixels.data,luma=new Uint8Array(w*h);
+ for(let j=0;j<luma.length;j++){
+   const i=j*4;luma[j]=(data[i]*.28+data[i+1]*.57+data[i+2]*.15);
+ }
+ let semilla=421;
+ const grano=()=>((semilla=Math.imul(semilla,1664525)+1013904223>>>0)/4294967296);
+ for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
+   const i=y*w+x,j=i*4;if(!data[j+3])continue;
+   const l=luma[i],borde=Math.abs(luma[i+1]-luma[i-1])+Math.abs(luma[i+w]-luma[i-w]);
+   const trama=(x+y)%6===0&&l<152?24:0;
+   const tono=Math.max(42,135+l*.35-Math.min(126,borde*1.2)-trama+grano()*16);
+   data[j]=tono+9;data[j+1]=tono;data[j+2]=tono*.86;
+ }
+ g.putImageData(pixels,0,0);papel.insertBefore(capa,cubierta.nextSibling);
+ let raf=0,inicio=0,anterior=0;
+ const fin=()=>{cancelAnimationFrame(raf);capa.remove();document.removeEventListener('visibilitychange',visibilidad)};
+ const visibilidad=()=>{if(document.hidden)cancelAnimationFrame(raf);else raf=requestAnimationFrame(pintar)};
+ function pintar(ms){
+   if(signal.aborted||reducido.matches||!capa.isConnected){fin();return}
+   if(firma&&document.querySelector('.v31-delib')){raf=requestAnimationFrame(pintar);return}
+   if(!inicio)inicio=ms;
+   const t=lim((ms-inicio-240)/(firma?1950:1320));
+   const avance=Math.floor(t*108);
+   if(avance>anterior){
+     g.globalCompositeOperation='destination-out';g.lineCap='round';
+     for(let k=anterior;k<avance;k++){
+       const y=h*(k/92-.09),dx=(k%2?1:-1)*w*.025;
+       g.beginPath();g.moveTo(-w*.1,y+h*.09);g.quadraticCurveTo(w*.5+dx,y,w*1.1,y-h*.034);
+       g.lineWidth=h*(.022+grano()*.045);g.strokeStyle='#000';g.stroke();
+       for(let j=0;j<9;j++){
+         const x=grano()*w;const p=y+h*(.14-x/w*.125+grano()*.06);
+         g.beginPath();g.moveTo(x,p);g.lineTo(x+grano()*w*.23,p-h*.02);
+         g.lineWidth=grano()*h*.006;g.strokeStyle='#0008';g.stroke()
+       }
+     }
+     anterior=avance;
+   }
+   if(t>.88)capa.style.opacity=String((1-t)/.12);
+   if(t===1)fin();else raf=requestAnimationFrame(pintar)
+ }
+ signal.addEventListener('abort',fin,{once:true});
+ document.addEventListener('visibilitychange',visibilidad);
+ raf=requestAnimationFrame(pintar)
+}
 
 // Real Madrid. Un único espacio pintado, con profundidad entre la tribuna,
 // el vidrio, el escritorio y el primer término. Las actuaciones son cuadros
@@ -1728,6 +1790,17 @@ function mesaBernabeu25(sala,arte,g){
        ['¿Por qué te damos el equipo?']
      ]
    })[club]?.[n];
+   // Reutilizar el perfil que evalúa la directiva, sin inventar objetivos.
+   if(!voz&&l('es','pt','en')==='es'){
+     const casa=identidad25(d.o.club,d.o.div),adn=adnClub(d.o.club).id;
+     const texto=[
+       [base?'¿Cómo querés formar en '+club+'?':'¿Qué equipo vamos a ver en '+casa.estadio+'?',tr(...ADN_TIPOS[adn].d)],
+       [base?'¿Qué entrenás primero?':'¿Qué prioridad le das a la pretemporada?', 'Tenés seis semanas en '+club+'.'],
+       [base?'¿Cómo sabemos que la categoría creció?':'¿A qué te comprometés con '+club+'?', 'Una meta que podamos revisar al cierre.'],
+       ['¿Por qué te elegiríamos en '+club+'?',tr(...ADN_TIPOS[adn].d)]
+     ][n];
+     if(texto)return {pregunta:texto[0]||pregunta,contexto:texto[1],nombres};
+   }
    return {pregunta:voz?.[0]||pregunta,contexto:voz?.[1],nombres};
  }
  function abrir(arte,id){
@@ -3398,7 +3471,7 @@ function draw(t,estilo,fase,libreta){
  const touch=(n,x,y)=>[P[n][0]+x,P[n][1]+y];
  let bl,ring,emphasis,watch=-1;
  pitch();
- if(fase && fase!==ejemplos[idx]){otraFase(estilo,fase,t);return}
+ if(fase && (estilo.modelo||fase!==ejemplos[idx])){otraFase(estilo,fase,t);return}
  if(idx===0){
   const a=move(.21,.56),b=move(.59,.88);
   go(5,[49,42],.09,.51);go(10,[67,24],.39,.81);go(11,[75,8],.37,.86);
@@ -3530,7 +3603,7 @@ const modelo25={
  contra:{ofe:'directo',def:'bajo',tdef:'repliegue',tofe:'contra'}
 };
 function momentos25(e){
- const m=modelo25[e.id],puntos={};
+ const m=e.modelo||modelo25[e.id],puntos={};
  for(const fase of ['ofe','tdef','def','tofe']){
    puntos[fase]=posIdea(e.f,m,fase).map(p=>[5.6*p.y,3.4*(100-p.x)]);
  }
@@ -3554,7 +3627,8 @@ function momentos25(e){
 // En cada fase se ve la reorganización completa desde la fase inmediatamente
 // anterior. Al terminar quedan marcados los espacios y el recorrido del balón.
 function jugada25(e,momento,t){
- const {a,de,rival}=e.poses[momento],modelo=modelo25[e.id];
+ if(momento==='abp')return quieta25(e.quieta,t);
+ const {a,de,rival}=e.poses[momento],modelo=e.modelo||modelo25[e.id];
  const nos=a.map(([x,y],i)=>{
    const u=curva((t-(i%4)*.022)/.36);
    return [de[i][0]*(1-u)+x*u,de[i][1]*(1-u)+y*u];
@@ -3627,6 +3701,34 @@ function jugada25(e,momento,t){
  return {nos,rival,apoyo,zonas,trayectos,pases,corte,robo,perdida,linea};
 }
 
+// Ensayo sobre el campo horizontal. La ejecución de cada pelota quieta
+// sigue perteneciendo al problema que ofrece el banco durante el partido.
+function quieta25(id,t){
+ const defendiendo=['zonaPura','mixta','hombre'].includes(id),libre=id==='tlLateral';
+ const salida=libre?[380,36]:[551,10];
+ const arranque=[[34,170],[336,65],[324,199],[449,95],[456,208],[422,163],[401,251],salida,[459,247],[465,152],[478,192]];
+ const marca=[[547,172],[520,105],[510,146],[506,187],[517,223],[476,114],[480,217],[442,163],[423,75],[383,262],[271,144]];
+ const va=arranque.map(p=>p.slice()),riv=marca.map(p=>p.slice());
+ const corto=id==='cornerCorto',primero=id==='primerPalo';
+ va[3]=[516,130];va[9]=[504,167];va[10]=[520,209];va[5]=[454,165];
+ if(corto){va[8]=[494,48];va[3]=[485,110];riv[8]=[486,72]}
+ if(libre){va[8]=[470,239];va[6]=[412,213]}
+ if(defendiendo){
+   if(id==='hombre'||id==='mixta'){marca[2]=[483,137];marca[3]=[500,201];riv[2]=[522,155];riv[3]=[536,201]}
+   if(id==='hombre'){marca[1]=[463,82];riv[1]=[532,117];riv[5]=[469,150];riv[6]=[485,251]}
+ }
+ const izq=([x,y])=>defendiendo?[560-x,y]:[x,y];
+ const interp=(a,b,u)=>a.map((p,i)=>izq(p.map((x,j)=>x+(b[i][j]-x)*u)));
+ const u=curva((t-.1)/.48),local=defendiendo?marca:arranque,fin=defendiendo?riv:va;
+ const objetivo=corto?va[8]:primero?va[3]:libre?va[9]:va[10];
+ const centro=corto?[489,176]:primero?va[9]:defendiendo?[341,95]:[548,168];
+ return {nos:interp(local,fin,u),rival:interp(defendiendo?arranque:marca,defendiendo?va:riv,u),
+   pases:[[salida,objetivo],[objetivo,centro]].map(p=>p.map(izq)),
+   apoyo:defendiendo?[1,2,3,4,5]:[7,corto?8:primero?3:libre?9:10],
+   trayectos:local.flatMap((a,i)=>Math.hypot(a[0]-fin[i][0],a[1]-fin[i][1])>13?[[izq(a),izq(fin[i])]]:[]),
+   zonas:id==='hombre'?[]:[(corto?[[474,20],[552,20],[552,81],[474,81]]:[[490,105],[538,105],[538,226],[490,226]]).map(izq)]};
+}
+
 // Un mismo reloj para el apunte y la mirada. No vuelve a elegir ni reinicia
 // el gesto al cambiar de soporte. El bucle se detiene al completar el dibujo.
 function miradaIdea25(escena,arte,signal){
@@ -3695,6 +3797,8 @@ function miradaIdea25(escena,arte,signal){
 
 // Adaptador de v65. La vista previa nunca elige. Cada decisión se delega
 // exactamente una vez al control original del juego, incluso si v65 lo repinta.
+// Sólo en esta sesión. No altera probabilidades ni escribe en la partida.
+const ensayosBanco25=new WeakMap();
 (function ideaPintada25(){
  const root=document.getElementById('s-idea');if(!root)return;
  const ficha={
@@ -3759,10 +3863,10 @@ function miradaIdea25(escena,arte,signal){
    fases.setAttribute('role','group');fases.setAttribute('aria-label',tr('Momentos del juego','Momentos do jogo','Phases of play'));
    const pasos={ofe:3,tdef:4,def:1,tofe:2};
    const momentos=[['ofe','Con pelota','Com bola','In possession'],['tdef','Pérdida','Perda','Loss'],
-     ['def','Sin pelota','Sem bola','Defending'],['tofe','Recuperación','Recuperação','Recovery']].map(([fase,...etiqueta])=>{
+     ['def','Sin pelota','Sem bola','Defending'],['tofe','Recuperación','Recuperação','Recovery'],['abp','Pelota parada','Bola parada','Set pieces']].map(([fase,...etiqueta])=>{
        const b=crear(fases,'button','e25-momento');
        b.setAttribute('aria-label',tr(...etiqueta));
-       const iconos={
+       const iconos={abp:'M5 22V2L19 6L5 10M2 22H22M5 16Q11 16 11 22',
          ofe:'M8 12a4 4 0 1 1 8 0 4 4 0 1 1-8 0M2 12a10 10 0 1 1 20 0 10 10 0 1 1-20 0',
          tdef:'M19 12H5 M11 6 5 12 11 18M22 7v10',
          def:'M4 5V16L12 21 20 16V5L12 3Z M8 9h8M8 13h8',
@@ -3825,16 +3929,85 @@ function miradaIdea25(escena,arte,signal){
    try{sala=miradaIdea25(escena,arte,signal)}catch(err){vida.abort();escena.remove();throw err}
    function soltar(){clearTimeout(espera);clearTimeout(volver)}
    let fase=null,fija=null;
+   // La fila de estilos se convierte en las consignas de un momento.
+   const cortas={
+     posicional:['Posicional','Posicional','Positional'],directo:['Directo','Direto','Direct'],
+     alto:['Alto','Alto','High'],medio:['Medio','Médio','Mid'],bajo:['Bajo','Baixo','Low'],
+     presion:['Presionar','Pressionar','Press'],repliegue:['Replegar','Recuar','Drop'],
+     pausa:['Asegurar','Manter','Keep'],contra:['Contraatacar','Contra-atacar','Counter'],
+     primerPalo:['1.er palo','1ª trave','Near post'],segundoPaloAlto:['2.º palo','2ª trave','Far post'],
+     cornerCorto:['Corto','Curto','Short'],tlLateral:['Libre lateral','Falta lateral','Wide free kick'],
+     zonaPura:['Zona','Zona','Zonal'],hombre:['Al hombre','Individual','Man'],mixta:['Mixta','Mista','Mixed']
+   };
+   const indicaciones={
+     posicional:['Formá triángulos por dentro','Triângulos por dentro','Build inside triangles'],
+     directo:['Buscá al 9 y llegá al rebote','Busque o 9 e a sobra','Find the 9 and the second ball'],
+     alto:['Saltá al pase lateral','Pressione no passe lateral','Press the sideways pass'],
+     medio:['Tapá al pivote rival','Feche o volante','Screen their pivot'],
+     bajo:['Cerrá el área y protegé el rebote','Proteja a área e a sobra','Guard the box and second ball'],
+     presion:['El más cerca salta, el resto cierra','Um pressiona, os outros cobrem','Nearest presses, others cover'],
+     repliegue:['Frená el avance y juntá líneas','Atrase e compacte','Delay and get compact'],
+     pausa:['Primer pase al apoyo libre','Passe para o apoio livre','Find the free support'],
+     contra:['Atacá la espalda del lateral','Ataque atrás do lateral','Run behind their fullback']
+   };
+   const quieta={
+     primerPalo:['Peiná en el primero','Desvie na primeira','Flick at the near post'],
+     segundoPaloAlto:['Atacá el segundo palo','Ataque a segunda trave','Attack the far post'],
+     cornerCorto:['Dos contra uno en la esquina','Dois contra um no canto','Overload the corner'],
+     tlLateral:['Cruzá detrás de la línea','Cruze atrás da linha','Cross behind the line'],
+     zonaPura:['Protegé tu zona','Proteja sua zona','Hold your zone'],
+     mixta:['Dos al hombre, resto en zona','Dois no homem, resto em zona','Mark two, protect space'],
+     hombre:['Seguí a tu marca','Acompanhe o seu homem','Track your runner']
+   };
+   const filas={ofe:['posicional','directo'],def:['alto','medio','bajo'],tdef:['presion','repliegue'],tofe:['pausa','contra'],
+     favor:['primerPalo','segundoPaloAlto','cornerCorto','tlLateral'],contra:['zonaPura','hombre','mixta']};
+   const ensayo={favor:'primerPalo',contra:'mixta'};
+   let lado='favor';const practicado={};
+   const botonera=crear(tabla,'div','e25-ideas e25-ordenes');
+   botonera.hidden=true;botonera.setAttribute('role','group');
+   const actualM=e=>e.modelo||modelo25[e.id];
+   const ensayoActual=()=>SOLUCIONES_PARADA.find(s=>s.id===ensayo[lado]);
+   function consignas(){
+     grupo.hidden=!!fija;botonera.hidden=!fija;botonera.replaceChildren();
+     if(!fija)return;
+     const e=marcado||vista||d.estilos[0],abp=fija==='abp';
+     botonera.setAttribute('aria-label',abp?tr('Ensayo','Ensaio','Rehearsal'):L(MOMENTO[fija].n));
+     const hacer=(txt,fn)=>{const b=crear(botonera,'button','e25-estilo',txt);b.onclick=()=>{if(!orden&&actualPanel()){soltar();fn()}};return b};
+     hacer('‹ '+tr('Estilos','Estilos','Styles'),()=>{fija=null;mostrar(e,null);consignas();botones[d.estilos.indexOf(e)]?.focus()});
+     if(abp)hacer(lado==='favor'?tr('A favor ⇄','A favor ⇄','For ⇄'):tr('En contra ⇄','Contra ⇄','Against ⇄'),()=>{
+       lado=lado==='favor'?'contra':'favor';fase=null;mostrar(e,fija);consignas();
+     });
+     for(const id of filas[abp?lado:fija]){
+       const b=hacer(tr(...cortas[id]),()=>{
+         if(abp){ensayo[lado]=id;practicado[lado]=id}
+         else {
+           if(marcado!==e)botones[d.estilos.indexOf(e)].click();
+           if(marcado!==e)return;
+           const op=q('#v14-ctl button[onclick="v14Momento(\''+fija+'\',\''+id+'\')"]');
+           if(!op){ajuste.click();return}
+           op.click();
+           e.modelo={...tmp.m};e.poses=momentos25(e);
+           const c=S.candidatura;
+           e.pct=Math.round(100*encajeADN(e.modelo,tmp.arq,c.compromiso,d.o.club,d.o.div,c.porque).v);
+           e.aceptacion=e.pct<e.pide?-1:e.pct-e.pide<12||e.pct<56?0:1;
+         }
+         fase=null;mostrar(e,fija);consignas();botonera.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
+       });
+       b.dataset.orden=id;b.setAttribute('aria-pressed',String(id===(abp?ensayo[lado]:actualM(e)[fija])));
+     }
+   }
+
    function mostrar(e,k=fija){
      if(orden||signal.aborted)return;
      if(vista!==e||fase!==k){
        vista=e;fase=k;
        sistema.textContent=e?.f||'';
-       decir.textContent=k?L(opMomento(k,modelo25[e.id][k]).n):e?.verbo||tr('¿Cómo jugamos?','Como vamos jogar?','How do we play?');
+       if(e)e.quieta=ensayo[lado];
+       decir.textContent=k==='abp'?tr(...quieta[ensayo[lado]]):k?tr(...indicaciones[actualM(e)[k]]):e?.modelo?tr(...indicaciones[e.modelo.ofe]):e?.verbo||tr('¿Cómo jugamos?','Como vamos jogar?','How do we play?');
        escena.dataset.dibujo=e?.id||'base';escena.dataset.respuesta=e?['reserva','duda','asiente'][e.aceptacion+1]:'';
        escena.dataset.momento=k||'';
        for(const m of momentos)m.setAttribute('aria-pressed',String(k===m.dataset.fase));
-       sala.ver(e||null,k);
+       sala.ver(e||null,k||(e?.modelo?'ofe':null));
        if(!reducido.matches)decir.animate?.([{opacity:.08},{opacity:1}],{duration:410});
      }
      for(const [i,b] of botones.entries()){
@@ -3842,7 +4015,7 @@ function miradaIdea25(escena,arte,signal){
        b.classList.toggle('e25-ensayo',d.estilos[i]===e);
      }
      escena.dataset.elegido=marcado?.id||'';
-     ajuste.title=fija&&marcado?tr('Ajustar','Ajustar','Adjust')+' · '+L(opMomento(fija,modelo25[marcado.id][fija]).n):d.manual.textContent.trim();
+     ajuste.title=fija&&fija!=='abp'&&marcado?tr('Ajustar','Ajustar','Adjust')+' · '+L(opMomento(fija,actualM(marcado)[fija]).n):d.manual.textContent.trim();
      ajuste.setAttribute('aria-label',ajuste.title);
      riesgos.disabled=!e;enviar.disabled=d.enviar.disabled||!marcado;
    }
@@ -3854,18 +4027,18 @@ function miradaIdea25(escena,arte,signal){
    for(const [i,b] of momentos.entries()){
      const examinar=()=>{
        soltar();if(orden||mas.open)return;
-       fija=b.dataset.fase;
-       mostrar(marcado||vista||d.estilos[0],fija);
+       fija=fija===b.dataset.fase?null:b.dataset.fase;
+       mostrar(marcado||vista||d.estilos[0],fija);consignas();
      };
      al(b,'click',examinar);
      al(b,'pointerenter',ev=>{
-       if(ev.pointerType==='touch'||orden||mas.open)return;
+       if(fija||ev.pointerType==='touch'||orden||mas.open)return;
        soltar();espera=setTimeout(()=>mostrar(marcado||vista||d.estilos[0],b.dataset.fase),150);
      });
-     al(b,'pointerleave',()=>{clearTimeout(espera)});
+     al(b,'pointerleave',()=>{clearTimeout(espera);if(!fija&&!orden)mostrar(marcado||vista,null)});
      al(b,'keydown',ev=>{
        const n={ArrowRight:1,ArrowLeft:-1}[ev.key];
-       if(n){ev.preventDefault();const sig=momentos[(i+n+4)%4];sig.focus();sig.click()}
+       if(n){ev.preventDefault();const sig=momentos[(i+n+momentos.length)%momentos.length];sig.focus();sig.click()}
      });
    }
    al(fases,'pointerleave',ev=>{
@@ -3889,7 +4062,7 @@ function miradaIdea25(escena,arte,signal){
          const nuevo=fuente(),info=nuevo&&datos(nuevo);
          if(!info||info.enviar.disabled||info.estilos[i].b.getAttribute('aria-pressed')!=='true')return;
          panel=nuevo;d.enviar=info.enviar;d.manual=info.manual;
-         d.estilos.forEach((s,j)=>{s.b=info.estilos[j].b});
+         d.estilos.forEach((s,j)=>{Object.assign(s,info.estilos[j]);delete s.modelo});
          marcado=e;
        }
        mostrar(e);
@@ -3905,12 +4078,17 @@ function miradaIdea25(escena,arte,signal){
      const e=marcado||vista;
      if(!e||orden||!actualPanel())return;
      soltar();
-     const accion=fija&&modelo25[e.id][fija],detalle=accion&&opMomento(fija,accion);
-     titulo.textContent=(detalle?L(detalle.n):e.titulo)+' · '+e.f;
-     texto.textContent=detalle?L(detalle.d):lectura[e.id];
+     if(fija==='abp'){
+       const s=ensayoActual();titulo.textContent=tr(...s.t);texto.textContent=tr(...s.si);
+       num.textContent=tr('Riesgo','Risco','Risk');precio.textContent=tr(...s.no);
+       linea.textContent=tr('Ensayo. La orden se decide en el banco.','Ensaio. Decida no banco.','Rehearsal. Decide on the bench.');mas.showModal();return
+     }
+     const accion=fija&&actualM(e)[fija],detalle=accion&&opMomento(fija,accion);
+     titulo.textContent=(detalle?L(detalle.n):e.modelo?tr('Tu modelo','Seu modelo','Your plan'):e.titulo)+' · '+e.f;
+     texto.textContent=detalle?L(detalle.d):e.modelo?MOMENTOS.map(m=>L(opMomento(m.id,e.modelo[m.id]).n)).join(' · '):lectura[e.id];
      num.textContent=d.o.club.n+' · '+e.pct+'% '+tr('de encaje','de encaixe','fit');
      precio.textContent=e.pide?tr('El club pide un ','O clube pede ','The club wants ')+e.pide+'%.':tr('El club acepta cualquier idea.','O clube aceita qualquer ideia.','The club accepts any style.');
-     linea.textContent=detalle?tr(...riesgosPorFase[accion]):riesgo[e.id];mas.showModal();
+     linea.textContent=detalle?tr(...riesgosPorFase[accion]):e.modelo?(contradicciones(e.modelo).map(v=>L(v))[0]||tr(...riesgosPorFase[e.modelo.def])):riesgo[e.id];mas.showModal();
    });
    al(cerrar,'click',()=>mas.close());
    al(mas,'click',ev=>{if(ev.target===mas){const r=mas.getBoundingClientRect();if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)mas.close()}});
@@ -3923,9 +4101,13 @@ function miradaIdea25(escena,arte,signal){
    al(enviar,'click',()=>{
      if(orden||!marcado||!actualPanel()||d.enviar.disabled)return;
      soltar();mostrar(marcado,fase);orden=true;escena.dataset.fase='golpe';
-     decir.textContent=tr('Tu idea','Sua ideia','Your idea');
+     botonera.hidden=true;decir.textContent=tr('Tu idea','Sua ideia','Your idea');
      for(const b of [...botones,...momentos,riesgos,enviar,ajuste])b.disabled=true;
-     sala.sellar(()=>{if(actualPanel()&&!d.enviar.disabled)d.enviar.click()});
+     sala.sellar(()=>{
+       if(!actualPanel()||d.enviar.disabled)return;
+       d.enviar.click();
+       if(S.candidatura?.aprobada)ensayosBanco25.set(S,{club:d.o.club.n,div:d.o.div,...practicado});
+     });
    });
    mostrar(marcado||d.estilos[0]);
    root.setAttribute('data-e25-idea','');
@@ -4322,6 +4504,9 @@ function gradaBanco25(canvas,arte,signal,id,local){
    const cerrar=boton(notas,'bd-cerrar',tr('Volver','Voltar','Back'));
    const detalle=crear(notas,'div','bd-detalle');
    const ficha=(txt,t)=>crear(detalle,t?'h3':'p','',txt);
+   const libreta=ensayosBanco25.get(S);
+   const ensayada=op=>s.id==='gen-parada'&&op.sol&&libreta?.club===S.club?.n&&libreta.div===S.division&&
+     op.sol===libreta[s.A.favor?'favor':'contra'];
    const botonesOrden=ops.map((op,k)=>{
      const b=boton(zona,'bd-marca','ABCD'[k]);
      b.setAttribute('aria-label','ABCD'[k]+' · '+tr(...op.t));b.setAttribute('aria-pressed','false');
@@ -4359,7 +4544,7 @@ function gradaBanco25(canvas,arte,signal,id,local){
        etiqueta=k;
        botonesOrden.forEach((b,i)=>{b.classList.toggle('bd-mira',i===k);b.setAttribute('aria-pressed',String(fija===i))});
        if(k===-1)avisoInicial();
-       else anunciar(tr('Orden','Ordem','Call')+'  ·  '+'ABCD'[k],frase.voces[k]);
+       else anunciar((ensayada(ops[k])?tr('Ensayada','Ensaiada','Rehearsed'):tr('Orden','Ordem','Call'))+'  ·  '+'ABCD'[k],frase.voces[k]);
        decidir.hidden=fija<0||k!==fija;
        decidir.textContent=tr('Gritar','Gritar','Shout')+' '+('ABCD'[fija]||'');
        aviso.textContent=k<0?inicial():fija===k?tr('Tocá otra vez','Toque outra vez','Tap again'):tr('Elegí esta orden','Escolha esta ordem','Choose this call');

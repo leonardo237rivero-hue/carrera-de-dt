@@ -68,7 +68,13 @@ function visor(){
  if(paso==='firma')return;
  firmarProyecto();if(window.__sigueIdioma&&necesitaIdioma())elegirIdiomaClub(true);
 }
-const html=leer('index.html').toString().replace('<head>',()=>`<head><base href="../../../"><script>(()=>{const audios=${JSON.stringify(sonidos)};(${aislar})();})();</script>`)
+// file:// no permite leer los píxeles de imágenes vecinas para el grafito.
+const laminas={};
+for(const t of ['chica','grande'])for(const n of ['folio','contrato']){
+ const k='assets/escenario/'+t+'/'+n+'.webp';
+ laminas[k]='data:image/webp;base64,'+leer(k).toString('base64');
+}
+const html=leer('index.html').toString().replace('<head>',()=>`<head><base href="../../../"><script>(()=>{window.__papelLocal=${JSON.stringify(laminas)};const audios=${JSON.stringify(sonidos)};(${aislar})();})();</script>`)
 .replace(/<script>if\('serviceWorker'.*?<\/script>/,'')
 .replace('</body>',()=>`<style>
 #pruebaClub{width:min(400px,91vw);max-height:95dvh;background:#101515;color:ivory;padding:clamp(16px,4vw,36px);border:1px solid #af9864;font:16px system-ui}
