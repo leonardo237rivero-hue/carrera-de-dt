@@ -1,3 +1,9 @@
+# Plantel sobre la mesa · Lista para revisión
+
+En la prueba local, elegir Paris Saint-Germain, Sub-19 y Pretemporada · Plantel. La lista de suplentes usa el papel del cuaderno táctico y el once conserva los controles originales. El puntero mueve el predio, el papel y la pizarra a distinta profundidad. Pasar por un suplente anticipa sus puestos según encaje y disponibilidad. Tocar o hacer clic fija la selección con el sistema del juego. Con movimiento reducido se conserva la indicación de puestos.
+
+Sin recursos nuevos. Se verificó la carga en 89 clubes en Primera y Sub-19 y el cambio efectivo en Peñarol, Real Madrid y Rampla. Nueve verificadores OK. Tamaños simulados en Chrome. Pendiente iPad físico.
+
 # De la charla al once · Lista para revisión
 
 En [la prueba local](revision/clubes.html) elegí Después de la charla, Conferencia o Pretemporada · Plantel. La partida real queda intacta. Si el juego saltea prensa, se abre el plantel.

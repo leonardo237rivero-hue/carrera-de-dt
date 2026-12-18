@@ -5703,4 +5703,73 @@ function charlaAromos25(raiz,foto,arte,cantidad,audio,signal){
  obs.observe(portada,{subtree:true,attributes:true,attributeFilter:['aria-checked']});
  programar();
 })();
+
+// Mesa de pretemporada. El once y el banco originales conservan sus eventos.
+(function mesaPlantel(){
+ const root=document.getElementById('s-plantel');
+ if(!root)return;
+ let tablero,folio,fila;
+ const ns='http://www.w3.org/2000/svg';
+ function decorar(svg){
+   const nodo=(tipo,attrs)=>{
+     const el=document.createElementNS(ns,tipo);
+     for(const k in attrs)el.setAttribute(k,attrs[k]);
+     return el;
+   };
+   const defs=nodo('defs',{'data-mesa':''});
+   const brillo=nodo('linearGradient',{id:'mesa25-esmalte',x2:'.42',y2:'1'});
+   for(const [offset,color,op] of [[0,'white',.68],[.23,'white',.2],[.52,'white',0],[.85,'black',.19],[1,'black',.48]])
+     brillo.append(nodo('stop',{offset,'stop-color':color,'stop-opacity':op}));
+   defs.append(brillo);svg.append(defs);
+   for(const grupo of svg.querySelectorAll('g[role=button]')){
+     const disco=grupo.querySelector('circle[r="23"]');
+     if(!disco)continue;
+     const cx=+disco.getAttribute('cx'),cy=+disco.getAttribute('cy');
+     const capa=(r,dy,fill,clase)=>nodo('circle',{cx,cy:cy+dy,r,fill,class:'mesa25-'+clase,'data-mesa':'','pointer-events':'none','aria-hidden':'true'});
+     disco.before(capa(27,5,'#050908','canto'),capa(26,2,'#ad9060','bisel'),capa(26,0,'#e2d0a0','bisel'));
+     disco.after(capa(23,0,'url(#mesa25-esmalte)','luz'));
+     const aro=capa(35,0,'none','aro');grupo.prepend(aro);
+   }
+ }
+ function mirar(n){
+   if(fila===n||!tablero)return;
+   fila=n;
+   const lista=Array.from(root.querySelectorAll('.lista-personas .persona-fila'));
+   const jug=n&&!tmp.selBanco&&window.__banco?.[lista.indexOf(n)];
+   const activo=!!jug&&disponible(jug);
+   tablero.toggleAttribute('data-previa',activo);
+   tablero.querySelectorAll('g[role=button]').forEach((g,i)=>{
+     const rol=window.__once?.[i]?.rol;
+     g.classList.toggle('mesa25-posible',!!(activo&&rol&&encaje(jug,rol)<2));
+   });
+ }
+ function montar(){
+   const svg=encendido&&root.matches('.on[data-sala25=once]')&&root.querySelector('.cancha-cuaderno');
+   if(tablero===svg)return;
+   if(tablero){
+     mirar(null);
+     tablero.querySelectorAll('[data-mesa]').forEach(n=>n.remove());
+     for(const k of ['--papel25','--ficha-texto','--mx','--my'])folio?.style.removeProperty(k);
+   }
+   tablero=svg;fila=null;
+   if(!svg)return;
+   folio=root.querySelector('.gestion-editorial');
+   folio.style.setProperty('--papel25','url("'+new URL(arte25('idea-cuaderno'),document.baseURI).href+'")');
+   folio.style.setProperty('--ficha-texto',svg.querySelector('g[role=button] text')?.getAttribute('fill')||'#fff');
+   decorar(svg);
+ }
+ root.addEventListener('pointermove',e=>{
+   if(!tablero||document.hidden||e.pointerType==='touch')return;
+   if(!reducido.matches){
+     const x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5;
+     folio.style.setProperty('--mx',x*16+'px');folio.style.setProperty('--my',y*10+'px');
+   }
+   mirar(e.target.closest('.persona-fila'));
+ },{passive:true});
+ root.addEventListener('pointerleave',()=>mirar(null));
+ root.addEventListener('focusin',e=>mirar(e.target.closest('.persona-fila')));
+ root.addEventListener('focusout',()=>mirar(null));
+ new MutationObserver(montar).observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['data-sala25','class']});
+ montar();
+})();
 })();
