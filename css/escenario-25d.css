@@ -1816,6 +1816,12 @@ body.recorrido-noche #app #s-ofertas .btn.e25-rubrica span{
 #s-ofertas[data-e25-tramo=oferta] .e25-expediente .e25-documento{width:min(27vw,42dvh);right:10%}
 @media (prefers-reduced-motion:reduce){.e25-grafito{display:none!important}}
 
+
+#s-ofertas .e25-documento .e25-lomo{
+ position:absolute;left:4%;top:16%;width:22%;height:68%;opacity:.8;mix-blend-mode:screen;pointer-events:none
+}
+#s-ofertas .e25-documento .e25-grafito{z-index:2}
+
 /* Entrevista. Nombre del equipo y sede pueden ocupar dos líneas en móvil. */
 .e25-sala .e25-cabecera .e25-club{min-width:0}
 .e25-sala .e25-club strong,.e25-sala .e25-lugar{overflow-wrap:anywhere;text-wrap:balance}

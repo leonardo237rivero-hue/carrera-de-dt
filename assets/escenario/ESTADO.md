@@ -2,6 +2,8 @@
 
 Abrir el [selector local](revision/clubes.html) generado por `node herramientas/probar-clubes.js`. Elegir Idea táctica, Firma u Oferta. Tanda local sobre 71.0.1.
 
+La carpeta lleva el club y la categoría grabados. La pelota parada acerca el área y mantiene las mismas carreras contra las tres formas de defender. Las zonas quedan rayadas y las marcas individuales se unen con trazos. Se probaron también 60 vistas de Peñarol, Rampla y Defensor en Primera y Sub-19.
+
 - La oferta y el contrato se dibujan en grafito y se pintan por pasadas sobre su soporte. El efecto de la firma espera el cierre de la deliberación. Con movimiento reducido aparece el documento terminado.
 - Se mantienen los directivos ficticios. La primera pregunta de los clubes sin guion individual usa la sede y el perfil del club. Los cuatro perfiles son protagonista, intenso, pragmático y cantera. Se reutilizan las sedes ya disponibles y las salas por nivel. No se generaron retratos de personas reales ni nuevas sedes.
 - En la carrera rápida, tocar un momento reemplaza la fila de estilos por sus consignas. Se usan los controles originales de v14 y el encaje real de la directiva. Tocar Estilos devuelve la vista general. La guía avanzada sigue disponible. El resumen de riesgos de una combinación propia muestra la primera tensión de coordinación detectada por el motor.

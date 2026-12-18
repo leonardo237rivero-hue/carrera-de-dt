@@ -1416,7 +1416,24 @@ function banderin25(id,img){
      bandera.className='e25-insignia-mesa';
      plano.append(bandera);
    }).catch(()=>sello.remove()));
-   papel.append(sello);plano.append(papel);
+   papel.append(sello);
+   if(firma){
+     // El grabado pertenece al lomo de cuero y sigue su misma perspectiva.
+     const lomo=document.createElement('canvas');lomo.className='e25-lomo';
+     lomo.width=270;lomo.height=510;
+     const tinta=lomo.getContext('2d');
+     if(tinta){
+       tinta.translate(136,254);tinta.rotate(-Math.PI/2+.086);
+       tinta.textAlign='center';tinta.textBaseline='middle';
+       tinta.font='500 31px Barlow, sans-serif';
+       tinta.fillStyle='#090807';tinta.fillText(id.nombre.toUpperCase(),0,3,392);
+       tinta.fillStyle='#dcbd81';tinta.fillText(id.nombre.toUpperCase(),0,0,392);
+       tinta.fillRect(-24,28,48,1.5);
+       tinta.font='italic 23px Georgia,serif';tinta.fillText(id.division,0,58,320);
+       papel.append(lomo);
+     }
+   }
+   plano.append(papel);
    sello.onerror=()=>sello.remove();
    ubicacion.className='e25-ubicacion';
    ubicacion.textContent=id.destino;
@@ -1470,7 +1487,7 @@ function grafito25(papel,firma,signal){
    const tono=Math.max(42,135+l*.35-Math.min(126,borde*1.2)-trama+grano()*16);
    data[j]=tono+9;data[j+1]=tono;data[j+2]=tono*.86;
  }
- g.putImageData(pixels,0,0);papel.insertBefore(capa,cubierta.nextSibling);
+ g.putImageData(pixels,0,0);papel.append(capa);
  let raf=0,inicio=0,anterior=0;
  const fin=()=>{cancelAnimationFrame(raf);capa.remove();document.removeEventListener('visibilitychange',visibilidad)};
  const visibilidad=()=>{if(document.hidden)cancelAnimationFrame(raf);else raf=requestAnimationFrame(pintar)};
@@ -3470,6 +3487,14 @@ function draw(t,estilo,fase,libreta){
  const startPos=P.slice(),go=(i,to,u,v)=>P[i]=mix(P[i],pixel(to),move(u,v)),opp=(i,to,u,v)=>R[i]=mix(R[i],pixel(to),move(u,v));
  const touch=(n,x,y)=>[P[n][0]+x,P[n][1]+y];
  let bl,ring,emphasis,watch=-1;
+ // Con pelota parada se acerca el área. Las cifras permanecen derechas.
+ if(fase==='abp'){
+   const defiende=['zonaPura','hombre','mixta'].includes(estilo.quieta);
+   ctx.save();ctx.translate(15,defiende?674:6);ctx.rotate(-PI/2);
+   if(!defiende)ctx.translate(-1575,0);
+   ctx.scale(1.5,1.5);pitch();ctx.restore();
+   otraFase(estilo,fase,t);return;
+ }
  pitch();
  if(fase && (estilo.modelo||fase!==ejemplos[idx])){otraFase(estilo,fase,t);return}
  if(idx===0){
@@ -3538,7 +3563,13 @@ function draw(t,estilo,fase,libreta){
 // las cuatro fases de la formación elegida. El tiempo de la vista no toca el reloj del juego.
 function otraFase(estilo,fase,t){
  const j=jugada25(estilo,fase,t);
- const xy=([x,y])=>[min(1028,max(22,x*1050/560)),min(658,max(22,y*2))];
+ const xy=([x,y])=>{
+   if(fase==='abp'){
+     const defiende=['zonaPura','hombre','mixta'].includes(estilo.quieta);
+     return defiende?[15+3*y,674-x*1575/560]:[15+3*y,6+(560-x)*1575/560]
+   }
+   return [min(1028,max(22,x*1050/560)),min(658,max(22,y*2))]
+ };
  const mapa=estilo.f==='4-3-3'?[1,3,6,2,4,5,8,10,11,9,7]:estilo.f==='4-4-2'?[1,3,6,2,4,11,5,8,7,10,9]:[1,3,6,2,4,5,8,11,10,7,9];
  const llegada=curva((t-.22)/.24);
  for(const z of j.zonas)patch(z.map(xy),llegada*.82);
@@ -3551,8 +3582,11 @@ function otraFase(estilo,fase,t){
    if(w>0)arrow(a,b,lim(w*1.34),false,29,i===floor(paso)?1:.72);
    if(!i||w>0)balon=mix(a,b,w);
  });
- const equipo=j.nos.map(xy);
- j.rival.map(xy).forEach((p,i)=>rival(p,i,false));
+ const equipo=j.nos.map(xy),oponentes=j.rival.map(xy);
+ if(j.pares)for(const [i,k] of j.pares){
+   ink(equipo[i],oponentes[k],i);stroke(tint(),3.6,.91,[6,4])
+ }
+ oponentes.forEach((p,i)=>rival(p,i,!!j.pares?.some(par=>par[1]===i)));
  equipo.forEach((p,i)=>player(p,mapa[i],j.apoyo.includes(i)));
  if(balon){
    const destino=equipo.find(q=>Math.hypot(q[0]-balon[0],q[1]-balon[1])<22);
@@ -3711,22 +3745,36 @@ function quieta25(id,t){
  const va=arranque.map(p=>p.slice()),riv=marca.map(p=>p.slice());
  const corto=id==='cornerCorto',primero=id==='primerPalo';
  va[3]=[516,130];va[9]=[504,167];va[10]=[520,209];va[5]=[454,165];
- if(corto){va[8]=[494,48];va[3]=[485,110];riv[8]=[486,72]}
+ if(corto){va[8]=[494,48];va[3]=[485,110];riv[8]=[514,76]}
  if(libre){va[8]=[470,239];va[6]=[412,213]}
+ // El rival hace las mismas carreras en los tres ensayos. Sólo cambia
+ // la referencia de cada defensor, para poder comparar sin mover la cámara.
+ const pares=id==='hombre'?[[1,3],[2,9],[3,10],[5,5],[6,8]]:
+             id==='mixta'?[[2,9],[3,10]]:[];
  if(defendiendo){
-   if(id==='hombre'||id==='mixta'){marca[2]=[483,137];marca[3]=[500,201];riv[2]=[522,155];riv[3]=[536,201]}
-   if(id==='hombre'){marca[1]=[463,82];riv[1]=[532,117];riv[5]=[469,150];riv[6]=[485,251]}
+   va[3]=[506,114];va[9]=[503,157];va[10]=[506,205];va[8]=[457,236];
+   marca[1]=[532,112];marca[2]=[530,146];marca[3]=[530,194];marca[4]=[532,226];
+   marca[5]=[488,85];marca[6]=[430,254];marca[7]=[464,183];
+   marca.forEach((p,i)=>{riv[i]=p.slice()});
+   for(const [i,j] of pares){
+     const dx=i===5?24:21,dy=i===1?-10:i===6?11:-4;
+     marca[i]=[arranque[j][0]+dx,arranque[j][1]+dy];
+     riv[i]=[va[j][0]+dx,va[j][1]+dy];
+   }
  }
  const izq=([x,y])=>defendiendo?[560-x,y]:[x,y];
  const interp=(a,b,u)=>a.map((p,i)=>izq(p.map((x,j)=>x+(b[i][j]-x)*u)));
  const u=curva((t-.1)/.48),local=defendiendo?marca:arranque,fin=defendiendo?riv:va;
  const objetivo=corto?va[8]:primero?va[3]:libre?va[9]:va[10];
  const centro=corto?[489,176]:primero?va[9]:defendiendo?[341,95]:[548,168];
- return {nos:interp(local,fin,u),rival:interp(defendiendo?arranque:marca,defendiendo?va:riv,u),
+ const zonas=id==='zonaPura'?[[494,84,544,137],[494,139,544,192],[494,194,544,248]]:
+   id==='mixta'?[[498,83,545,130],[487,218,545,250]]:id==='hombre'?[]:
+   corto?[[472,18,554,80]]:primero?[[485,99,542,152]]:libre?[[466,136,534,192]]:[[484,187,542,240]];
+ return {pares,nos:interp(local,fin,u),rival:interp(defendiendo?arranque:marca,defendiendo?va:riv,u),
    pases:[[salida,objetivo],[objetivo,centro]].map(p=>p.map(izq)),
    apoyo:defendiendo?[1,2,3,4,5]:[7,corto?8:primero?3:libre?9:10],
    trayectos:local.flatMap((a,i)=>Math.hypot(a[0]-fin[i][0],a[1]-fin[i][1])>13?[[izq(a),izq(fin[i])]]:[]),
-   zonas:id==='hombre'?[]:[(corto?[[474,20],[552,20],[552,81],[474,81]]:[[490,105],[538,105],[538,226],[490,226]]).map(izq)]};
+   zonas:zonas.map(([x,y,X,Y])=>[[x,y],[X,y],[X,Y],[x,Y]].map(izq))};
 }
 
 // Un mismo reloj para el apunte y la mirada. No vuelve a elegir ni reinicia
