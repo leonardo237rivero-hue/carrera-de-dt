@@ -433,3 +433,9 @@ Se comprobó la selección A y la revisión de C, B y A conservando el índice c
 En las fechas con partido propio se compone el estadio local con tribuna, banderas, banco y lluvia según la sede. El marcador visible dispara la reacción. La inclinación lateral llega a jornadas y decisiones del banco, con permiso desde Ajustes o la propia jornada en dispositivos táctiles que lo soliciten. El puntero también mueve las capas. Sin cambios de simulación.
 
 Chrome con entrada táctil, permiso y orientación emulados. PSG Sub-19, Peñarol y Rampla en 390 × 844, 1024 × 768 y 768 × 1024. Desplazamiento de 49 a 50 px del banco al cambiar de lado, sin desplazamiento en movimiento reducido. Pausa, ancho y nueve verificadores OK. Falta validar el sensor y el rendimiento en equipos físicos.
+
+## Tensiones y tabla en vivo · Lista para revisión
+
+Árbitro y grito de gol pasan a tres tomas con encuadre animado, navegación manual e inclinación. El desenlace oculta las opciones y el avatar del capitán. En jornadas se ralentizan la hinchada y su reacción, sin cambiar el reloj. Cada puesto se calcula en una copia con los resultados visibles, por fase de liga y sin mostrar posiciones en copa.
+
+Chrome en tres tamaños simulados con Peñarol, Rampla y PSG Sub-19 para la decisión del árbitro y la jornada. Comprobaciones aisladas de tabla, Apertura, Clausura y exclusión de copa. Nueve verificadores OK. Falta prueba física.

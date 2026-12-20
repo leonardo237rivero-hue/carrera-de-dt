@@ -6159,7 +6159,7 @@ function balanceo25(signal,ver){
    if([...fila.querySelectorAll('.tk-eq')].some((e,i)=>e.textContent.trim()!==[p.A.club.n,p.B.club.n][i]))return;
    const vida=new AbortController();
    actual={vida,fila};
-   montar(fila,sedeBanda25(p.A.club,p.B.club,j.neutral||p.neutral),vida.signal).catch(e=>{vida.abort();console.warn('Jornada 2.5D',e)})
+   posicionesFecha25(j,fila,vida.signal);montar(fila,sedeBanda25(p.A.club,p.B.club,j.neutral||p.neutral),vida.signal).catch(e=>{vida.abort();console.warn('Jornada 2.5D',e)})
  }
  async function montar(fila,id,signal){
    const tam=tamano25(),arte={};
@@ -6214,15 +6214,15 @@ function balanceo25(signal,ver){
        lienzo.width=Math.round(w*r);lienzo.height=Math.round(h*r)
      }
      x=fijo?0:x+.17*(px-x);y=fijo?0:y+.17*(py-y);
-     const edad=t-gol,reaccion=!fijo&&edad<2.35;
+     const edad=t-gol,reaccion=!fijo&&edad<3.4;
      const estado=fijo?'cantando':reaccion?(local?'gol':'silencio'):t<.7?'llegando':tanteo[0]<tanteo[1]?'alentando':'cantando';
-     const impulso=reaccion?Math.sin(Math.PI*edad/2.35):0;
+     const impulso=reaccion?Math.sin(Math.PI*edad/3.4):0;
      const z=Math.max(w/1500,h/650)*(1.04+.035*impulso+(fijo?0:.012*Math.sin(t*.85)));
      g.setTransform(r,0,0,r,0,0);
      g.save();g.translate(w*.5+8*x,h*.54+4*y);g.scale(z,z);g.translate(-800,-350);
      g.drawImage(fondo,0,0,1600,900);
-     g.translate(x*17+(fijo?0:4*Math.sin(.65*t)),0);
-     popular.dibujar(g,estado,fijo?3:t,.72,reaccion?edad:t);
+     g.translate(x*17+(fijo?0:4*Math.sin(.38*t)),0);
+     popular.dibujar(g,estado,fijo?3:t*.58,.72,reaccion?edad*.68:t*.58);
      g.restore();
      const alto=h*1.25,ancho=alto*16/9;
      g.drawImage(arte.banco,-ancho*.29+x*36,h-alto*.81+y*11,ancho,alto);
@@ -6233,9 +6233,9 @@ function balanceo25(signal,ver){
      if(reaccion&&local&&!id.base){
        g.fillStyle='#ffda91';g.globalAlpha=.85;
        for(let i=0;i<45;i++){
-         const u=(i*137.51+edad*36+x*22)%(w+55);
-         const v=edad*h*.85-(i*31)%h;
-         g.fillRect(u,v,4*Math.sin(i+edad*7),2)
+         const u=(i*137.51+edad*24+x*22)%(w+55);
+         const v=edad*h*.55-(i*31)%h;
+         g.fillRect(u,v,4*Math.sin(i+edad*4),2)
        }
        g.globalAlpha=1
      }
@@ -6253,5 +6253,102 @@ function balanceo25(signal,ver){
  }
  new MutationObserver(sincronizarFecha).observe(raiz,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
  sincronizarFecha()
+})();
+// La simulación ya sumó la fecha completa. En una copia, sustituir cada
+// resultado final por el marcador que el jugador puede ver en este instante.
+function posicionesFecha25(j,fila,signal){
+ if(j.t!=='liga'||typeof ordenTabla!=='function')return;
+ const TT=S.temp,campo=TT.ac?(j.k<TT.nFechas/2?'tabA':'tabC'):'tab';
+ const rivales=j.res.find(p=>p.yo),equipos=[rivales.A,rivales.B];
+ const nombres=[...fila.querySelectorAll('.tk-eq')];
+ const celdas=j.res.map((p,i)=>document.getElementById('tkm-'+i));
+ if(celdas.some(n=>!n)||nombres.length!==2)return;
+ const puntos=(a,b)=>a>b?3:a===b?1:0;
+ const observar=new MutationObserver(actualizar);
+ function actualizar(){
+   const copia=TT.equipos.map(e=>({[campo]:{...e[campo]}}));
+   function ajustar(e,a,b,x,y){
+     const f=copia[TT.equipos.indexOf(e)]?.[campo];
+     if(!f)return;
+     f.pts+=puntos(x,y)-puntos(a,b);f.gf+=x-a;f.gc+=y-b;
+   }
+   j.res.forEach((p,i)=>{
+     const [a,b]=(celdas[i].textContent.match(/\d+/g)||['0','0']).map(Number);
+     ajustar(p.A,p.ga,p.gb,a,b);ajustar(p.B,p.gb,p.ga,b,a)
+   });
+   const orden=ordenTabla(copia,campo);
+   nombres.forEach((n,i)=>{
+     const puesto=orden.findIndex(r=>TT.equipos[r.i]===equipos[i])+1;
+     if(!puesto)return;
+     const titulo=tr('Puesto en vivo','Posição ao vivo','Live position')+' · '+puesto;
+     n.dataset.puesto=puesto+'°';n.title=titulo;
+     n.setAttribute('aria-label',equipos[i].club.n+' · '+titulo)
+   })
+ }
+ actualizar();
+ celdas.forEach(n=>observar.observe(n,{childList:true,characterData:true,subtree:true}));
+ signal.addEventListener('abort',()=>{
+   observar.disconnect();
+   nombres.forEach(n=>{delete n.dataset.puesto;n.removeAttribute('title');n.removeAttribute('aria-label')})
+ },{once:true})
+}
+
+// La respuesta de v28 vuelve a crear los hijos del diálogo. Los botones
+// originales conservan la decisión y el efecto. Aquí sólo cambia el encuadre.
+(function tension25(){
+ let vida,anterior;
+ function revisar(){
+   const cuerpo=encendido&&document.getElementById('v28-cuerpo');
+   const tira=cuerpo&&cuerpo.querySelector('.v48-tira');
+   if(anterior===tira)return;
+   vida?.abort();anterior=tira;
+   if(!tira)return;
+   vida=new AbortController();
+   const {signal}=vida,panel=cuerpo.closest('.v48-panel');
+   const tipo=tmp.tension?.tipo,fin=!!cuerpo.querySelector('.acciones');
+   if(!panel||!tipo)return;
+   const serie=tipo==='arbitro'||tipo==='gritoGol';
+   panel.classList.add('t25');panel.classList.toggle('t25-fin',fin);panel.classList.toggle('t25-serie',serie);
+   cuerpo.querySelector('.t25-pasos')?.remove();
+   const opciones=cuerpo.querySelector('button.card')?.parentElement;
+   opciones?.classList.add('t25-opciones');
+   const al=(el,tipo,fn)=>el.addEventListener(tipo,fn,{signal});
+   const mover=(x,y)=>{
+     if(signal.aborted||reducido.matches||document.hidden)return;
+     cuerpo.style.setProperty('--tx',x*12+'px');cuerpo.style.setProperty('--ty',y*6+'px')
+   };
+   balanceo25(signal,mover);
+   al(panel,'pointermove',e=>{if(e.pointerType==='mouse')mover(2*e.clientX/innerWidth-1,2*e.clientY/innerHeight-1)});
+   let timer;
+   signal.addEventListener('abort',()=>{clearTimeout(timer);panel.classList.remove('t25','t25-fin','t25-serie')},{once:true});
+   if(fin){
+     panel.scrollTop=cuerpo.scrollTop=0;
+     cuerpo.querySelector('.acciones button')?.focus({preventScroll:true})
+   }
+   if(!serie)return;
+   const tomas=[...tira.querySelectorAll('figure')];
+   const pasos=document.createElement('div');pasos.className='t25-pasos';
+   if(!fin)tira.after(pasos);
+   let indice=0;
+   const botones=tomas.map((v,i)=>{
+     const b=document.createElement('button');b.type='button';b.textContent='0'+(i+1);
+     b.setAttribute('aria-label',v.querySelector('figcaption').textContent);
+     al(b,'click',()=>mostrar(i,false));pasos.append(b);return b
+   });
+   function mostrar(k,auto){
+     clearTimeout(timer);indice=k;
+     tomas.forEach((v,i)=>{
+       v.classList.toggle('t25-actual',i===k);v.setAttribute('aria-hidden',String(i!==k));
+       botones[i].setAttribute('aria-pressed',String(i===k))
+     });
+     if(auto&&k<tomas.length-1&&!reducido.matches&&!document.hidden)timer=setTimeout(()=>mostrar(k+1,true),3500)
+   }
+   mostrar(fin?tomas.length-1:0,!fin);
+   if(!fin)al(tira,'click',e=>{if(e.isTrusted)mostrar((indice+1)%tomas.length,false)});
+   al(document,'visibilitychange',()=>{if(document.hidden)clearTimeout(timer)});
+   al(reducido,'change',()=>clearTimeout(timer))
+ }
+ new MutationObserver(revisar).observe(document.body,{childList:true,subtree:true});
+ revisar()
 })();
 })();
