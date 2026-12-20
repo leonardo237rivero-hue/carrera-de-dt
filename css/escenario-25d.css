@@ -2392,3 +2392,52 @@ body #s-plantel .cp-escena .cp-lista{max-height:150px}
 body #s-planteo .fp25 .v14-focos button.card:is(.sel,:not(.sel)){width:100%!important;max-width:none!important;justify-self:stretch!important;grid-column:1/-1!important;box-sizing:border-box}
 body #s-planteo .fp25 .v14-focos button.card.sel:after{display:none!important}
 body #s-planteo .fp25 .v14-focos .card>small{overflow-wrap:anywhere}
+
+body #s-planteo .lb-activo .v14-plan-grid>div:has(.lb-tabla){display:grid;grid-template-columns:minmax(0,1.7fr) minmax(270px,1fr);column-gap:4vw;align-items:start}
+body #s-planteo .lb-activo .huella-idea{grid-column:1/-1}
+.lb-tabla{grid-column:1;max-height:clamp(230px,41vh,470px);overflow:auto;scrollbar-width:thin;scrollbar-color:#bc9d61 #101719}
+.lb-informe{grid-column:2;grid-row:2/5;color:#eae4d7;border-left:1px solid #cfac6538;padding-left:24px}
+body #s-planteo .lb-informe small,.lb-informe b{font:500 14px/1.3 Barlow,sans-serif;color:#f2cf8e}
+body #s-planteo .lb-informe h3{font:400 clamp(20px,2vw,31px)/1.18 Georgia,serif;color:#fff9eb;margin:6px 0 12px}
+body #s-planteo .lb-informe p{font:400 16px/1.4 Barlow,sans-serif;color:#e6e5dc;margin:5px 0 12px}
+body #s-planteo .lb-informe details{margin:0;border:0;border-top:1px solid #d7c7a234;padding:0;background:none}
+body #s-planteo .lb-informe summary,.lb-modelo{font:500 15px/1.3 Barlow,sans-serif;cursor:pointer;color:#edd19d;padding:12px 0;min-height:44px}
+.lb-modelo{background:transparent;border:none}
+.lb-caso{padding:10px 0 3px}
+body #s-planteo .lb-activo .v14-focos{display:grid;grid-template-columns:1.5fr repeat(3,minmax(0,1fr));gap:0;background:#0710139c}
+body #s-planteo .lb-activo .v14-focos button.card:is(.sel,:not(.sel)){grid-column:auto!important;display:block;padding:0;border:0;background:none;transform:none}
+body #s-planteo .lb-activo .v14-focos button.card.sel,body #s-planteo .lb-activo .v14-focos button.card:hover{background:linear-gradient(#e9b96226,#e9b96208)}
+body #s-planteo .lb-activo .v14-focos button.card:before,body #s-planteo .lb-activo .v14-focos button.card>:not(.lb-col){display:none!important}
+.lb-nombres,.lb-col{display:grid;grid-template-rows:58px;grid-auto-rows:46px}
+.lb-nombres>*,.lb-col>*{display:flex;align-items:center;justify-content:center;font:500 16px Barlow,sans-serif;gap:8px;border:0;border-bottom:1px solid #dbcab526;background:transparent;text-align:center;color:#f1efe9;width:100%;min-width:0;padding:0}
+.lb-nombres>*{justify-content:flex-start;font-size:15px;padding:0 6px}
+.lb-nombres button{cursor:pointer}
+.lb-nombres button>span:last-child{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+.lb-nombres button[aria-pressed=true],.lb-nombres button:hover{color:#f4ce8b;background:linear-gradient(90deg,#c7a46624,transparent)}
+.lb-nombres .escudo{flex-shrink:0}
+body #s-planteo .lb-activo :is(.lb-col,.lb-nombres)>b{position:sticky;top:0;z-index:1;background:#121b1b;margin:0;font:500 16px Barlow,sans-serif}
+body #s-planteo .lb-activo .lb-col>b{flex-direction:column;gap:1px}
+body #s-planteo .lb-activo .sel .lb-col>b{color:#f8d28c;background:#30291e;box-shadow:inset 0 2px #efc773}
+body #s-planteo .lb-activo .lb-col small{font:500 13px Barlow,sans-serif;color:#eddbb9;letter-spacing:normal}
+.lb-col span[data-signo]{font-size:23px;color:#e8d3aa}
+.lb-col span[data-signo="+"]{color:#a2d7c0}
+.lb-col span[data-signo="−"]{color:#ffa48e}
+body #s-planteo .lb-activo #v14-foco-efecto,.lb-activo .fp-titulo{grid-column:1}
+@media(max-width:760px){
+body #s-planteo .lb-activo .v14-plan-grid>div:has(.lb-tabla){display:block}
+.lb-tabla{max-height:228px}
+.lb-nombres,.lb-col{grid-template-rows:49px;grid-auto-rows:35px}
+body #s-planteo .lb-activo :is(.lb-col,.lb-nombres)>b,.lb-nombres>*,body #s-planteo .lb-activo .fp-titulo{font-size:13px}
+.lb-nombres>*{gap:4px;padding:0}
+.lb-informe{border:0;padding:0}
+body #s-planteo .lb-informe h3{display:inline;margin-left:8px;font-size:17px}
+body #s-planteo .lb-informe p{margin:3px 0;font-size:14px}
+.lb-caso{padding:3px 0}
+body #s-planteo .lb-informe summary{padding:8px 0;min-height:36px}
+body #s-planteo .lb-activo #v14-foco-efecto{font-size:14px;margin:4px 0}
+}
+@media(min-width:761px){
+.lb-tabla{max-height:clamp(242px,calc(58px + 5 * 46px),43vh)}
+.lb-nombres button>span:last-child{white-space:normal;font-size:14px;line-height:1.1;overflow-wrap:anywhere}
+}
+body #s-planteo .lb-activo .lb-col>b{justify-content:center}

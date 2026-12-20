@@ -1,3 +1,11 @@
+# Plan B · Lista para revisión
+
+En Plan de juego, elegí una columna y tocá un rival. Los signos se calculan con ventaja y los umbrales de lecturaFoco. Los tres duelos se mantienen. Se agregaron en español nueve propuestas de práctica con consigna, cobertura y criterio de éxito. Los otros idiomas conservan las descripciones del juego. No se registran mediciones de la práctica. Referencia para la cobertura al presionar [FIFA Training Centre](https://www.fifatrainingcentre.com/en/practice/training-perspectives/on-the-training-ground-with/roger-schmidt/on-the-training-ground-with-roger-schmidt-part-4.php).
+
+Para Claude. Revisar la promesa de reducir la desventaja a la mitad de v14b y v37. El aporte de fase en momentos.js pesa 0,035 y beneficioFoco aplica 0,07 a la mitad del déficit. Hay otro cálculo de construcción en oficio.js. En la presentación B se indica a cuántos rivales apunta el trabajo sin prometer porcentajes. Para sumar transiciones y pelota parada como focos anuales harían falta nuevos cálculos por rival y efectos en el motor.
+
+Verificados los tres focos, la consulta por rival, la apertura del modelo y la salida a temporada en PSG Sub-19, Peñarol y Rampla. Nueve verificadores OK. Dispositivos simulados.
+
 # Uso del plantel y plan · Lista para revisión
 
 En la prueba local elegí Plan de juego. En el plantel, al seleccionar un jugador se ocultan el sistema y el avance hasta cancelar o confirmar. En el plan se pueden comparar los tres focos según cuántos rivales tienen ventaja. El duelo puntual se consulta en Comparar rivales. La elección y sus efectos son los originales. Pendiente el tratamiento de arte.

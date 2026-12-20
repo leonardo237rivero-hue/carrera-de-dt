@@ -5903,10 +5903,10 @@ revisar();
      b.append(marca);b.setAttribute('aria-pressed',String(b.classList.contains('sel')));
      if(b.classList.contains('sel'))elegido=b;
    });
-   efecto.textContent=elegido?tr('Donde estás en desventaja, el entrenamiento reduce la diferencia a la mitad.','Onde há desvantagem, o treino reduz a diferença pela metade.','Training halves the gap where you are behind.'):tr('Elegí qué entrenar. Podés cambiarlo cada temporada.','Escolha uma fase para liberar a temporada.','Choose a phase to unlock the season.');
+   efecto.textContent=elegido?tr('El efecto depende del rival y de tu plan.','O efeito depende do rival e do plano.','The effect depends on your opponent and plan.'):tr('Elegí qué entrenar. Podés cambiarlo cada temporada.','Escolha uma fase para liberar a temporada.','Choose a phase to unlock the season.');
    if(elegido&&!datos[opciones.indexOf(elegido)].pierde)efecto.textContent=tr('Ya competís bien en esta fase. El beneficio puede ser menor.','Você já compete bem aqui. O ganho pode ser menor.','You already do well here. The benefit may be smaller.');
    const n=elegido&&datos[opciones.indexOf(elegido)].pierde;
-   if(n)efecto.textContent=tr('Reducís a la mitad la desventaja ante '+n+(n===1?' rival.':' rivales.'),'Você reduz a desvantagem pela metade contra '+n+(n===1?' rival.':' rivais.'),'You halve the disadvantage against '+n+(n===1?' opponent.':' opponents.'));
+   if(n)efecto.textContent=tr('Trabajás un punto débil ante '+n+(n===1?' rival.':' rivales.'),'Você treina uma fraqueza contra '+n+(n===1?' rival.':' rivais.'),'You target a weakness against '+n+(n===1?' opponent.':' opponents.'));
    if(pendiente&&elegido)elegido.focus({preventScroll:true});
    pendiente=false;
  }
@@ -5914,5 +5914,116 @@ revisar();
  obs.observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
  obs.observe(portada,{attributes:true,subtree:true,attributeFilter:['aria-checked']});
  montar();
+})();
+
+// Plan B. La primera capa se dedica a elegir. El trabajo de cancha se abre a pedido.
+(function planLiga25(){
+ const raiz=document.getElementById('s-planteo');
+ if(!raiz)return;
+ const tareas={
+ tres:['Salida con arquero y tres apoyos contra tres que presionan. Puntúa el pase al volante que queda detrás de la primera línea.','Si el 5 baja, un interior debe ofrecerse más arriba.','El receptor puede girar y jugar hacia adelante.'],
+ laterales:['Dos carriles exteriores. Atraé la presión con un central y buscá al lateral libre del lado opuesto.','Si los dos laterales suben, protegé el centro ante una pérdida.','El lateral recibe de frente y tiene un pase interior.'],
+ largo:['El arquero juega largo al 9. Dos volantes se escalonan para disputar el rebote y cubrir una pérdida.','Si todos atacan el duelo, nadie cubre la segunda pelota.','Tras el primer contacto, el equipo conserva o recupera la pelota.'],
+ presion:['Salida rival desde el arquero. Cuando juega al lateral, el extremo salta, el 9 cierra la vuelta y el interior tapa el pase por dentro.','Si te saltan en largo, un central disputa y el otro cubre la espalda. El 5 va al rebote.','Forzás un pase atrás o un envío largo y controlás la segunda pelota.'],
+ medio:['Defendé dos puertas interiores en mitad de cancha. Al pase a banda, el volante salta y el bloque se desplaza junto.','El extremo opuesto debe cerrarse sin perder de vista el cambio de frente.','El rival circula por fuera y no recibe de frente entre líneas.'],
+ repliegue:['Defendé el área ante centros y pases atrás. Un jugador sale al poseedor y los demás reparten primer palo, segundo palo y rebote.','Si todos retroceden hasta el arco, queda libre la frontal.','El despeje encuentra una salida y evita un segundo ataque.'],
+ centros:['Ataque por banda. El 9 rompe al primer palo, el extremo opuesto llega al segundo y el interior espera el pase atrás.','Dejá cobertura para el contraataque si rechazan el centro.','El remate llega desde una zona libre, sin que dos atacantes ocupen el mismo espacio.'],
+ dentro:['En tres cuartos, el 9 fija a un central y un interior recibe entre líneas. El extremo inicia la diagonal al perfilarse el pasador.','Si el rival cierra el pase, conservá amplitud para salir por fuera.','Un compañero recibe a espaldas de la defensa sin quedar adelantado.'],
+ cambio:['Juntá pases en una banda. Cuando el bloque rival se cierre, el 5 cambia de frente al extremo opuesto.','Si el extremo se cierra antes del pase, perdés amplitud.','El extremo recibe con tiempo para encarar antes de que llegue la ayuda.']
+ };
+ const esc=v=>escapeHTML(String(v));
+ let recordar=null;
+ function pintar(plan){
+   const f=plan.querySelector('.v14-focos'),datos=lecturaFoco(),btn=[...f.querySelectorAll('.card')];
+   const liga=S.temp,lista=(liga.equipos.length?liga.equipos:liga.copa?.equipos||[]).filter(e=>!e.yo);
+   if(!lista.length||lista.some(e=>!e.club?.n)||datos.length!==btn.length)return;
+   const yo=yoParaPlan(),auto=autoSiJuego(tmp.f,tmp.e);
+   const cruces=datos.map(d=>lista.map(e=>ventaja(d.F.id,d.op.id,yo,{f:e.f,e:e.e,attrs:e.attrs},auto)));
+   const indices=lista.map((_,i)=>i);
+   const sel=btn.findIndex(e=>e.classList.contains('sel')),rec=btn.findIndex(b=>b.querySelector('.v37-badge'));
+   const k=sel<0?Math.max(0,rec):sel,d=datos[k],op=d.op;
+   const fases=[tr('Salida','Saída','Build-up'),tr('Defensa','Defesa','Defence'),tr('Llegada','Ataque','Attack')];
+   const estado=v=>v.adv<-.05?'−':v.adv>.05?'+':'=';
+   const peor=indices.reduce((a,b)=>cruces[k][b].adv<cruces[k][a].adv?b:a);
+   const tareasES=typeof IDIOMA==='undefined'||IDIOMA==='es';
+   const he=tr('Ejercicio y criterio de éxito','O que treinar','What to practise');
+   const teoria=tareasES&&tareas[op.id];
+   const texto=teoria?teoria[0]:L(d.F.ctx);
+   const nombres=document.createElement('div');nombres.className='lb-nombres';
+   nombres.innerHTML=`<b>${tr('Rival','Rival','Opponent')}</b>`+lista.map((e,i)=>`<button type="button" data-rival="${i}">${escudo(e.club,24)}<span>${esc(e.club.n)}</span></button>`).join('');
+   const panel=document.createElement('aside');panel.className='lb-informe';
+   const consejo=sel<0?tr('Sugerencia','Sugestão','Suggestion'):tr('Tu prioridad','Sua prioridade','Your priority');
+   const modelo=tmp.m||S.modelo||{};
+   const guia=tr('¿Por qué solo tres focos?','Por que estes três focos?','Why these three priorities?');
+   const intro=tr('Son tres duelos que el juego compara rival por rival. Con pelota separa la salida y la llegada. Sin pelota evalúa cómo frenás su salida. Las transiciones se definen en tu modelo y la pelota parada se resuelve en el partido.','A equipe treina todos os momentos. Escolha onde investir mais tempo. A tabela compara três situações contra cada rival.','Your squad trains every moment of play. Pick one for extra time. The table compares three situations against each opponent.');
+   panel.innerHTML=`<small>${consejo}</small><h3>${esc(L(op.n))}</h3><p>${esc(L(op.d))}</p>
+   <div class="lb-caso" aria-live="polite"></div>
+   <details><summary>${he}</summary><p>${esc(texto)}</p>${teoria?`<b>Si sale mal</b><p>${teoria[1]}</p><b>Cómo lo evaluás</b><p>${teoria[2]}</p>`:''}</details>
+   <details><summary>${guia}</summary><p>${intro}</p>
+   ${MOMENTOS.map(m=>{
+      const eleccion=opMomento(m.id,modelo[m.id]);
+      return `<b>${esc(L(m.n))} · ${esc(L(eleccion?.n))}</b><p>${esc(L(eleccion?.d))}</p>`
+   }).join('')}
+   <b>${tr('Pelota parada','Bola parada','Set pieces')}</b><p>${tr('En el partido podés resolver jugadas a favor y en contra. Por ejemplo, defender el primer palo y asignar quién toma el rebote.','No jogo há decisões ofensivas e defensivas, como proteger a primeira trave e cobrir o rebote.','Match decisions include attacking and defending set pieces, such as guarding the near post and covering the rebound.')}</p>
+   <button class="lb-modelo" type="button">${tr('Ajustar los cuatro momentos de juego','Ajustar os quatro momentos','Adjust the four moments of play')} →</button></details>`;
+   function rival(i){
+     const e=lista[i],v=cruces[k][i];
+     for(const b of nombres.querySelectorAll('button'))b.setAttribute('aria-pressed',String(Number(b.dataset.rival)===i));
+     const caso=panel.querySelector('.lb-caso');
+          let razon=porQue(d.F.id,op.id,{...v,coh:false},e.club.n);
+     if(tareasES&&op.id==='presion'){
+       razon=v.por.startsWith('saltan')?'Pueden saltar la presión en largo. Coordiná quién disputa y quién cubre.':
+         v.mios<v.suyos?'Presionás con '+v.mios+' contra '+v.suyos+'. Orientá el pase hacia la banda para aislar al receptor.':
+         'Presionás con '+v.mios+' contra '+v.suyos+'. Si uno salta tarde, les dejás una salida corta.';
+       if(v.por.includes('mano'))razon+=' Atrás quedás mano a mano.';
+     }
+     caso.innerHTML=`<b>${esc(e.club.n)} · ${esc(e.f)}</b><p>${esc(razon)}</p>`;
+   }
+   const indice=lista.findIndex(e=>e.club.n===recordar?.nombre);
+   rival(indice>=0?indice:peor);
+   nombres.onclick=e=>{const n=e.target.closest('[data-rival]');if(n){rival(+n.dataset.rival);nombres.dataset.consulta=n.dataset.rival}};
+   panel.querySelector('.lb-modelo').onclick=()=>{
+     const det=raiz.querySelector('details.v14-detalle');
+     if(det){det.open=true;det.scrollIntoView({block:'start'});det.querySelector('summary')?.focus({preventScroll:true})}
+   };
+   const wrap=document.createElement('div');wrap.className='lb-tabla';
+   f.before(wrap);wrap.append(f);f.prepend(nombres);wrap.after(panel);
+   if(recordar)wrap.scrollTop=recordar.scroll;
+   recordar=null;
+   f.addEventListener('click',evento=>{
+     if(!evento.target.closest('.card'))return;
+     const j=evento.target.closest('[data-signo]')?.dataset.fila??nombres.dataset.consulta;
+     recordar={nombre:lista[j]?.club.n,scroll:wrap.scrollTop};
+   },true);
+   btn.forEach((b,i)=>{
+     const c=document.createElement('span');c.className='lb-col';
+     c.innerHTML=`<b>${fases[i]}<small>${datos[i].pierde} / ${lista.length}</small></b>`+cruces[i].map((v,j)=>`<span data-fila="${j}" data-signo="${estado(v)}" aria-label="${esc(lista[j].club.n)} ${estado(v)}">${estado(v)}</span>`).join('');
+     b.append(c);
+   });
+   plan.classList.add('lb-activo');
+   plan.querySelector('h2').textContent=tr('¿Qué entrenás más?','Qual é o foco da temporada?','Where will you focus this season?');
+   const corto=plan.querySelector('.v37-corto')||raiz.querySelector('.v37-corto');
+   if(corto){
+     corto.dataset.original=corto.textContent;
+     corto.textContent=tr('Trabajás todo el modelo. Elegís una prioridad extra. El efecto depende del rival y del plan que uses.','Você treina todo o modelo e escolhe uma prioridade extra. O efeito depende do rival e do plano.','Train the full model and pick one extra priority. Its effect depends on the opponent and plan.');
+   }
+   plan.querySelector('.fp-titulo').textContent=tr('− Ventaja rival　 = Parejo　 + Ventaja tuya','− Rival　 = Equilíbrio　 + Você','− Opponent　 = Even　 + You');
+   const ef=plan.querySelector('#v14-foco-efecto');
+   ef.textContent=sel<0?tr('Elegí una columna. Tocá un rival para ver el duelo.','Escolha uma coluna. Toque no rival para ver o duelo.','Choose a column. Tap an opponent to see the match-up.'):
+    d.pierde?tr('Trabajás un punto débil ante '+d.pierde+' de '+d.n+' rivales.','Você treina uma fraqueza contra '+d.pierde+' de '+d.n+' rivais.','You target a weakness against '+d.pierde+' of '+d.n+' opponents.'):
+    tr('Ningún rival tiene ventaja en esta fase.','Nenhum adversário leva vantagem nessa fase.','No opponent has an edge in this phase.');
+ }
+ function actualizar(){
+   const p=raiz.querySelector('.fp25:not(.lb-activo)');
+   if(encendido&&p&&raiz.classList.contains('on'))pintar(p);
+   const viejo=raiz.querySelector('.lb-activo:not(.fp25)');
+   if(viejo){const corto=raiz.querySelector('.v37-corto[data-original]');if(corto){corto.textContent=corto.dataset.original;delete corto.dataset.original}
+     const w=viejo.querySelector('.lb-tabla');
+     viejo.querySelectorAll('.lb-col,.lb-informe,.lb-nombres').forEach(n=>n.remove());
+     w.replaceWith(w.firstElementChild);viejo.classList.remove('lb-activo');
+   }
+ }
+ new MutationObserver(actualizar).observe(raiz,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+ actualizar();
 })();
 })();
