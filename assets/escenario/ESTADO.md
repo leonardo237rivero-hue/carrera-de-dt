@@ -427,3 +427,9 @@ Probado en Chrome con Peñarol, Rampla Juniors y PSG Sub-19 a 1024 × 768, 768 �
 Tras la resolución, «Repasar» permite comparar las órdenes sobre una segunda pizarra con los movimientos y explicaciones de la situación original. El resultado se identifica con la letra de la orden confirmada. Las alternativas son ilustrativas y no se simulan.
 
 Se comprobó la selección A y la revisión de C, B y A conservando el índice confirmado en Peñarol, Rampla Juniors y PSG Sub-19 en Chrome con movimiento reducido, y el interruptor apagado en Peñarol. Pasaron los nueve verificadores. Pendiente Safari en dispositivo físico.
+
+## Jornadas e inclinación · Lista para revisión
+
+En las fechas con partido propio se compone el estadio local con tribuna, banderas, banco y lluvia según la sede. El marcador visible dispara la reacción. La inclinación lateral llega a jornadas y decisiones del banco, con permiso desde Ajustes o la propia jornada en dispositivos táctiles que lo soliciten. El puntero también mueve las capas. Sin cambios de simulación.
+
+Chrome con entrada táctil, permiso y orientación emulados. PSG Sub-19, Peñarol y Rampla en 390 × 844, 1024 × 768 y 768 × 1024. Desplazamiento de 49 a 50 px del banco al cambiar de lado, sin desplazamiento en movimiento reducido. Pausa, ancho y nueve verificadores OK. Falta validar el sensor y el rendimiento en equipos físicos.

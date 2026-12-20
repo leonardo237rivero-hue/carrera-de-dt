@@ -2576,3 +2576,42 @@ body #s-planteo .lb-nombres .lb-pag{margin-left:auto;white-space:nowrap;min-widt
 body #s-planteo .lb-activo .lb-nombres>b:has(.lb-pag:not([hidden])){font-size:0;padding:0;gap:0}
 body #s-planteo .lb-nombres .lb-pag{margin:auto}
 }
+
+body.recorrido-noche #s-temporada.on.j25-activa{display:flex;flex-direction:column;gap:10px}
+#s-temporada.j25-activa>*{width:100%;min-width:0}
+body.recorrido-noche #s-temporada.j25-activa .tk-grid,body #s-temporada.j25-activa #tkPartidos{display:contents}
+#s-temporada.j25-activa .tk-cab{order:-5;margin:0;gap:8px}
+#s-temporada.j25-activa .tk-reloj{order:-4;margin:0}
+body.recorrido-noche #s-temporada.j25-activa .tk-p.yo{order:-3;position:relative;border:0;border-radius:0;background:#081011;box-shadow:none;padding:0 0 8px;overflow:hidden;width:100%;margin:0}
+#s-temporada.j25-activa #v20-postura{order:-2;margin:0}
+.j25-palco{position:relative;height:clamp(175px,28vh,340px);isolation:isolate;overflow:hidden}
+.j25-vista{display:block;width:100%;height:100%}
+.j25-palco::after{content:'';position:absolute;inset:0;background:linear-gradient(#02060985,transparent 30%,transparent 51%,#081011 100%)}
+.j25-sede{position:absolute;top:14px;left:18px;z-index:1;font:500 13px Barlow,sans-serif;letter-spacing:.09em;color:#fff2d0;border-left:2px solid #efc275;padding-left:9px;text-shadow:0 1px 4px black,0 0 8px black}
+body.recorrido-noche #s-temporada.j25-activa .tk-p.yo .tk-lin{position:relative;margin:-52px 2% 0;min-height:52px;text-shadow:0 2px 6px black}
+#s-temporada.j25-activa .yo .tk-ev{margin:0 2%}
+#s-temporada.j25-activa .yo .noche-gol-jornada{position:absolute;top:40px;left:2%;margin:0;background:#0a1013dc;padding:6px 14px;color:#ffe5a4}
+@media(max-width:700px){
+#s-temporada.j25-activa .tk-ctrl{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:5px;width:100%}
+#s-temporada.j25-activa .tk-ctrl>*{flex:none}
+#s-temporada.j25-activa .tk-cab{display:block;min-width:0}
+#s-temporada.j25-activa .tk-cab .tk-ctrl{margin-top:8px}
+#s-temporada.j25-activa .tk-cab details:not([open]){margin:0;padding:0}
+#s-temporada.j25-activa .tk-cab summary{padding:6px 0}
+body.recorrido-noche #s-temporada.j25-activa .tk-p.yo .tk-eq>span:last-child:not(.escudo),body.recorrido-noche #s-temporada.j25-activa .tk-p.yo .tk-eq.der>span:first-child{white-space:normal;line-height:1.05}
+}
+@media(prefers-reduced-motion:no-preference){.j25-vista{animation:j25-entrada .65s ease-out both}@keyframes j25-entrada{from{opacity:.25;transform:scale(1.05)}}}
+
+@media(max-width:850px){
+body.recorrido-noche #s-temporada.j25-activa .tk-ctrl{gap:4px;flex-wrap:wrap}
+body.recorrido-noche #s-temporada.j25-activa .tk-ctrl button.tkv{font-size:12px;letter-spacing:0;padding:4px 6px;min-height:44px}
+body.recorrido-noche #s-temporada.j25-activa .tk-cab .noche-detalle{margin:0;padding:0;background:none;border:none}
+body.recorrido-noche #s-temporada.j25-activa .tk-cab .noche-detalle summary{padding:6px 0}
+body.recorrido-noche #s-temporada.j25-activa .tk-reloj{margin:0}
+}
+#s-temporada.j25-activa .tk-p.yo .tk-ev :is(.ev-a,.ev-b){flex-direction:column;align-items:stretch;overflow:visible}
+#s-temporada.j25-activa .tk-p.yo .tk-ev span{white-space:normal}
+@media(prefers-reduced-motion:reduce){#s-temporada.j25-activa .tk-p.yo,#s-temporada.j25-activa .tk-p.yo *{animation:none!important;transition:none!important}}
+
+body #s-temporada .j25-sensor{position:absolute;z-index:2;right:8px;bottom:55px;background:#060d11c9;color:#f7dfab;border:1px solid #ecd7935c;min-height:44px;font:500 13px Barlow,sans-serif;padding:0 12px}
+@media(prefers-reduced-motion:reduce){.j25-sensor{display:none!important}}
