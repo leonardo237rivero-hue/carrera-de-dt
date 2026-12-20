@@ -4616,7 +4616,7 @@ function gradaBanco25(canvas,arte,signal,id,local){
        const sale=crear(resultado,'span',R.sale?'acierto':'error',R.sale?tr('Salió','Saiu','Executed'):tr('No salió','Não saiu','Failed'));
        icono(sale,'M3 5h6l2 5 5 3 5 1 1 4H2ZM6 18v2m5-2v2m7-2v2M10 11l-2 2m5-1-2 2');
        decidir.hidden=false;decidir.textContent=tr('Seguir','Seguir','Continue');
-       ayuda.hidden=false;ayuda.lastChild.textContent=tr('¿Por qué?','Por quê?','Why?');
+       ayuda.hidden=false;ayuda.lastChild.textContent=tr('Repasar','Rever','Review');
        aviso.textContent='';refrescar=true;decidir.focus({preventScroll:true})
      }
      function cuadro(forzar){
@@ -4698,17 +4698,52 @@ function gradaBanco25(canvas,arte,signal,id,local){
        if(terminada){q('#v16-seguir')?.click();return}
        if(etapa()==='leer')elegir();else gritar()
      });
+     function repasar(){
+       const R=x.res;
+       notas.classList.add('bd-repaso');
+       const campo=crear(detalle,'div','bd-estudio');
+       crear(campo,'div','bd-tema',tr(...PRINCIPIOS[s.p].n));
+       const dibujo=crear(campo,'canvas','bd-esquema');
+       const claves=crear(campo,'div','bd-claves');
+       crear(claves,'span','',tr('Pelota','Bola','Ball'));
+       crear(claves,'span','',tr('Jugador','Jogador','Player'));
+       const planoEstudio=planoBanco25(dibujo,x,r,ops);
+       const texto=crear(detalle,'div','bd-lectura');
+       const opciones=crear(texto,'div','bd-ensayos');
+       const textoOrden=crear(texto,'div','bd-argumento');
+       textoOrden.setAttribute('aria-live','polite');
+       const rotulo=crear(textoOrden,'small','');
+       const voz=crear(textoOrden,'h3','');
+       const motivo=crear(textoOrden,'p','');
+       const info=crear(texto,'details','bd-registro');
+       crear(info,'summary','',tr('Resultado de tu orden','Resultado da sua ordem','Your outcome')+' · '+'ABCD'[R.k]);
+       for(const dato of [q('.v16-veredicto > div:nth-child(2) span')?.textContent,q('.v16-efecto')?.textContent,q('.v16-dots')?.getAttribute('aria-label')]){
+         if(dato)crear(info,'p','',dato)
+       }
+       info.hidden=!info.querySelector('p');
+       const marcas=ops.map((op,i)=>{
+         const b=boton(opciones,'','ABCD'[i]);
+         b.setAttribute('aria-label','ABCD'[i]+' · '+tr(...op.t));
+         b.classList.toggle('bd-propia',i===R.k);
+         b.onclick=()=>mostrar(i);
+         return b
+       });
+       function mostrar(i){
+         marcas.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+         rotulo.textContent=i===R.k?tr('Tu orden','Sua ordem','Your call'):tr('Alternativa','Alternativa','Alternative');
+         voz.textContent=tr(...ops[i].t);
+         motivo.textContent=tr(...ops[i].pq);
+         dibujo.setAttribute('aria-label',voz.textContent);
+         planoEstudio.pintar({indice:i,ejecutar:false,t:0});
+         info.open=false;
+       }
+       notas.showModal();
+       mostrar(R.k);
+       notas.scrollTop=0
+     }
      al(ayuda,'click',()=>{
        detalle.replaceChildren();
-       if(terminada){
-         const R=x.res;
-         ficha(tr(...PRINCIPIOS[s.p].n),true);ficha(tr(...R.op.pq));
-         const ejec=q('.v16-veredicto > div:nth-child(2) span')?.textContent;
-         if(ejec)ficha(ejec);
-         const efecto=q('.v16-efecto')?.textContent;
-         if(efecto)ficha(efecto);
-         const registro=q('.v16-dots')?.getAttribute('aria-label');
-         if(registro)ficha(tr('Cuaderno','Caderno','Notebook')+' · '+registro)
+       if(terminada){repasar();pedir();return
        }else{
          ficha(tr('Leé la jugada','Leia o lance','Read the play'),true);
          ficha(frase.relato);

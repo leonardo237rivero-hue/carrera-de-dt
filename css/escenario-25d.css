@@ -1645,6 +1645,30 @@ body>.e25-banda{
 }
 @media(prefers-reduced-motion:reduce){body>.e25-banda,.e25-banda *,.e25-banda *::after,.e25-banda *::before{animation:none!important;transition:none!important}}
 
+.e25-banda .bd-notas.bd-repaso{width:min(94vw,1040px);padding:12px clamp(18px,3vw,40px) 28px;background:radial-gradient(ellipse at 24% 60%,#162928,#091112 69%);max-height:93dvh}
+.bd-repaso .bd-detalle{display:grid;grid-template-columns:1.5fr 1fr;gap:3vw;align-items:center}
+.bd-repaso .bd-tema,.bd-repaso small{color:var(--oro);font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+.bd-repaso .bd-tema{padding:0 4%}
+.bd-repaso .bd-esquema{display:block;width:100%;aspect-ratio:1138/768;height:auto}
+.bd-repaso .bd-ensayos{display:flex;gap:10px;border-bottom:1px solid #e9c37c35;margin-bottom:18px}
+.bd-repaso .bd-ensayos button{position:relative;font:20px Georgia,serif}
+.bd-repaso .bd-ensayos .bd-propia:after{content:'';position:absolute;top:7px;right:6px;width:5px;height:5px;border-radius:50%;background:var(--oro)}
+.bd-repaso .bd-ensayos [aria-pressed=true]{box-shadow:0 2px var(--oro);color:var(--oro);background:linear-gradient(transparent,#e6bb6920)}
+.e25-banda .bd-argumento h3{margin:.4em 0;font-size:clamp(20px,2.2vw,28px);line-height:1.15;color:var(--marfil)}
+.bd-repaso .bd-registro{color:#dedbcf;font-size:.92em}
+.bd-repaso summary{cursor:pointer;color:var(--oro);padding:12px 0}
+@media(max-width:680px) and (orientation:portrait){
+.bd-repaso .bd-detalle{grid-template-columns:1fr;gap:0}
+.bd-repaso .bd-ensayos{margin-bottom:10px}
+.bd-repaso .bd-tema{padding:0}
+}
+
+.bd-repaso .bd-claves{display:flex;justify-content:center;gap:1.4em;font-size:13px;color:#ddd6c7}
+.bd-repaso .bd-claves span::before{content:'';display:inline-block;width:2em;vertical-align:middle;margin-right:.6em;border-top:2px solid var(--oro)}
+.bd-repaso .bd-claves span+span::before{border-top-style:dashed}
+.e25-banda .bd-registro{background:none;padding:0;border:0;border-top:1px solid #e9c37c35}
+@media(min-width:681px){.e25-banda .bd-repaso .bd-lectura{align-self:start;padding-top:1.3em}}
+
 /* La seña de la casa se traslada de la firma al campo de entrenamiento. */
 #s-ofertas .e25-expediente::before{
  width:auto;height:auto;background:linear-gradient(0deg,#080a1099,transparent 43%,#05080e1a 88%,#070d148c)

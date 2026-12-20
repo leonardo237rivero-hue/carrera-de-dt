@@ -421,3 +421,9 @@ La prueba del vivo produjo el mismo gol al minuto 13 y el mismo estado del gener
 En el plan 2.5D, la fila y la columna elegidas se cruzan en el duelo que explica la derecha. El indicador del encabezado permite recorrer la liga. Las nueve consignas tienen esquemas didácticos de entrenamiento. En celular se despliegan con «Ver ejercicio». Se mantienen la simulación y las decisiones disponibles.
 
 Probado en Chrome con Peñarol, Rampla Juniors y PSG Sub-19 a 1024 × 768, 768 × 1024 y 390 × 844 respectivamente. Se probaron los tres focos y el avance a temporada, además de la vista clásica con Peñarol. Pasaron los nueve verificadores. Falta probar en iPad físico.
+
+## Repaso desde el banco · Lista para revisión
+
+Tras la resolución, «Repasar» permite comparar las órdenes sobre una segunda pizarra con los movimientos y explicaciones de la situación original. El resultado se identifica con la letra de la orden confirmada. Las alternativas son ilustrativas y no se simulan.
+
+Se comprobó la selección A y la revisión de C, B y A conservando el índice confirmado en Peñarol, Rampla Juniors y PSG Sub-19 en Chrome con movimiento reducido, y el interruptor apagado en Peñarol. Pasaron los nueve verificadores. Pendiente Safari en dispositivo físico.
