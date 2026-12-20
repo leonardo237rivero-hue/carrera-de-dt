@@ -5932,7 +5932,33 @@ revisar();
  cambio:['Juntá pases en una banda. Cuando el bloque rival se cierre, el 5 cambia de frente al extremo opuesto.','Si el extremo se cierra antes del pase, perdés amplitud.','El extremo recibe con tiempo para encarar antes de que llegue la ayuda.']
  };
  const esc=v=>escapeHTML(String(v));
- let recordar=null;
+ // Esquemas de entrenamiento. Las posiciones ilustran la consigna, no son datos de seguimiento.
+ function dibujo(op){
+   const rutas={
+     tres:['38,66 103,35 108,99 172,67 254,33 248,99','142,46 147,93 213,70','M163 67L101 67','M47 61L93 38 M114 32L241 32',50,67],
+     laterales:['30,67 94,36 94,99 174,61 235,20 239,111','137,33 144,84 222,59','M238 111L302 111','M102 37Q159 118 227 110',105,41],
+     largo:['30,66 92,30 99,103 192,44 192,96 300,62','134,67 179,18 263,35 317,74','M199 93L264 77 M201 46L261 51','M41 59Q171 -20 292 54',43,66],
+     presion:['76,69 137,30 154,96 190,63 230,32 273,79','114,72 192,20 269,19 298,57 302,106 354,68','M236 26L256 19 M280 74Q289 70 290 61 M147 30L177 22','M292 49L277 28',309,52],
+     medio:['79,26 79,68 79,108 159,31 159,70 159,108 236,61','129,52 212,33 213,96 280,58','M168 31L199 31 M161 60L181 49 M159 98L171 80','M271 54L224 37',270,66],
+     repliegue:['31,67 79,42 73,72 86,104 149,61 169,29','103,54 105,83 208,19 215,93','M160 29L194 21 M137 61L114 64','M200 15Q129 10 93 35',220,21],
+     centros:['130,63 208,36 222,107 270,67 294,17','212,71 271,29 303,55 313,83 354,67','M276 60L320 41 M232 107L313 97 M214 43L256 61','M305 18Q344 28 331 86',306,13],
+     dentro:['80,73 165,37 220,78 254,25 275,93','193,53 259,59 293,79 354,66','M264 26Q302 24 324 53 M280 85L285 69','M231 76L315 58',232,83],
+     cambio:['97,64 159,91 182,28 249,27 270,108','150,40 213,48 264,52 245,15 354,66','M277 105L323 104','M191 31Q263 52 262 96',193,24]
+   };
+   const ruta=rutas[op.id];if(!ruta)return '';
+   const [equipo,rival,mueve,pase,x,y]=ruta;
+   const jugadores=(s,propio)=>s.split(' ').map(par=>`<g transform="translate(${par})">${propio?'<circle r="6.6" fill="#efcc86" stroke="#fff4ce" stroke-width="1.2"/>':'<path d="M-5 -5L5 5M5 -5L-5 5" stroke="#d6e2dd" stroke-width="2.4" stroke-linecap="round"/>'}</g>`).join('');
+   const inv=['tres','largo','laterales','medio','repliegue'].includes(op.id);
+   return `<svg viewBox="0 0 390 134" aria-hidden="true" class="lb-croquis">
+     <defs><marker id="lb-flecha" viewBox="0 0 8 8" markerWidth="5" markerHeight="5" refX="7" refY="4" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="#f9d48e"/></marker></defs>
+     <g transform="${inv?'translate(390 0) scale(-1 1)':''}" stroke="#d0decc" stroke-opacity=".43" stroke-width="1.15" fill="none">
+       <path d="M7 6H378V128H7ZM378 21H316V113H378M378 43H354V91H378M378 54H386V80H378M316 49Q297 67 316 85M82 6V128"/><circle cx="82" cy="67" r="32"/><circle cx="336" cy="67" r="1.6"/></g>
+     <g fill="none" stroke-width="2"><path d="${pase}" stroke="#f9d48e" stroke-dasharray="5 4" marker-end="url(#lb-flecha)"/>${mueve.split(' M').map((s,i)=>`<path class="lb-trazo" d="${i?'M':''}${s}" pathLength="1" stroke="#f9d48e" marker-end="url(#lb-flecha)"/>`).join('')}</g>
+     ${jugadores(rival,false)}${jugadores(equipo,true)}<circle cx="${x}" cy="${y}" r="4" fill="white" stroke="#152120"/>
+   </svg>`;
+ }
+
+ let recordar=null,observadorTabla;
  function pintar(plan){
    const f=plan.querySelector('.v14-focos'),datos=lecturaFoco(),btn=[...f.querySelectorAll('.card')];
    const liga=S.temp,lista=(liga.equipos.length?liga.equipos:liga.copa?.equipos||[]).filter(e=>!e.yo);
@@ -5946,7 +5972,7 @@ revisar();
    const estado=v=>v.adv<-.05?'−':v.adv>.05?'+':'=';
    const peor=indices.reduce((a,b)=>cruces[k][b].adv<cruces[k][a].adv?b:a);
    const tareasES=typeof IDIOMA==='undefined'||IDIOMA==='es';
-   const he=tr('Ejercicio y criterio de éxito','O que treinar','What to practise');
+   const he=tr('Ver ejercicio','O que treinar','What to practise');
    const teoria=tareasES&&tareas[op.id];
    const texto=teoria?teoria[0]:L(d.F.ctx);
    const nombres=document.createElement('div');nombres.className='lb-nombres';
@@ -5954,11 +5980,11 @@ revisar();
    const panel=document.createElement('aside');panel.className='lb-informe';
    const consejo=sel<0?tr('Sugerencia','Sugestão','Suggestion'):tr('Tu prioridad','Sua prioridade','Your priority');
    const modelo=tmp.m||S.modelo||{};
-   const guia=tr('¿Por qué solo tres focos?','Por que estes três focos?','Why these three priorities?');
+   const guia=tr('Los cinco momentos','Por que estes três focos?','Why these three priorities?');
    const intro=tr('Son tres duelos que el juego compara rival por rival. Con pelota separa la salida y la llegada. Sin pelota evalúa cómo frenás su salida. Las transiciones se definen en tu modelo y la pelota parada se resuelve en el partido.','A equipe treina todos os momentos. Escolha onde investir mais tempo. A tabela compara três situações contra cada rival.','Your squad trains every moment of play. Pick one for extra time. The table compares three situations against each opponent.');
-   panel.innerHTML=`<small>${consejo}</small><h3>${esc(L(op.n))}</h3><p>${esc(L(op.d))}</p>
+   panel.innerHTML=`<small>${consejo}</small><h3>${esc(L(op.n))}</h3>${dibujo(op)}
    <div class="lb-caso" aria-live="polite"></div>
-   <details><summary>${he}</summary><p>${esc(texto)}</p>${teoria?`<b>Si sale mal</b><p>${teoria[1]}</p><b>Cómo lo evaluás</b><p>${teoria[2]}</p>`:''}</details>
+   <details><summary>${he}</summary><p>${esc(L(op.d))}</p><p>${esc(texto)}</p>${teoria?`<b>Si sale mal</b><p>${teoria[1]}</p><b>Cómo lo evaluás</b><p>${teoria[2]}</p>`:''}</details>
    <details><summary>${guia}</summary><p>${intro}</p>
    ${MOMENTOS.map(m=>{
       const eleccion=opMomento(m.id,modelo[m.id]);
@@ -5968,19 +5994,20 @@ revisar();
    <button class="lb-modelo" type="button">${tr('Ajustar los cuatro momentos de juego','Ajustar os quatro momentos','Adjust the four moments of play')} →</button></details>`;
    function rival(i){
      const e=lista[i],v=cruces[k][i];
-     for(const b of nombres.querySelectorAll('button'))b.setAttribute('aria-pressed',String(Number(b.dataset.rival)===i));
+     for(const b of nombres.querySelectorAll('[data-rival]'))b.setAttribute('aria-pressed',String(Number(b.dataset.rival)===i));
+     f.querySelectorAll('[data-fila]').forEach(n=>n.toggleAttribute('data-cruce',Number(n.dataset.fila)===i));
      const caso=panel.querySelector('.lb-caso');
-          let razon=porQue(d.F.id,op.id,{...v,coh:false},e.club.n);
+     let razon=porQue(d.F.id,op.id,{...v,coh:false},e.club.n);
      if(tareasES&&op.id==='presion'){
        razon=v.por.startsWith('saltan')?'Pueden saltar la presión en largo. Coordiná quién disputa y quién cubre.':
          v.mios<v.suyos?'Presionás con '+v.mios+' contra '+v.suyos+'. Orientá el pase hacia la banda para aislar al receptor.':
          'Presionás con '+v.mios+' contra '+v.suyos+'. Si uno salta tarde, les dejás una salida corta.';
        if(v.por.includes('mano'))razon+=' Atrás quedás mano a mano.';
      }
-     caso.innerHTML=`<b>${esc(e.club.n)} · ${esc(e.f)}</b><p>${esc(razon)}</p>`;
+     caso.innerHTML=`<div class="lb-equipo">${escudo(e.club,27)}<b>${esc(e.club.n)}</b><span>${esc(e.f)}</span></div><p>${esc(razon)}</p>`;
    }
    const indice=lista.findIndex(e=>e.club.n===recordar?.nombre);
-   rival(indice>=0?indice:peor);
+
    nombres.onclick=e=>{const n=e.target.closest('[data-rival]');if(n){rival(+n.dataset.rival);nombres.dataset.consulta=n.dataset.rival}};
    panel.querySelector('.lb-modelo').onclick=()=>{
      const det=raiz.querySelector('details.v14-detalle');
@@ -5988,7 +6015,7 @@ revisar();
    };
    const wrap=document.createElement('div');wrap.className='lb-tabla';
    f.before(wrap);wrap.append(f);f.prepend(nombres);wrap.after(panel);
-   if(recordar)wrap.scrollTop=recordar.scroll;
+   const posicion=recordar?.scroll;
    recordar=null;
    f.addEventListener('click',evento=>{
      if(!evento.target.closest('.card'))return;
@@ -6000,27 +6027,62 @@ revisar();
      c.innerHTML=`<b>${fases[i]}<small>${datos[i].pierde} / ${lista.length}</small></b>`+cruces[i].map((v,j)=>`<span data-fila="${j}" data-signo="${estado(v)}" aria-label="${esc(lista[j].club.n)} ${estado(v)}">${estado(v)}</span>`).join('');
      b.append(c);
    });
+   const activo=indice>=0?indice:peor;
+   rival(activo);
+   const pag=document.createElement('button');
+   pag.type='button';pag.className='lb-pag';
+   const cabecera=nombres.querySelector('b');
+   const filas=[...nombres.querySelectorAll('[data-rival]')];
+   const actualizarPagina=()=>{
+     const alto=filas[0].offsetHeight;
+     if(!alto)return;
+     const n=Math.max(1,Math.floor((wrap.clientHeight-cabecera.offsetHeight+1)/alto));
+     const primero=Math.min(lista.length-1,Math.round(wrap.scrollTop/alto));
+     const fin=wrap.scrollTop+wrap.clientHeight>=wrap.scrollHeight-2?lista.length:Math.min(lista.length,primero+n);
+     pag.hidden=wrap.scrollHeight<=wrap.clientHeight+1;
+     pag.textContent=(primero+1)+'–'+fin+' / '+lista.length+(fin===lista.length?' ↑':' ↓');
+     pag.setAttribute('aria-label',fin===lista.length?tr('Volver al inicio','Voltar ao início','Back to top'):tr('Más rivales','Mais adversários','More opponents'));
+     pag.onclick=()=>wrap.scrollTo({top:fin===lista.length?0:fin*alto,behavior:reducido.matches?'instant':'smooth'});
+   };
+   cabecera.append(pag);
+   wrap.addEventListener('scroll',actualizarPagina,{passive:true});
+   observadorTabla?.disconnect();if(typeof ResizeObserver==='function'){
+     observadorTabla=new ResizeObserver(actualizarPagina);
+     observadorTabla.observe(wrap);
+   }
+   requestAnimationFrame(()=>{
+     if(!wrap.isConnected)return;
+     wrap.scrollTop=posicion??(activo*filas[0].offsetHeight>wrap.clientHeight-cabecera.offsetHeight-filas[0].offsetHeight?activo*filas[0].offsetHeight:0);
+     actualizarPagina();
+   });
+   btn[k].classList.add('lb-fase');
    plan.classList.add('lb-activo');
-   plan.querySelector('h2').textContent=tr('¿Qué entrenás más?','Qual é o foco da temporada?','Where will you focus this season?');
+   plan.querySelector('h2').textContent=tr('¿Dónde te sacan ventaja?','Qual é o foco da temporada?','Where will you focus this season?');
    const corto=plan.querySelector('.v37-corto')||raiz.querySelector('.v37-corto');
    if(corto){
      corto.dataset.original=corto.textContent;
      corto.textContent=tr('Trabajás todo el modelo. Elegís una prioridad extra. El efecto depende del rival y del plan que uses.','Você treina todo o modelo e escolhe uma prioridade extra. O efeito depende do rival e do plano.','Train the full model and pick one extra priority. Its effect depends on the opponent and plan.');
    }
-   plan.querySelector('.fp-titulo').textContent=tr('− Ventaja rival　 = Parejo　 + Ventaja tuya','− Rival　 = Equilíbrio　 + Você','− Opponent　 = Even　 + You');
+   const leyenda=plan.querySelector('.fp-titulo');
+   leyenda.innerHTML='<span>− '+tr('Ventaja rival','Rival','Opponent')+'</span><span>= '+tr('Parejo','Equilíbrio','Even')+'</span><span>+ '+tr('Ventaja tuya','Você','You')+'</span>';
    const ef=plan.querySelector('#v14-foco-efecto');
-   ef.textContent=sel<0?tr('Elegí una columna. Tocá un rival para ver el duelo.','Escolha uma coluna. Toque no rival para ver o duelo.','Choose a column. Tap an opponent to see the match-up.'):
-    d.pierde?tr('Trabajás un punto débil ante '+d.pierde+' de '+d.n+' rivales.','Você treina uma fraqueza contra '+d.pierde+' de '+d.n+' rivais.','You target a weakness against '+d.pierde+' of '+d.n+' opponents.'):
+   ef.textContent=sel<0?tr('Elegí una columna para entrenarla. Tocá un rival para analizarlo.','Escolha uma coluna. Toque no rival para ver o duelo.','Choose a column. Tap an opponent to see the match-up.'):
+    d.pierde?tr('Entrenás una debilidad ante '+d.pierde+' de '+d.n+' rivales.','Você treina uma fraqueza contra '+d.pierde+' de '+d.n+' rivais.','You target a weakness against '+d.pierde+' of '+d.n+' opponents.'):
     tr('Ningún rival tiene ventaja en esta fase.','Nenhum adversário leva vantagem nessa fase.','No opponent has an edge in this phase.');
  }
+ raiz.addEventListener('pointermove',e=>{
+   if(!encendido||reducido.matches||document.hidden||e.pointerType==='touch'||!raiz.querySelector('.lb-activo'))return;
+   raiz.style.setProperty('--lb-x',(e.clientX/innerWidth-.5)*22+'px');
+   raiz.style.setProperty('--lb-y',(e.clientY/innerHeight-.5)*12+'px');
+ },{passive:true});
  function actualizar(){
    const p=raiz.querySelector('.fp25:not(.lb-activo)');
    if(encendido&&p&&raiz.classList.contains('on'))pintar(p);
    const viejo=raiz.querySelector('.lb-activo:not(.fp25)');
-   if(viejo){const corto=raiz.querySelector('.v37-corto[data-original]');if(corto){corto.textContent=corto.dataset.original;delete corto.dataset.original}
+   if(viejo){observadorTabla?.disconnect();const corto=raiz.querySelector('.v37-corto[data-original]');if(corto){corto.textContent=corto.dataset.original;delete corto.dataset.original}
      const w=viejo.querySelector('.lb-tabla');
      viejo.querySelectorAll('.lb-col,.lb-informe,.lb-nombres').forEach(n=>n.remove());
-     w.replaceWith(w.firstElementChild);viejo.classList.remove('lb-activo');
+     viejo.querySelector('.lb-fase')?.classList.remove('lb-fase');w.replaceWith(w.firstElementChild);viejo.classList.remove('lb-activo');
    }
  }
  new MutationObserver(actualizar).observe(raiz,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});

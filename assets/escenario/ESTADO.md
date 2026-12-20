@@ -415,3 +415,9 @@ Se comparó la misma negociación del Real Madrid con la capa activada y desacti
 Pasaron los nueve verificadores `herramientas/verificar-*.js`. En perfiles de prueba aislados de Chrome se compararon cinco recorridos con el interruptor apagado y encendido. Coincidieron las respuestas, reacciones, perfil, compromisos, texto libre, recomendaciones, semilla y siguiente pantalla. Se probó también la interrupción tras dos desacuerdos, volver atrás, aplicar un ejemplo y el manejo con teclado, mouse y toque.
 
 La prueba del vivo produjo el mismo gol al minuto 13 y el mismo estado del generador con ambos modos. Se verificaron los seis estados, local y visitante, permisos del sensor, cambios de orientación, pausa, movimiento reducido y pestaña oculta. Capturas con tamaños emulados de 1440 × 810, 1024 × 768, 768 × 1024, 390 × 844 y 844 × 390. Falta la comprobación física en Safari de iPad, en particular inclinación, teclado y dictado.
+
+## Informe de rivales · Lista para revisión
+
+En el plan 2.5D, la fila y la columna elegidas se cruzan en el duelo que explica la derecha. El indicador del encabezado permite recorrer la liga. Las nueve consignas tienen esquemas didácticos de entrenamiento. En celular se despliegan con «Ver ejercicio». Se mantienen la simulación y las decisiones disponibles.
+
+Probado en Chrome con Peñarol, Rampla Juniors y PSG Sub-19 a 1024 × 768, 768 × 1024 y 390 × 844 respectivamente. Se probaron los tres focos y el avance a temporada, además de la vista clásica con Peñarol. Pasaron los nueve verificadores. Falta probar en iPad físico.
