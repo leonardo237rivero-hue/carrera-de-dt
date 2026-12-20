@@ -445,3 +445,9 @@ Chrome en tres tamaños simulados con Peñarol, Rampla y PSG Sub-19 para la deci
 Base en GitHub 01293e3 (71.0.2), comprobada desde un archivo de Git con nueve verificadores, prueba táctica y 66 vistas. Esta tanda local posterior necesita nueva revisión de caché al integrarse. No agrega recursos externos.
 
 La pausa ofrece mercado con presupuesto, once desplegable y continuación. El despacho del mercado muestra precio, saldo e impacto de cada pase. Se mantienen las acciones originales, el reloj y la disponibilidad del rival. Prueba de primera rueda simulada, acceso al once, negociación en Primera, compra, saldo, cierre y segunda rueda con Peñarol, Rampla y PSG Sub-19 en Chrome. Nueve verificadores OK. Pendiente prueba física.
+
+## Llamada del representante · Lista para revisión
+
+En el selector local de probar-clubes.js, elegir «Mitad de temporada · Mercado», activar el sonido y abrir el mercado. En Primera se presenta la negociación existente del primer candidato con despacho, mesa, retrato de dirigente reutilizado, encuadre en capas, ondas, timbre, tonos y ambiente sintetizado. Diálogo escrito, sin voz ni animación facial. Los demás pases y la captación conservan su compra directa. Los importes, turnos, reloj y resolución vienen del motor original. Sin nuevos recursos para precargar.
+
+Pruebas locales en Chrome con Peñarol, Rampla y PSG Sub-19. Oferta y compra, espera y contraoferta, presupuesto, salida y continuación. Señal de audio medida en navegador. Pendiente comprobar la mezcla y el movimiento en celular físico. Actualizar la versión de caché al publicar junto con el balance.

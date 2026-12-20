@@ -6367,6 +6367,7 @@ function posicionesFecha25(j,fila,signal){
    nodo(fondo,'div','m25-luz');
    function mover(x,y){
      if(reducido.matches||document.hidden)return;
+     if(root===mercado){root.style.setProperty('--lx',x*10+'px');root.style.setProperty('--ly',y*5+'px')}
      fondo.style.setProperty('--mx',x*14+'px');fondo.style.setProperty('--my',y*8+'px')
    }
    balanceo25(signal,mover);
@@ -6412,6 +6413,130 @@ function posicionesFecha25(j,fila,signal){
      if(!club.classList.contains('on'))delete club.dataset.once25
    },{once:true})
  }
+ // La ronda sobrevive a los repintados de pintarMercado. La ficha puede
+ // cambiar por una compra, por una respuesta o porque se adelantó el rival.
+ let ronda;
+ function sonidoLinea(signal){
+   let pista,contexto,aire;
+   const permitido=()=>!signal.aborted&&!document.hidden&&encendido&&mercado.classList.contains('on')&&
+     typeof mezclaAudio!=='undefined'&&mezclaAudio.activo&&typeof contextoSonoro==='function';
+   function cortar(){
+     if(!pista)return;
+     try{aire?.stop();pista.disconnect()}catch{}
+     pista=aire=contexto=null
+   }
+   function preparar(){
+     if(!permitido()){cortar();return false}
+     if(pista)return true;
+     const c=contextoSonoro();if(!c)return false;
+     contexto=c;pista=c.createGain();pista.connect(c.destination);
+     // Ruido de oficina filtrado, sin consumir azar de la partida.
+     const buf=c.createBuffer(1,c.sampleRate*2,c.sampleRate),v=buf.getChannelData(0);
+     let semilla=537;
+     for(let i=0;i<v.length;i++){semilla=(Math.imul(1664525,semilla)+1013904223)>>>0;v[i]=semilla/2147483648-1}
+     aire=c.createBufferSource();aire.loop=true;aire.buffer=buf;
+     const filtro=c.createBiquadFilter(),vol=c.createGain();
+     filtro.type='lowpass';filtro.frequency.value=780;
+     vol.gain.setValueAtTime(0,c.currentTime);vol.gain.linearRampToValueAtTime(mezclaAudio.ambiente*.001,c.currentTime+.5);
+     aire.connect(filtro);filtro.connect(vol);vol.connect(pista);aire.start();return true
+   }
+   function tocar(evento){
+     try{
+       if(!preparar()||!mezclaAudio.efectos)return;
+       const c=contexto;
+       function nota(f,retardo,dur,v,fin=f,tipo='sine'){
+         const ini=c.currentTime+retardo,osc=c.createOscillator(),g=c.createGain();
+         osc.type=tipo;osc.frequency.setValueAtTime(f,ini);osc.frequency.exponentialRampToValueAtTime(fin,ini+dur);
+         g.gain.setValueAtTime(.0001,ini);g.gain.exponentialRampToValueAtTime(v*mezclaAudio.efectos/100,ini+.009);
+         g.gain.exponentialRampToValueAtTime(.0001,ini+dur);
+         osc.connect(g);g.connect(pista);osc.start(ini);osc.stop(ini+dur+.02)
+       }
+       if(evento==='llama'){
+         for(const t of [0,.44]){nota(132,t,.33,.22,112,'triangle');nota(740,t,.34,.095);nota(988,t+.1,.32,.065)}
+       }else if(evento==='atiende'){
+         nota(1180,0,.07,.11,440);nota(440,.08,.24,.08);nota(660,.14,.21,.05)
+       }else if(evento==='firma'){
+         nota(220,0,.18,.32,62,'triangle');[392,493.88,587.33].forEach((f,i)=>nota(f,.07+i*.09,.62,.095))
+       }else if(evento==='cuelga'){nota(410,0,.17,.1);nota(294,.14,.21,.095)}
+       else if(evento==='oferta'){nota(520,0,.16,.1,490);nota(735,.09,.22,.09)}
+     }catch{cortar()}
+   }
+   signal.addEventListener('abort',cortar,{once:true});
+   document.addEventListener('visibilitychange',()=>{if(document.hidden)cortar();else tocar('ambiente')},{signal});
+   return tocar
+ }
+ function llamada(lista){
+   const cartas=S.cartas,c=cartas[0],trato=c?.negociacion;
+   if(!c)return;
+   const primera=ronda?.cartas!==cartas;
+   if(primera){
+     ronda?.vida.abort();
+     const vida=new AbortController();
+     ronda={vida,cartas,audio:sonidoLinea(vida.signal),estados:[]}
+   }
+   const previo=ronda.estados,firmado=cartas.find((e,i)=>e.estado==='mio'&&previo[i]==='libre');
+   const enLinea=mercado.querySelector(':scope>.gd-construccion');
+   const estado=enLinea?(trato?'habla':'llama'):c.estado==='mio'?'firma':c.estado==='rival'?'perdido':'fin';
+   const cambio=ronda.estado!==estado;
+   const texto=trato?.mensaje||'';
+   const cierre=estado==='firma'||estado==='perdido'||estado==='fin';
+   const evento=firmado?'firma':primera&&!enLinea?'ambiente':cambio?(estado==='llama'?'llama':cierre?'cuelga':'atiende'):
+     texto!==ronda.texto?'oferta':'';
+   ronda.texto=texto;ronda.estado=estado;ronda.estados=cartas.map(e=>e.estado);
+   if(evento)ronda.audio(evento);
+   if(firmado){
+     const caja=lista.querySelectorAll('.jug')[cartas.indexOf(firmado)];
+     caja?.classList.add('m25-firmado')
+   }
+   if(S.division!==3||(!enLinea&&!trato&&estado==='fin'))return;
+   const canal=enLinea||nodo(mercado,'div','gd-construccion');
+   mercado.querySelector('.reloj').after(canal);
+   canal.classList.add('m25-linea');canal.dataset.estado=estado;
+   if(cambio)canal.classList.add('m25-cambio');
+   const escena=nodo(canal,'div','m25-escena');escena.setAttribute('aria-hidden','true');
+   for(const [clase,arte] of [['oficina','despacho-grande'],['agente','dirigente'],['mesa','mesa']]){
+     const capa=nodo(escena,'i','m25-'+clase);capa.style.backgroundImage='url("'+arte25(arte)+'")'
+   }
+   const ficha=nodo(canal,'div','m25-dialogo');
+   const estadoVoz=nodo(ficha,'div','m25-estado');
+   const ondas=nodo(estadoVoz,'span','m25-ondas');ondas.setAttribute('aria-hidden','true');
+   for(let i=0;i<15;i++){const barra=nodo(ondas,'i','');barra.style.setProperty('--i',i);barra.style.height=(3+Math.abs(Math.sin(i*1.83))*13)+'px'}
+   nodo(estadoVoz,'span','',estado==='llama'?tr('Llamada entrante','Ligação recebida','Incoming call'):
+     estado==='habla'?tr('Representante en línea','Agente na linha','Agent on the line'):
+     estado==='firma'?tr('Pase cerrado','Contratação fechada','Deal signed'):
+     estado==='perdido'?tr('Lo fichó el rival','O rival contratou','Signed by your rival'):tr('Fin de la llamada','Fim da ligação','Call ended'));
+   const nombre=canal.querySelector(':scope>b')||nodo(ficha,'b','',c.j.nom);
+   ficha.append(nombre);
+   const mensaje=canal.querySelector(':scope>p')||nodo(ficha,'p','');
+   mensaje.setAttribute('role','status');ficha.append(mensaje);
+   if(!enLinea)mensaje.textContent=estado==='firma'?tr('Firmó por ','Assinou por ','Signed for ')+c.costo+' · '+tr('Saldo ','Saldo ','Balance ')+S.presupuesto:
+     estado==='perdido'?tr('Se adelantaron. Ya no está disponible.','Chegaram antes. Não está mais disponível.','They moved first. No longer available.'):
+     tr('Todavía podés pagar el precio de lista.','Ainda dá para pagar o preço pedido.','You can still pay the asking price.');
+   else if(!trato)mensaje.textContent=tr('Soy su representante. Piden ','Sou o agente dele. Pedem ','I represent him. They want ')+c.costo+tr('. ¿Hacemos una oferta?','. Fazemos uma oferta?','. Make an offer?');
+   else if(trato.mensaje?.startsWith('El representante dice que')){
+     mensaje.textContent=trato.urgente?'Me piden cerrar hoy. ¿Cuánto ofrecés?':'Ya me llamaron de otros clubes. Pueden esperar.'
+   }
+   if(estado==='llama'){
+     const telefono=nodo(estadoVoz,'span','m25-tel');
+     telefono.setAttribute('aria-hidden','true');
+     telefono.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M7 3H4Q2 4 3 8Q6 18 16 21Q20 22 21 20V17L16 14L14 16Q10 14 8 10L10 8Z M14 3Q20 4 21 10 M14 7Q16 7 17 10"/></svg>';
+     estadoVoz.prepend(telefono)
+   }
+   const acciones=nodo(ficha,'div','m25-responder');
+   for(const b of canal.querySelectorAll(':scope>button')){
+     if(!trato)b.textContent=tr('Atender y negociar','Atender e negociar','Answer and negotiate');
+     acciones.append(b)
+   }
+   if(trato&&!cierre){
+     const importe=trato.contra||trato.oferta;
+     const cifras=nodo(ficha,'small','m25-cifras',tr('Pedido ','Pedido ','Asking ')+c.costo+'   ·   '+(trato.contra?tr('Contraoferta ','Contraproposta ','Counter '):tr('Tu oferta ','Sua oferta ','Your offer '))+importe);
+     if(importe>S.presupuesto){
+       nodo(cifras,'strong','',tr('Faltan ','Faltam ','Short by ')+Math.ceil(importe-S.presupuesto));
+     }
+     acciones.before(cifras)
+   }
+   if(estado==='habla'&&cambio)acciones.querySelector('button')?.focus({preventScroll:true});
+ }
  function fichas(lista,signal){
    mercado.classList.add('m25-pases');
    ambiente(mercado,'assets/v27/noche-mercado.jpg',signal);
@@ -6438,12 +6563,13 @@ function posicionesFecha25(j,fila,signal){
      }
      if(!b.disabled)b.title=tr('Fichar a ','Contratar ','Sign ')+c.j.nom;
    });
+   llamada(lista);
    signal.addEventListener('abort',()=>{mercado.classList.remove('m25-pases');nota.remove()},{once:true})
  }
  function revisar(){
    const root=encendido&&typeof S!=='undefined'&&S?.club&&!S.esSeleccion&&(club.matches('.on')&&club.querySelector('[onclick="seguirSegunda()"]')?club:mercado.matches('.on')?mercado:null);
    const actual=root&&root.querySelector(root===club?'.gestion-editorial':'.mercado-cartas');
-   if(root!==mercado)abierto=false;if(actual===ancla)return;
+   if(root!==mercado){abierto=false;ronda?.vida.abort();ronda=null}if(actual===ancla)return;
    vida?.abort();ancla=actual;
    if(!actual)return;
    vida=new AbortController();

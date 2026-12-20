@@ -24,7 +24,7 @@ function visor(){
  <label>Categoría<select name="div"></select></label>
  <label>Empezar en<select name="paso">
  <option value="charla">Primera charla</option><option value="oferta">Oferta</option>
- <option value="previa">Después de la charla</option><option value="prensa">Conferencia (si corresponde)</option><option value="plantel">Pretemporada · Plantel</option><option value="plan">Plan de juego</option>
+ <option value="previa">Después de la charla</option><option value="prensa">Conferencia (si corresponde)</option><option value="plantel">Pretemporada · Plantel</option><option value="plan">Plan de juego</option><option value="mercado">Mitad de temporada · Mercado</option>
  <option value="entrevista">Entrevista</option><option value="idea">Idea táctica</option>
  <option value="firma">Firma</option><option value="creacion">Elección de club</option>
  <option value="portada">Portada</option></select></label>
@@ -68,15 +68,26 @@ function visor(){
  elegirEstilo65(adnClub(club).id==='pragmatico'?'contra':'protagonista');confirmarIdea();
  if(paso==='firma')return;
  firmarProyecto();if(window.__sigueIdioma&&necesitaIdioma())elegirIdiomaClub(true);
- if(['previa','prensa','plantel','plan'].includes(paso)){
+ if(['previa','prensa','plantel','plan','mercado'].includes(paso)){
    const r=document.querySelector('#s-club');
    r.querySelectorAll('.v34-modo')[1].click();
    r.querySelectorAll('.v14-respuestas button')[1].click();
    r.querySelectorAll('.v14-respuestas button')[2].click();
    if(paso==='previa')return;
    if(S.pant==='club')r.querySelector('button[onclick^="elegirPrensa"]')?.click();
-   if((paso==='plantel'||paso==='plan')&&S.pant!=='plantel')verPlantel();
-   if(paso==='plan')document.querySelector('#s-plantel .cine-titulo button').click();
+   if((paso==='plantel'||paso==='plan'||paso==='mercado')&&S.pant!=='plantel')verPlantel();
+   if(paso==='plan'||paso==='mercado')document.querySelector('#s-plantel .cine-titulo button').click();
+   if(paso==='mercado'){
+     S.formacion=tmp.f;S.estilo=tmp.e;S.modelo=tmp.m;S.plan=tmp.plan;S.mercadoMitad=S.temporada;
+     tmp={vel:1,pausa:false,saltar:false,posPrev:{},feed:[],tabla:S.temp.ac?'tabA':'tab'};
+     for(;S.temp.j<S.temp.mitad;S.temp.j++)jugarJornada(S.temp.jornadas[S.temp.j]);
+     S.temp.paro=true;paradaMitad();
+     const audio=document.createElement('button');audio.type='button';audio.className='btn sec';
+     const refrescar=()=>{audio.textContent=mezclaAudio.activo?'Silenciar':'Activar sonido';audio.setAttribute('aria-pressed',String(mezclaAudio.activo))};
+     refrescar();
+     audio.onclick=()=>{if((audio.getAttribute('aria-pressed')==='true')===mezclaAudio.activo)activarAudio();refrescar()};
+     r.querySelector(':scope>.acciones').append(audio);
+   }
  }
 }
 // file:// no permite leer los píxeles de imágenes vecinas para el grafito.
