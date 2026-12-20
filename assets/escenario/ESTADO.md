@@ -451,3 +451,9 @@ La pausa ofrece mercado con presupuesto, once desplegable y continuación. El de
 En el selector local de probar-clubes.js, elegir «Mitad de temporada · Mercado», activar el sonido y abrir el mercado. En Primera se presenta la negociación existente del primer candidato con despacho, mesa, retrato de dirigente reutilizado, encuadre en capas, ondas, timbre, tonos y ambiente sintetizado. Diálogo escrito, sin voz ni animación facial. Los demás pases y la captación conservan su compra directa. Los importes, turnos, reloj y resolución vienen del motor original. Sin nuevos recursos para precargar.
 
 Pruebas locales en Chrome con Peñarol, Rampla y PSG Sub-19. Oferta y compra, espera y contraoferta, presupuesto, salida y continuación. Señal de audio medida en navegador. Pendiente comprobar la mezcla y el movimiento en celular físico. Actualizar la versión de caché al publicar junto con el balance.
+
+## Mercado · Tipografía y variedad · Lista para revisión
+
+Barlow local en nombres y cifras. En Primera se barajan por separado tres planos iniciales, tres timbres y diálogos en español según la situación real de la negociación. Alternan el agente, el teléfono y el despacho del DT. Se mantiene el mismo retrato del representante. Reutiliza imágenes existentes. Las demás lenguas conservan el texto previo.
+
+Prueba aislada de nueve aperturas de mercado con las mismas cartas, sin cambiar el estado del generador deportivo. No se repite un plano inicial ni una apertura de diálogo hasta usar los tres de su grupo. Un repintado de la misma ronda conserva ambas elecciones. Nueve verificadores OK.

@@ -6416,7 +6416,73 @@ function posicionesFecha25(j,fila,signal){
  // La ronda sobrevive a los repintados de pintarMercado. La ficha puede
  // cambiar por una compra, por una respuesta o porque se adelantó el rival.
  let ronda;
- function sonidoLinea(signal){
+ // Dirección de la llamada. Se barajan planos y formas de hablar por
+ // separado. No se toca el generador que decide el mercado.
+ const bolsas=new Map();
+ function sacar(tipo,n){
+   let bolsa=bolsas.get(tipo);
+   if(!bolsa){bolsa={pendientes:[]};bolsas.set(tipo,bolsa)}
+   if(!bolsa.pendientes.length)bolsa.pendientes=Array.from({length:n},(_,i)=>i);
+   const opciones=bolsa.pendientes.filter(i=>i!==bolsa.ultimo);
+   const valor=window.crypto?.getRandomValues?.(new Uint32Array(1))[0]??Date.now();
+   bolsa.ultimo=opciones[valor%opciones.length];
+   bolsa.pendientes.splice(bolsa.pendientes.indexOf(bolsa.ultimo),1);
+   return bolsa.ultimo
+ }
+ function perfilLinea(){
+   return {plano:sacar('plano',3),tono:sacar('tono',3),timbre:sacar('timbre',3),sede:sacar('sede',2),frases:{}}
+ }
+ function vozLinea(c,estado,original,perfil){
+   if(tr('es','pt','en')!=='es')return original;
+   const t=c.negociacion;
+   const quien=typeof apellido==='function'?apellido(c.j.nom):c.j.nom;
+   const precio=c.costo;
+   const frase=(situacion,...textos)=>{
+     const i=perfil.frases[situacion]??=sacar(situacion,textos.length);
+     return textos[i]
+   };
+   if(estado==='llama'){
+     const de=c.j.de?' en '+c.j.de:'';
+     return [
+       `Por ${quien} piden ${precio}. ¿Qué les contesto?`,
+       `Profe, tengo el precio de ${quien}. ¿Podemos hablar de ${precio}?`,
+       `Acabo de consultar por ${quien}${de}. El pedido es de ${precio}.`
+     ][perfil.tono]
+   }
+   if(estado==='firma')return frase('firma',`Cerramos en ${precio}. Ya firmó.`,`Listo, profe. ${quien} es tuyo por ${precio}.`,`Firma confirmada por ${precio}.`)+' · Saldo '+S.presupuesto;
+   if(estado==='perdido')return frase('perdido','Llegamos tarde. Aceptaron la otra oferta.',`Me acaban de avisar que ${quien} firmó con el otro club.`,'Se cerró el pase con el otro equipo.');
+   if(estado==='fin')return frase('fin',`Dejamos acá. Si cambiás de idea, el precio sigue en ${precio}.`,`Corto por ahora. Sigue disponible por ${precio}.`);
+   if(!t)return original;
+   if(t.mensaje?.startsWith('La oferta supera'))return original;
+   if(t.contra){
+     if(t.rondas)return frase('rebaja',`Bajaron a ${t.contra} para cerrar hoy. ¿Aceptás?`,`Sirvió esperar. Ahora lo largan por ${t.contra}.`,`Conseguí que bajaran el precio a ${t.contra}.`);
+     return frase('contra',`No aceptaron los ${t.oferta}. Quieren ${t.contra}.`,`Me rechazaron la oferta. Cierran por ${t.contra}.`,`Dicen que con ${t.oferta} no alcanza. Piden ${t.contra}.`)
+   }
+   return t.urgente?frase('urgente','Quieren resolverlo hoy. ¿Cuánto les ofrezco?','Me pidieron una cifra para cerrar hoy.',`Quieren darle salida a ${quien} hoy. Te escucho.`):
+     frase('esperan','Ya me llamaron de otros clubes. Pueden esperar.','Hay más interesados y el club no tiene apuro.',`Ya preguntaron por ${quien}. Están dispuestos a esperar.`)
+ }
+ function escenaLinea(escena,estado,perfil,t){
+   const indice=estado==='llama'?0:estado==='habla'?(t?.contra?2:1):t?.contra?3:2;
+   const plano=['agente','telefono','tecnico'][(perfil.plano+indice)%3];
+   escena.dataset.plano=plano;
+   const capa=(clase,url)=>{
+     const el=nodo(escena,'i','m25-'+clase);
+     if(url)el.style.backgroundImage='url("'+url+'")';
+     return el
+   };
+   if(plano==='agente'){
+     capa('oficina',arte25(perfil.sede?'despacho-barrio':'despacho-grande'));
+     capa('agente',arte25('dirigente'));capa('mesa',arte25('mesa'))
+   }else if(plano==='telefono'){
+     capa('movil',new URL('assets/v14/llamada.jpg',document.baseURI).href);
+     capa('reflejo')
+   }else{
+     const escenaDT=capa('escucha',arte25('mesa-dt'));
+     escenaDT.style.setProperty('--fila',estado==='firma'?'100%':t?.contra?'50%':'0%');
+     capa('bruma');nodo(escena,'span','m25-rotulo',tr('Tu despacho','Seu escritório','Your office'))
+   }
+ }
+ function sonidoLinea(signal,perfil){
    let pista,contexto,aire;
    const permitido=()=>!signal.aborted&&!document.hidden&&encendido&&mercado.classList.contains('on')&&
      typeof mezclaAudio!=='undefined'&&mezclaAudio.activo&&typeof contextoSonoro==='function';
@@ -6452,7 +6518,7 @@ function posicionesFecha25(j,fila,signal){
          osc.connect(g);g.connect(pista);osc.start(ini);osc.stop(ini+dur+.02)
        }
        if(evento==='llama'){
-         for(const t of [0,.44]){nota(132,t,.33,.22,112,'triangle');nota(740,t,.34,.095);nota(988,t+.1,.32,.065)}
+         const [a,b,pausa]=[[740,988,.44],[659,880,.49],[784,932,.39]][perfil.timbre];for(const t of [0,pausa]){nota(132,t,.33,.22,112,'triangle');nota(a,t,.34,.095);nota(b,t+.1,.32,.065)}
        }else if(evento==='atiende'){
          nota(1180,0,.07,.11,440);nota(440,.08,.24,.08);nota(660,.14,.21,.05)
        }else if(evento==='firma'){
@@ -6472,7 +6538,7 @@ function posicionesFecha25(j,fila,signal){
    if(primera){
      ronda?.vida.abort();
      const vida=new AbortController();
-     ronda={vida,cartas,audio:sonidoLinea(vida.signal),estados:[]}
+     const perfil=perfilLinea();ronda={vida,cartas,perfil,audio:sonidoLinea(vida.signal,perfil),estados:[]}
    }
    const previo=ronda.estados,firmado=cartas.find((e,i)=>e.estado==='mio'&&previo[i]==='libre');
    const enLinea=mercado.querySelector(':scope>.gd-construccion');
@@ -6494,9 +6560,7 @@ function posicionesFecha25(j,fila,signal){
    canal.classList.add('m25-linea');canal.dataset.estado=estado;
    if(cambio)canal.classList.add('m25-cambio');
    const escena=nodo(canal,'div','m25-escena');escena.setAttribute('aria-hidden','true');
-   for(const [clase,arte] of [['oficina','despacho-grande'],['agente','dirigente'],['mesa','mesa']]){
-     const capa=nodo(escena,'i','m25-'+clase);capa.style.backgroundImage='url("'+arte25(arte)+'")'
-   }
+   escenaLinea(escena,estado,ronda.perfil,trato);
    const ficha=nodo(canal,'div','m25-dialogo');
    const estadoVoz=nodo(ficha,'div','m25-estado');
    const ondas=nodo(estadoVoz,'span','m25-ondas');ondas.setAttribute('aria-hidden','true');
@@ -6513,9 +6577,7 @@ function posicionesFecha25(j,fila,signal){
      estado==='perdido'?tr('Se adelantaron. Ya no está disponible.','Chegaram antes. Não está mais disponível.','They moved first. No longer available.'):
      tr('Todavía podés pagar el precio de lista.','Ainda dá para pagar o preço pedido.','You can still pay the asking price.');
    else if(!trato)mensaje.textContent=tr('Soy su representante. Piden ','Sou o agente dele. Pedem ','I represent him. They want ')+c.costo+tr('. ¿Hacemos una oferta?','. Fazemos uma oferta?','. Make an offer?');
-   else if(trato.mensaje?.startsWith('El representante dice que')){
-     mensaje.textContent=trato.urgente?'Me piden cerrar hoy. ¿Cuánto ofrecés?':'Ya me llamaron de otros clubes. Pueden esperar.'
-   }
+   mensaje.textContent=vozLinea(c,estado,mensaje.textContent,ronda.perfil);
    if(estado==='llama'){
      const telefono=nodo(estadoVoz,'span','m25-tel');
      telefono.setAttribute('aria-hidden','true');
