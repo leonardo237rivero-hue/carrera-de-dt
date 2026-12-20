@@ -5846,4 +5846,73 @@ function revisar(){
 new MutationObserver(revisar).observe(root,{childList:true,attributes:true,attributeFilter:['data-sala25','class']});
 revisar();
 })();
+
+// Una sola elección. Los tres botones y el inicio de temporada siguen en su sitio.
+(function focoAnual25(){
+ const root=document.getElementById('s-planteo');
+ if(!root)return;
+ let previo,pendiente=false;
+ root.addEventListener('click',e=>{
+   if(e.target.closest('.fp25 .v14-focos .card'))pendiente=true;
+ },true);
+ function montar(){
+   const plan=root.querySelector('.v14-plan');
+   if(previo&&plan===previo.plan&&encendido){
+     const comparar=root.querySelector('[data-detalle="comparar-focos"]');
+     if(comparar&&!comparar.querySelector('.fp-rival')){
+       const filas=comparar.querySelectorAll('p');
+       plan.querySelectorAll('.v14-focos .card').forEach((b,i)=>{
+         const duelo=b.querySelector('.v37-duelo'),ver=b.querySelector('.v37-ver');
+         if(!filas[i]||!ver)return;
+         const nota=document.createElement('span');nota.className='fp-rival';
+         nota.textContent=ver.textContent+(duelo?' · '+Array.from(duelo.children,n=>n.textContent).join(' '):'');
+         filas[i].append(nota);
+       });
+     }
+     return;
+   }
+   if(previo&&(!encendido||previo.plan!==plan)){
+     const {plan:p,titulo,nota}=previo;
+     if(p.isConnected){
+       p.classList.remove('fp25');root.querySelectorAll('.fp-rival').forEach(n=>n.remove());
+       p.querySelector('h2').textContent=titulo;
+       p.querySelector('#v14-foco-efecto').textContent=nota;
+       p.querySelectorAll('.fp-dato,.fp-titulo').forEach(n=>n.remove());
+       p.querySelectorAll('.v14-focos button').forEach(n=>n.removeAttribute('aria-pressed'));
+     }
+     previo=null;
+   }
+   if(!encendido||!plan||previo||!root.classList.contains('on'))return;
+   const opciones=[...plan.querySelectorAll('.v14-focos button.card')];
+   const h=plan.querySelector('h2'),efecto=plan.querySelector('#v14-foco-efecto');
+   if(opciones.length!==3||!h||!efecto)return;
+   let datos;
+   try{datos=lecturaFoco()}catch{return}
+   if(datos.length!==opciones.length||datos.some((d,i)=>!opciones[i].getAttribute('onclick')?.includes("'"+d.F.id+"'")))return;
+   previo={plan,titulo:h.textContent,nota:efecto.textContent};
+   plan.classList.add('fp25');
+   h.textContent=tr('¿Qué vas a entrenar más?','O que você vai treinar mais?','What will you focus on?');
+   const cab=document.createElement('div');cab.className='fp-titulo';
+   cab.textContent=tr('Rivales que te superan en cada fase','Rivais que levam vantagem em cada fase','Opponents with an edge in each phase');
+   opciones[0].parentElement.before(cab);
+   let elegido;
+   opciones.forEach((b,i)=>{
+     const d=datos[i],marca=document.createElement('span');
+     marca.className='fp-dato';
+     marca.textContent=d.n?d.pierde+tr(' de ',' de ',' of ')+d.n:'—';
+     b.append(marca);b.setAttribute('aria-pressed',String(b.classList.contains('sel')));
+     if(b.classList.contains('sel'))elegido=b;
+   });
+   efecto.textContent=elegido?tr('Donde estás en desventaja, el entrenamiento reduce la diferencia a la mitad.','Onde há desvantagem, o treino reduz a diferença pela metade.','Training halves the gap where you are behind.'):tr('Elegí qué entrenar. Podés cambiarlo cada temporada.','Escolha uma fase para liberar a temporada.','Choose a phase to unlock the season.');
+   if(elegido&&!datos[opciones.indexOf(elegido)].pierde)efecto.textContent=tr('Ya competís bien en esta fase. El beneficio puede ser menor.','Você já compete bem aqui. O ganho pode ser menor.','You already do well here. The benefit may be smaller.');
+   const n=elegido&&datos[opciones.indexOf(elegido)].pierde;
+   if(n)efecto.textContent=tr('Reducís a la mitad la desventaja ante '+n+(n===1?' rival.':' rivales.'),'Você reduz a desvantagem pela metade contra '+n+(n===1?' rival.':' rivais.'),'You halve the disadvantage against '+n+(n===1?' opponent.':' opponents.'));
+   if(pendiente&&elegido)elegido.focus({preventScroll:true});
+   pendiente=false;
+ }
+ const obs=new MutationObserver(montar);
+ obs.observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+ obs.observe(portada,{attributes:true,subtree:true,attributeFilter:['aria-checked']});
+ montar();
+})();
 })();

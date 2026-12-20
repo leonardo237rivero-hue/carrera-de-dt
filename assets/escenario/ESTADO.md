@@ -1,3 +1,9 @@
+# Uso del plantel y plan · Lista para revisión
+
+En la prueba local elegí Plan de juego. En el plantel, al seleccionar un jugador se ocultan el sistema y el avance hasta cancelar o confirmar. En el plan se pueden comparar los tres focos según cuántos rivales tienen ventaja. El duelo puntual se consulta en Comparar rivales. La elección y sus efectos son los originales. Pendiente el tratamiento de arte.
+
+Probado en Chrome a 390 × 844, 768 × 1024 y 1024 × 768. PSG Sub-19, Peñarol y Rampla pasaron a temporada. Se probaron cambios y cancelación en Peñarol, Real Madrid y Rampla. Nueve verificadores OK.
+
 # Plantel A · Lista para revisión
 
 Reemplaza la mesa anterior. En la [prueba local](revision/clubes.html) elegí Paris Saint-Germain, Sub-19, Pretemporada · Plantel. Probá Loïc Girard por Bastien Lefèvre en cualquier orden. La pantalla principal usa el predio y el relevo filtra por encaje y disponibilidad. Confirmar llama al cambio original. Cancelar descarta la selección local. Fichas y detalles abre los controles originales. La presentación del vestuario queda en el desplegable de la sede.
