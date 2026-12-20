@@ -145,9 +145,21 @@ async function recorrer({nombre,pais,div,inicio,fotos}){
      await hasta(()=>q('#s-prensa .sala25'),'Falta la devolución');
      q('#s-prensa button[onclick^="cerrarConferencia"]').click();
    }
- },()=>q('#s-plantel.on[data-sala25="once"] details[open] .gestion-banco'),()=>{
+ },()=>q('#s-plantel.on[data-sala25="once"] .cp-escena .cp-j'),()=>{
    validarClub(q('#s-plantel .sala25'));
-   asegurar(todos('#s-plantel .cancha-cuaderno g[role=button]').length===11,'Once incompleto');
+   const once=todos('#s-plantel .cp-j'),banco=todos('#s-plantel .cp-res');
+   asegurar(once.length===11&&once.every(visible),'Once incompleto');
+   asegurar(banco.length===window.__banco.length,'Banco incompleto');
+   const i=banco.findIndex(n=>!n.disabled);
+   if(i>=0){
+     const anterior=window.__once.map(o=>o.jug);
+     banco[i].click();
+     asegurar(once.every((n,k)=>n.disabled===(encaje(window.__banco[i],window.__once[k].rol)>=2)),'Destinos incorrectos');
+     once.find(n=>!n.disabled).click();
+     asegurar(visible(q('#s-plantel .cp-ok')),'Falta confirmar el cambio');
+     q('#s-plantel .cp-volver').click();
+     asegurar(window.__once.every((o,k)=>o.jug===anterior[k]),'Cancelar alteró el once');
+   }
  });
  // Jornada real del calendario local. No se exige simular toda la carrera para abrir un directo.
  if(S.club?.n!==nombre||S.division!==div)return {vistas,fallos};

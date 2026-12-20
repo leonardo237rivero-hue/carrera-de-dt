@@ -1,3 +1,11 @@
+# Plantel A · Lista para revisión
+
+Reemplaza la mesa anterior. En la [prueba local](revision/clubes.html) elegí Paris Saint-Germain, Sub-19, Pretemporada · Plantel. Probá Loïc Girard por Bastien Lefèvre en cualquier orden. La pantalla principal usa el predio y el relevo filtra por encaje y disponibilidad. Confirmar llama al cambio original. Cancelar descarta la selección local. Fichas y detalles abre los controles originales. La presentación del vestuario queda en el desplegable de la sede.
+
+Los uniformes son interpretaciones con los colores y el escudo del juego. Se usan predios por nivel cuando falta la imagen propia. El campo gira en celular. Sin cambios en simulación, guardado ni archivos de caché.
+
+Se verificaron 178 aperturas (89 clubes, Primera y Sub-19), cinco formaciones en cuatro anchos con Peñarol, Real Madrid y Rampla, 44 vistas del recorrido con PSG y Peñarol, y los nueve verificadores. Chrome simulado, pendiente prueba en hardware táctil.
+
 # Plantel sobre la mesa · Lista para revisión
 
 En la prueba local, elegir Paris Saint-Germain, Sub-19 y Pretemporada · Plantel. La lista de suplentes usa el papel del cuaderno táctico y el once conserva los controles originales. El puntero mueve el predio, el papel y la pizarra a distinta profundidad. Pasar por un suplente anticipa sus puestos según encaje y disponibilidad. Tocar o hacer clic fija la selección con el sistema del juego. Con movimiento reducido se conserva la indicación de puestos.
