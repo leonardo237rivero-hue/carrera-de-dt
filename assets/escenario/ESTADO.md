@@ -439,3 +439,9 @@ Chrome con entrada táctil, permiso y orientación emulados. PSG Sub-19, Peñaro
 Árbitro y grito de gol pasan a tres tomas con encuadre animado, navegación manual e inclinación. El desenlace oculta las opciones y el avatar del capitán. En jornadas se ralentizan la hinchada y su reacción, sin cambiar el reloj. Cada puesto se calcula en una copia con los resultados visibles, por fase de liga y sin mostrar posiciones en copa.
 
 Chrome en tres tamaños simulados con Peñarol, Rampla y PSG Sub-19 para la decisión del árbitro y la jornada. Comprobaciones aisladas de tabla, Apertura, Clausura y exclusión de copa. Nueve verificadores OK. Falta prueba física.
+
+## Mitad de temporada y mercado · Lista para revisión
+
+Base en GitHub 01293e3 (71.0.2), comprobada desde un archivo de Git con nueve verificadores, prueba táctica y 66 vistas. Esta tanda local posterior necesita nueva revisión de caché al integrarse. No agrega recursos externos.
+
+La pausa ofrece mercado con presupuesto, once desplegable y continuación. El despacho del mercado muestra precio, saldo e impacto de cada pase. Se mantienen las acciones originales, el reloj y la disponibilidad del rival. Prueba de primera rueda simulada, acceso al once, negociación en Primera, compra, saldo, cierre y segunda rueda con Peñarol, Rampla y PSG Sub-19 en Chrome. Nueve verificadores OK. Pendiente prueba física.

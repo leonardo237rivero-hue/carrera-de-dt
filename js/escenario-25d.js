@@ -6351,4 +6351,106 @@ function posicionesFecha25(j,fila,signal){
  new MutationObserver(revisar).observe(document.body,{childList:true,subtree:true});
  revisar()
 })();
+
+// Parada y mercado. La disponibilidad, el reloj y los pases siguen en el motor.
+(function pases25(){
+ const club=document.getElementById('s-club'),mercado=document.getElementById('s-mercado');
+ if(!club||!mercado)return;
+ let vida,ancla,abierto=false;
+ function nodo(p,tag,clase,txt=''){
+   const n=document.createElement(tag);n.className=clase;n.textContent=txt;p.append(n);return n
+ }
+ function ambiente(root,ruta,signal){
+   const fondo=nodo(root,'div','m25-fondo');fondo.setAttribute('aria-hidden','true');
+   const plano=nodo(fondo,'div','m25-plano');
+   plano.style.backgroundImage='url("'+new URL(ruta,document.baseURI).href+'")';
+   nodo(fondo,'div','m25-luz');
+   function mover(x,y){
+     if(reducido.matches||document.hidden)return;
+     fondo.style.setProperty('--mx',x*14+'px');fondo.style.setProperty('--my',y*8+'px')
+   }
+   balanceo25(signal,mover);
+   window.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')mover(e.clientX/innerWidth*2-1,e.clientY/innerHeight*2-1)},{signal});
+   signal.addEventListener('abort',()=>fondo.remove(),{once:true})
+ }
+ function parada(gestion,signal){
+   const id=identidad25(S.club,S.division),boton=club.querySelector('[onclick="abrirMercadoMitad()"]');
+   const acc=club.querySelector(':scope>.acciones');
+   if(!acc)return;
+   club.classList.add('m25-parada');
+   ambiente(club,(S.division<3?id.predio:id.fondoEstadio)||'assets/v27/noche-mercado.jpg',signal);
+   const titulo=club.querySelector('h2');
+   const sede=nodo(club,'div','m25-sede',S.division<3?id.sede:id.estadio);
+   titulo.before(sede);
+   const res=club.querySelector('.resultado');
+   if(res&&S.temp.ac){
+     const primero=ordenTabla(S.temp.equipos,'tabA')[0]?.e;
+     if(primero)res.insertAdjacentHTML('afterbegin',escudo(primero.club,30))
+   }
+   const balance=club.querySelector('.v30-parada-balance');
+   const tabla=S.temp.equipos.find(e=>e.yo)?.tab;
+   if(balance&&tabla){
+     const serie=nodo(balance,'div','m25-serie');
+     nodo(serie,'span','',tr('Ganados · empates · perdidos','Vitórias · empates · derrotas','Wins · draws · losses'));
+     nodo(serie,'b','',tabla.g+'  ·  '+tabla.e+'  ·  '+tabla.p)
+   }
+   if(boton){
+     boton.textContent=tr('Mercado de pases','Mercado de transferências','Transfer window');
+     nodo(boton,'small','',tr('Presupuesto','Orçamento','Budget')+'  '+S.presupuesto);
+   }
+   const cambiar=nodo(acc,'button','btn sec m25-once',tr('Ajustar el once','Ajustar escalação','Edit lineup'));
+   cambiar.type='button';acc.insertBefore(cambiar,acc.querySelector('[onclick="seguirSegunda()"]'));
+   const abierto=club.dataset.once25==='si';
+   function abrir(si){
+     club.dataset.once25=si?'si':'no';cambiar.setAttribute('aria-expanded',String(si));
+     cambiar.textContent=si?tr('Ocultar once','Ocultar time','Hide lineup'):tr('Ajustar el once','Ajustar escalação','Edit lineup')
+   }
+   abrir(abierto);
+   cambiar.onclick=()=>abrir(club.dataset.once25!=='si');
+   signal.addEventListener('abort',()=>{
+     cambiar.remove();sede.remove();club.classList.remove('m25-parada');
+     if(!club.classList.contains('on'))delete club.dataset.once25
+   },{once:true})
+ }
+ function fichas(lista,signal){
+   mercado.classList.add('m25-pases');
+   ambiente(mercado,'assets/v27/noche-mercado.jpg',signal);
+   const titulo=mercado.querySelector('h2');const plantel=mercado.querySelector('.panel-plantel');if(plantel){plantel.open=abierto;plantel.addEventListener('toggle',()=>{abierto=plantel.open},{signal})}
+   const nota=nodo(mercado,'div','m25-plazo',tr('Tocá un nombre para fichar antes que el rival.','Toque para contratar antes do rival.','Tap a name to sign before your rival.'));
+   if(!S.cartas.some(c=>c.estado==='libre'))nota.textContent=tr('Se cerró la ronda.','Fim da rodada.','Round closed.');
+   titulo.after(nota);
+   nodo(titulo,'small','',tr('Disponible','Disponível','Available')+'  '+S.presupuesto);
+   lista.querySelectorAll('.jug').forEach((b,i)=>{
+     const c=S.cartas[i];if(!c)return;
+     b.dataset.estado=c.estado;
+     const coste=nodo(b,'span','m25-precio',String(c.costo));
+     nodo(coste,'small','',tr('Costo','Custo','Cost'));
+     const puesto=b.querySelector('.pos-s');
+     if(puesto)puesto.parentElement.lastChild.textContent=' · '+c.j.ed+' '+tr('años','anos','y/o');
+     const equipo=c.j.de&&S.temp?.equipos?.find(e=>e.club.n===c.j.de)?.club;
+     if(equipo){
+       const origen=b.querySelector('.ps:not(:has(.pos-s))');
+       if(origen)origen.insertAdjacentHTML('afterbegin',escudo(equipo,16))
+     }
+     if(!b.disabled){
+       nodo(b,'span','m25-saldo',tr('Te quedan ','Saldo ','Remaining ')+(S.presupuesto-c.costo));
+       if(!b.querySelector('.entra')){b.querySelector('.imp>span')?.remove();nodo(b,'div','entra',tr('Relevo · no entra al once','Reserva · fora do onze','Backup · outside the XI'))}
+     }
+     if(!b.disabled)b.title=tr('Fichar a ','Contratar ','Sign ')+c.j.nom;
+   });
+   signal.addEventListener('abort',()=>{mercado.classList.remove('m25-pases');nota.remove()},{once:true})
+ }
+ function revisar(){
+   const root=encendido&&typeof S!=='undefined'&&S?.club&&!S.esSeleccion&&(club.matches('.on')&&club.querySelector('[onclick="seguirSegunda()"]')?club:mercado.matches('.on')?mercado:null);
+   const actual=root&&root.querySelector(root===club?'.gestion-editorial':'.mercado-cartas');
+   if(root!==mercado)abierto=false;if(actual===ancla)return;
+   vida?.abort();ancla=actual;
+   if(!actual)return;
+   vida=new AbortController();
+   (root===club?parada:fichas)(actual,vida.signal)
+ }
+ const observar=new MutationObserver(revisar);
+ for(const root of [mercado,club])observar.observe(root,{childList:true,attributes:true,attributeFilter:['class']});
+ revisar()
+})();
 })();

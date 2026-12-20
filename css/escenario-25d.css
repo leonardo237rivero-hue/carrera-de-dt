@@ -2675,3 +2675,72 @@ body.recorrido-noche #v28-ten .v48-panel.t25.t25-fin #v28-cuerpo>:is(.t25-opcion
 #v28-ten .t25-fin .v48-tira{margin-bottom:18px}
 #v28-ten .t25 .v30-contexto{margin:9px 0}
 #v28-ten .t25 .v48-cart{font-size:15px;padding-bottom:12px}}
+
+body :is(#s-club.m25-parada,#s-mercado.m25-pases){isolation:isolate;position:relative;min-height:70vh}
+body :is(#s-club,#s-mercado)>.m25-fondo{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:#090e10}
+.m25-plano,.m25-luz{position:absolute;inset:-26px;background-size:cover;background-position:center;transform:translate(var(--mx,0),var(--my,0));transition:transform .65s ease-out}
+.m25-luz{background:radial-gradient(ellipse at 76% 30%,#ffd79b28,transparent 30%);transform:translate(calc(-1.5 * var(--mx,0px)),calc(-1.5 * var(--my,0px)))}
+.m25-fondo:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#070d10f2,transparent 120%),linear-gradient(0deg,#080d10 0%,#080d10ba 35%,transparent 90%)}
+body #s-club.m25-parada{display:flex;flex-direction:column;gap:14px}
+body #s-club.m25-parada>:is(.sala25,.v31-banner,.v21-nota,.v30-parada-balance+p),body #s-club.m25-parada[data-once25=no]>.gestion-editorial,body #s-mercado.m25-pases>p.mini{display:none!important}
+body #s-club.m25-parada>.m25-sede{order:-8;letter-spacing:.18em;color:#e3c58b;font:500 12px Barlow,sans-serif;text-transform:uppercase;margin-top:3vh}
+body #s-club.m25-parada>h2,body #s-mercado.m25-pases>h2{font:400 clamp(28px,3.7vw,50px)/1.1 E25Voz,Georgia,serif;letter-spacing:-.025em;margin:0;order:-7}
+body #s-club.m25-parada>.resultado{order:-6;display:flex;align-items:center;gap:12px;text-align:left;padding:0!important;background:none;border:0;margin:0;box-shadow:none}
+body #s-club.m25-parada>.resultado>:not(.escudo,b){display:none}
+body #s-club.m25-parada>.resultado>b{font:500 18px Barlow,sans-serif!important;color:#e9dfcb}
+body #s-club.m25-parada>.v30-parada-balance{order:-5;display:flex;gap:clamp(14px,3vw,46px);flex-wrap:wrap;margin:10px 0;padding:18px 0;background:none;border:0;border-block:1px solid #e4c78542;border-radius:0}
+body #s-club.m25-parada>.v30-parada-balance>div{padding:0;border:none;background:none;flex:none}
+body #s-club.m25-parada>.v30-parada-balance>div:nth-child(5){display:none}
+body #s-club.m25-parada>.v30-parada-balance b{display:block;font:500 clamp(21px,2.5vw,32px) Barlow,sans-serif;color:#ffefcd}
+body #s-club.m25-parada>.acciones{order:-4;display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:0}
+body #s-club.m25-parada>.acciones button{border:0;border-left:1px solid #c6ad7366;background:none;box-shadow:none;min-height:52px;color:#eee6d3;padding:8px 16px;border-radius:0;transition:background .25s}
+body #s-club.m25-parada>.acciones button:is(:hover,:focus-visible,.v30-mercado-btn){background:linear-gradient(90deg,#f4c36029,transparent);border-left:2px solid #d9b976;color:#ffdc8e}
+.m25-parada .v30-mercado-btn small{display:block;font-size:13px;font-weight:400}
+body #s-club.m25-parada>.v30-parte{background:transparent;border:none;padding:0;margin:0;order:-3}
+body #s-club.m25-parada>.v30-parte summary{font-size:14px;color:#d3cdbd}
+body #s-mercado.m25-pases>h2{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.m25-pases h2 small,.m25-plazo{font:500 15px Barlow,sans-serif;letter-spacing:0;color:#f4d59b}
+.m25-plazo{margin:9px 0 14px;color:#e1e1d9}
+body #s-mercado.m25-pases .reloj{height:3px;background:#d0b58438}
+body #s-mercado.m25-pases .mercado-cartas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+body #s-mercado.m25-pases .mercado-cartas button.jug{position:relative;background:linear-gradient(170deg,#121d1edb,#080d0eab);border:0;border-top:1px solid #e3c98f7a;border-radius:0;text-align:left;padding:16px;min-width:0;transition:background .25s,transform .25s}
+body #s-mercado.m25-pases button.jug:enabled:is(:hover,:focus-visible){transform:translateY(-4px);background:#192422ee;border-color:#f8ce7c}
+body #s-mercado.m25-pases .jug .nm{font:400 clamp(19px,2vw,26px)/1.1 E25Voz,Georgia,serif;white-space:normal;margin:10px 0}
+.m25-precio{position:absolute;top:13px;right:16px;color:#f1d596;font:500 22px Barlow,sans-serif;display:flex;flex-direction:row-reverse;align-items:baseline;gap:6px}
+.m25-precio small{font-size:13px;color:#d3cfc3}
+body #s-mercado.m25-pases>.gd-construccion{margin:10px 0;padding:6px 0;display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:none;border:0;border-bottom:1px solid #e3c98f4a}
+body #s-mercado.m25-pases>.acciones{margin:6px 0}
+@media(max-width:710px){
+body #s-club.m25-parada>.v30-parada-balance{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+body #s-club.m25-parada>.v30-parada-balance .m25-serie{grid-column:span 2}
+body #s-mercado.m25-pases .mercado-cartas{grid-template-columns:1fr;gap:6px}
+body #s-mercado.m25-pases .mercado-cartas button.jug{padding:10px 53px 10px 48px}
+body #s-mercado.m25-pases .jug .rt{position:absolute;top:10px;left:8px;font-size:22px}
+body #s-mercado.m25-pases .jug .nm{margin:0 0 4px;font-size:18px}
+.m25-precio{top:9px;right:8px;flex-direction:column-reverse;gap:0;align-items:center;font-size:18px}
+#s-mercado.m25-pases .mercado-cartas:not(.ampliadas) .imp{display:none}
+body #s-mercado.m25-pases .mercado-cartas:not(.ampliadas) .jug .entra{margin:3px 0;padding:0;font-size:12px}
+}
+@media(prefers-reduced-motion:no-preference){
+.m25-plano{animation:m25-aire 14s ease-in-out infinite alternate}
+.m25-luz{animation:m25-luz 6s ease-in-out infinite alternate}
+.m25-parada>.resultado,.m25-parada>.v30-parada-balance>div,.m25-parada>.acciones,.m25-parada>.gestion-editorial{animation:m25-ver .48s both}
+.m25-parada>.v30-parada-balance>div:nth-child(even){animation-delay:.1s}
+.m25-parada>.acciones{animation-delay:.18s}
+@keyframes m25-ver{from{opacity:0;transform:translateY(8px)}}
+@keyframes m25-aire{to{scale:1.06}}
+@keyframes m25-luz{from{opacity:.38}to{opacity:1}}
+}
+
+
+body #s-club.m25-parada>.acciones button[onclick="abrirMercadoMitad()"]{border-left:2px solid #e1b765!important;background:linear-gradient(90deg,#c7984438,transparent)!important;color:#ffe1a1!important}
+body #s-mercado.m25-pases .jug .m25-saldo{display:block;position:absolute;top:42px;right:16px;color:#d8c8aa;font-size:12px}
+body #s-mercado.m25-pases .jug .ps .escudo{margin-right:6px;vertical-align:middle}
+body #s-mercado.m25-pases .mercado-cartas.ampliadas .jug{font-size:17px}
+body #s-mercado.m25-pases .jug .imp>div{padding:2px 0}
+body #s-mercado.m25-pases .jug .imp>div:before{content:'';display:inline-block;width:12px;height:1px;background:currentColor;vertical-align:middle;margin-right:8px}
+@media(max-width:710px){
+body #s-mercado.m25-pases .jug .m25-saldo{position:static;font-size:12px;margin-top:3px}
+body #s-mercado.m25-pases h2 small{white-space:nowrap;font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){body :is(.m25-parada,.m25-pases) :is(.m25-plano,.m25-luz,.jug){transition:none!important;animation:none!important;transform:none!important}}
