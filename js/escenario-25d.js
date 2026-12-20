@@ -5872,13 +5872,18 @@ function montar(g){
  actualizar();g.before(el);gestion=g;vista=el;
  if(texto){volver.focus({preventScroll:true});if(matchMedia('(max-width:900px)').matches)el.scrollIntoView({block:'nearest'})}
 }
+const pausa=document.getElementById("s-club");
 function revisar(){
- const g=encendido&&root.matches('.on[data-sala25=once]')?root.querySelector('.gestion-editorial'):null;
+ const sede=root.matches('.on[data-sala25=once]')?root:
+   pausa?.matches('.on.m25-parada[data-once25=si]')?pausa:null;
+ const g=encendido&&sede?sede.querySelector('.gestion-editorial'):null;
  if(g===gestion)return;
  vista?.remove();gestion?.classList.remove('cp-abierta');vista=gestion=null;
  if(g)montar(g);
 }
-new MutationObserver(revisar).observe(root,{childList:true,attributes:true,attributeFilter:['data-sala25','class']});
+const cambios=new MutationObserver(revisar);
+if(pausa)cambios.observe(pausa,{childList:true,attributes:true,attributeFilter:['data-once25','class']});
+cambios.observe(root,{childList:true,attributes:true,attributeFilter:['data-sala25','class']});
 revisar();
 })();
 
@@ -6407,9 +6412,19 @@ function posicionesFecha25(j,fila,signal){
      cambiar.textContent=si?tr('Ocultar once','Ocultar time','Hide lineup'):tr('Ajustar el once','Ajustar escalação','Edit lineup')
    }
    abrir(abierto);
-   cambiar.onclick=()=>abrir(club.dataset.once25!=='si');
+   gestion.id='m25-detalles';
+   cambiar.setAttribute('aria-controls','m25-detalles');
+   cambiar.onclick=()=>{
+     const mostrar=club.dataset.once25!=='si';
+     abrir(mostrar);
+     requestAnimationFrame(()=>{
+       if(signal.aborted)return;
+       const destino=mostrar?club.querySelector('.cp-escena')||gestion:titulo;
+       destino.scrollIntoView({block:'start',behavior:reducido.matches?'instant':'smooth'})
+     })
+   };
    signal.addEventListener('abort',()=>{
-     cambiar.remove();sede.remove();club.classList.remove('m25-parada');
+     gestion.removeAttribute('id');cambiar.remove();sede.remove();club.classList.remove('m25-parada');
      if(!club.classList.contains('on'))delete club.dataset.once25
    },{once:true})
  }

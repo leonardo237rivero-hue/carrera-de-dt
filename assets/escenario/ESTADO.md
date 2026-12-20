@@ -464,3 +464,8 @@ Prueba aislada de nueve aperturas de mercado con las mismas cartas, sin cambiar 
 Esta entrega reemplaza los planos de retrato y la tipografía del mercado anterior. Las tres fichas muestran valoración, nombre, puesto, edad y costo. La cancha marca las posiciones del juego y usa una franja para puestos estimados. En celular se ve al abrir «Impacto en el once». Ahí se compara el cambio colectivo. «Fichar» ejecuta la compra directa. «Negociar» corresponde al primer candidato en Primera. Quedan el fondo del teléfono con movimiento, la variedad de timbres y el diálogo breve, sin retratos de dirigentes.
 
 Al publicar, actualizar la caché e incluir assets/escenario/letras/archivo.ttf y assets/escenario/letras/archivo600.ttf. Licencia en assets/escenario/letras/OFL-archivo.txt. Nueve verificadores OK. Pruebas en Chrome con tamaños simulados, pendiente dispositivo físico.
+
+
+## Mitad de temporada · Lista para revisión
+
+«Ajustar el once» reutiliza la cancha, las camisetas y el comparador de la pantalla Plantel, antes y después del mercado. Barra persistente con avance dorado y control separado para ocultar el once. Sin recursos nuevos. Probados cambios completos y continuación en Peñarol, Rampla y PSG juvenil, con y sin movimiento reducido en Chrome. Nueve verificadores OK.
