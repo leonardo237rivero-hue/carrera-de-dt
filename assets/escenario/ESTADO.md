@@ -457,3 +457,10 @@ Pruebas locales en Chrome con Peñarol, Rampla y PSG Sub-19. Oferta y compra, es
 Barlow local en nombres y cifras. En Primera se barajan por separado tres planos iniciales, tres timbres y diálogos en español según la situación real de la negociación. Alternan el agente, el teléfono y el despacho del DT. Se mantiene el mismo retrato del representante. Reutiliza imágenes existentes. Las demás lenguas conservan el texto previo.
 
 Prueba aislada de nueve aperturas de mercado con las mismas cartas, sin cambiar el estado del generador deportivo. No se repite un plano inicial ni una apertura de diálogo hasta usar los tres de su grupo. Un repintado de la misma ronda conserva ambas elecciones. Nueve verificadores OK.
+
+
+## Mercado · Fichas y llamada · Lista para revisión
+
+Esta entrega reemplaza los planos de retrato y la tipografía del mercado anterior. Las tres fichas muestran valoración, nombre, puesto, edad y costo. La cancha marca las posiciones del juego y usa una franja para puestos estimados. En celular se ve al abrir «Impacto en el once». Ahí se compara el cambio colectivo. «Fichar» ejecuta la compra directa. «Negociar» corresponde al primer candidato en Primera. Quedan el fondo del teléfono con movimiento, la variedad de timbres y el diálogo breve, sin retratos de dirigentes.
+
+Al publicar, actualizar la caché e incluir assets/escenario/letras/archivo.ttf y assets/escenario/letras/archivo600.ttf. Licencia en assets/escenario/letras/OFL-archivo.txt. Nueve verificadores OK. Pruebas en Chrome con tamaños simulados, pendiente dispositivo físico.

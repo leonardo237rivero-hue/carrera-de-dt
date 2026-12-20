@@ -6430,7 +6430,7 @@ function posicionesFecha25(j,fila,signal){
    return bolsa.ultimo
  }
  function perfilLinea(){
-   return {plano:sacar('plano',3),tono:sacar('tono',3),timbre:sacar('timbre',3),sede:sacar('sede',2),frases:{}}
+   return {tono:sacar('tono',3),timbre:sacar('timbre',3),frases:{}}
  }
  function vozLinea(c,estado,original,perfil){
    if(tr('es','pt','en')!=='es')return original;
@@ -6442,11 +6442,10 @@ function posicionesFecha25(j,fila,signal){
      return textos[i]
    };
    if(estado==='llama'){
-     const de=c.j.de?' en '+c.j.de:'';
      return [
-       `Por ${quien} piden ${precio}. ¿Qué les contesto?`,
-       `Profe, tengo el precio de ${quien}. ¿Podemos hablar de ${precio}?`,
-       `Acabo de consultar por ${quien}${de}. El pedido es de ${precio}.`
+       `Piden ${precio}. ¿Qué les contesto?`,
+       `Profe, ¿les hacemos una oferta?`,
+       `Me acaban de confirmar el precio. Piden ${precio}.`
      ][perfil.tono]
    }
    if(estado==='firma')return frase('firma',`Cerramos en ${precio}. Ya firmó.`,`Listo, profe. ${quien} es tuyo por ${precio}.`,`Firma confirmada por ${precio}.`)+' · Saldo '+S.presupuesto;
@@ -6461,26 +6460,49 @@ function posicionesFecha25(j,fila,signal){
    return t.urgente?frase('urgente','Quieren resolverlo hoy. ¿Cuánto les ofrezco?','Me pidieron una cifra para cerrar hoy.',`Quieren darle salida a ${quien} hoy. Te escucho.`):
      frase('esperan','Ya me llamaron de otros clubes. Pueden esperar.','Hay más interesados y el club no tiene apuro.',`Ya preguntaron por ${quien}. Están dispuestos a esperar.`)
  }
- function escenaLinea(escena,estado,perfil,t){
-   const indice=estado==='llama'?0:estado==='habla'?(t?.contra?2:1):t?.contra?3:2;
-   const plano=['agente','telefono','tecnico'][(perfil.plano+indice)%3];
-   escena.dataset.plano=plano;
-   const capa=(clase,url)=>{
-     const el=nodo(escena,'i','m25-'+clase);
-     if(url)el.style.backgroundImage='url("'+url+'")';
-     return el
-   };
-   if(plano==='agente'){
-     capa('oficina',arte25(perfil.sede?'despacho-barrio':'despacho-grande'));
-     capa('agente',arte25('dirigente'));capa('mesa',arte25('mesa'))
-   }else if(plano==='telefono'){
-     capa('movil',new URL('assets/v14/llamada.jpg',document.baseURI).href);
-     capa('reflejo')
-   }else{
-     const escenaDT=capa('escucha',arte25('mesa-dt'));
-     escenaDT.style.setProperty('--fila',estado==='firma'?'100%':t?.contra?'50%':'0%');
-     capa('bruma');nodo(escena,'span','m25-rotulo',tr('Tu despacho','Seu escritório','Your office'))
+ // Posiciones que el juego ya asignó al crear la ficha. Ataque a la derecha.
+ function mapaPase(b,j){
+   const ubicacion={POR:[10,39],DFC:[29,39],LTI:[33,12],LTD:[33,66],CAI:[51,10],CAD:[51,68],MCD:[48,39],MC:[60,39],MCO:[79,39],MI:[68,12],MD:[68,66],EXI:[93,12],EXD:[93,66],DC:[104,39]};
+   const puntos=(j.real&&!j.posVerificada?[]:j.pos).map(r=>ubicacion[r]).filter(Boolean);
+   const zona={POR:10,DEF:30,MED:60,ATA:99}[j.g];if(!puntos.length&&!zona)return;
+   const mapa=nodo(b,'span','m25-mapa');mapa.setAttribute('aria-hidden','true');
+   mapa.innerHTML='<svg viewBox="0 0 120 78" fill="none" stroke="currentColor" stroke-width="1"><rect x="2" y="2" width="116" height="74"/><path d="M60 2v74M2 17h17v44H2m116 0h-17V17h17M2 29h6v20H2m116 0h-6V29h6"/><circle cx="60" cy="39" r="10"/>'+
+     (puntos.length?'':'<rect x="'+(zona-8)+'" y="4" width="16" height="70" fill="#ffda8744" stroke="none"/>')+puntos.map(([x,y],i)=>'<circle class="'+(i?'apoyo':'principal')+'" cx="'+x+'" cy="'+y+'" r="'+(i?3.2:4.3)+'"/>').join('')+'</svg>'
+ }
+ function fichaPase(b,c){
+   const j={...c.j};
+   j.pos=posDe(j);
+   b.dataset.estado=c.estado;
+   const nombre=b.querySelector('.nm'),media=b.querySelector('.rt'),puesto=b.querySelector('.pos-s');
+   const origen=b.querySelector('.ps:not(:has(.pos-s))'),efecto=b.querySelector('.imp');
+   const fila=nodo(b,'span','m25-cabeza');
+   const nota=nodo(fila,'span','m25-media');
+   nota.append(media);nodo(nota,'small','',tr('Media','Nota','Rating'));
+   mapaPase(fila,j);
+   const info=nodo(b,'span','m25-info');
+   info.append(nombre);
+   const roles=j.real&&!j.posVerificada?tGrupo(j.g)+' (est.)':j.pos.map(siglaRol).join(' · ');
+   nodo(info,'span','m25-rol',(roles||puesto?.textContent||j.g)+'   /   '+j.ed+' '+tr('años','anos','y/o'));
+   const pie=nodo(b,'span','m25-compra');
+   const aviso=b.querySelector('.sello');
+   const costo=nodo(pie,'span','m25-importe',String(c.costo));
+   costo.prepend(document.createTextNode(tr('Costo ','Custo ','Cost ')));
+   if(!b.disabled){
+     nodo(pie,'strong','',tr('Fichar →','Contratar →','Sign →'));
+     b.title=tr('Fichar a ','Contratar ','Sign ')+j.nom
+   }else if(aviso){
+     nodo(pie,'strong','',c.estado==='mio'?tr('Fichado','Contratado','Signed'):c.estado==='rival'?tr('Lo fichó otro','Foi contratado','Taken'):tr('Faltan ','Faltam ','Short by ')+Math.ceil(c.costo-S.presupuesto))
    }
+   const detalle=nodo(b,'span','m25-informe');
+   if(puesto)nodo(detalle,'span','ps',puesto.textContent);
+   if(origen)detalle.append(origen);
+   if(c.estado==='libre'){
+     const entra=b.querySelector('.entra');
+     if(entra)detalle.append(entra);
+     if(efecto)detalle.append(efecto);
+     if(!b.disabled)nodo(detalle,'span','m25-saldo',tr('Saldo tras el pase ','Saldo após a compra ','Remaining ')+(S.presupuesto-c.costo))
+   }
+   b.replaceChildren(fila,info,pie,detalle)
  }
  function sonidoLinea(signal,perfil){
    let pista,contexto,aire;
@@ -6556,21 +6578,16 @@ function posicionesFecha25(j,fila,signal){
    }
    if(S.division!==3||(!enLinea&&!trato&&estado==='fin'))return;
    const canal=enLinea||nodo(mercado,'div','gd-construccion');
-   mercado.querySelector('.reloj').after(canal);
+
    canal.classList.add('m25-linea');canal.dataset.estado=estado;
    if(cambio)canal.classList.add('m25-cambio');
-   const escena=nodo(canal,'div','m25-escena');escena.setAttribute('aria-hidden','true');
-   escenaLinea(escena,estado,ronda.perfil,trato);
+   lista.after(canal);
    const ficha=nodo(canal,'div','m25-dialogo');
    const estadoVoz=nodo(ficha,'div','m25-estado');
    const ondas=nodo(estadoVoz,'span','m25-ondas');ondas.setAttribute('aria-hidden','true');
    for(let i=0;i<15;i++){const barra=nodo(ondas,'i','');barra.style.setProperty('--i',i);barra.style.height=(3+Math.abs(Math.sin(i*1.83))*13)+'px'}
-   nodo(estadoVoz,'span','',estado==='llama'?tr('Llamada entrante','Ligação recebida','Incoming call'):
-     estado==='habla'?tr('Representante en línea','Agente na linha','Agent on the line'):
-     estado==='firma'?tr('Pase cerrado','Contratação fechada','Deal signed'):
-     estado==='perdido'?tr('Lo fichó el rival','O rival contratou','Signed by your rival'):tr('Fin de la llamada','Fim da ligação','Call ended'));
-   const nombre=canal.querySelector(':scope>b')||nodo(ficha,'b','',c.j.nom);
-   ficha.append(nombre);
+   nodo(estadoVoz,'span','',tr('Representante de ','Agente de ','Agent for ')+apellido(c.j.nom));
+   canal.querySelector(':scope>b')?.remove();
    const mensaje=canal.querySelector(':scope>p')||nodo(ficha,'p','');
    mensaje.setAttribute('role','status');ficha.append(mensaje);
    if(!enLinea)mensaje.textContent=estado==='firma'?tr('Firmó por ','Assinou por ','Signed for ')+c.costo+' · '+tr('Saldo ','Saldo ','Balance ')+S.presupuesto:
@@ -6586,7 +6603,7 @@ function posicionesFecha25(j,fila,signal){
    }
    const acciones=nodo(ficha,'div','m25-responder');
    for(const b of canal.querySelectorAll(':scope>button')){
-     if(!trato)b.textContent=tr('Atender y negociar','Atender e negociar','Answer and negotiate');
+     if(!trato)b.textContent=tr('Negociar','Negociar','Negotiate');
      acciones.append(b)
    }
    if(trato&&!cierre){
@@ -6601,32 +6618,17 @@ function posicionesFecha25(j,fila,signal){
  }
  function fichas(lista,signal){
    mercado.classList.add('m25-pases');
-   ambiente(mercado,'assets/v27/noche-mercado.jpg',signal);
+   ambiente(mercado,'assets/v14/llamada.jpg',signal);
    const titulo=mercado.querySelector('h2');const plantel=mercado.querySelector('.panel-plantel');if(plantel){plantel.open=abierto;plantel.addEventListener('toggle',()=>{abierto=plantel.open},{signal})}
-   const nota=nodo(mercado,'div','m25-plazo',tr('Tocá un nombre para fichar antes que el rival.','Toque para contratar antes do rival.','Tap a name to sign before your rival.'));
-   if(!S.cartas.some(c=>c.estado==='libre'))nota.textContent=tr('Se cerró la ronda.','Fim da rodada.','Round closed.');
-   titulo.after(nota);
    nodo(titulo,'small','',tr('Disponible','Disponível','Available')+'  '+S.presupuesto);
-   lista.querySelectorAll('.jug').forEach((b,i)=>{
-     const c=S.cartas[i];if(!c)return;
-     b.dataset.estado=c.estado;
-     const coste=nodo(b,'span','m25-precio',String(c.costo));
-     nodo(coste,'small','',tr('Costo','Custo','Cost'));
-     const puesto=b.querySelector('.pos-s');
-     if(puesto)puesto.parentElement.lastChild.textContent=' · '+c.j.ed+' '+tr('años','anos','y/o');
-     const equipo=c.j.de&&S.temp?.equipos?.find(e=>e.club.n===c.j.de)?.club;
-     if(equipo){
-       const origen=b.querySelector('.ps:not(:has(.pos-s))');
-       if(origen)origen.insertAdjacentHTML('afterbegin',escudo(equipo,16))
-     }
-     if(!b.disabled){
-       nodo(b,'span','m25-saldo',tr('Te quedan ','Saldo ','Remaining ')+(S.presupuesto-c.costo));
-       if(!b.querySelector('.entra')){b.querySelector('.imp>span')?.remove();nodo(b,'div','entra',tr('Relevo · no entra al once','Reserva · fora do onze','Backup · outside the XI'))}
-     }
-     if(!b.disabled)b.title=tr('Fichar a ','Contratar ','Sign ')+c.j.nom;
-   });
+   lista.querySelectorAll('.jug').forEach((b,i)=>{if(S.cartas[i])fichaPase(b,S.cartas[i])});
+   const ampliar=mercado.querySelector('[onclick^="ampliarMercado"]');
+   if(ampliar){
+     const rotulo=()=>{ampliar.textContent=lista.classList.contains('ampliadas')?tr('Ocultar detalle','Ocultar detalhes','Hide details'):tr('Impacto en el once','Impacto no time','Impact on XI')};
+     rotulo();ampliar.addEventListener('click',rotulo,{signal})
+   }
    llamada(lista);
-   signal.addEventListener('abort',()=>{mercado.classList.remove('m25-pases');nota.remove()},{once:true})
+   signal.addEventListener('abort',()=>{mercado.classList.remove('m25-pases')},{once:true})
  }
  function revisar(){
    const root=encendido&&typeof S!=='undefined'&&S?.club&&!S.esSeleccion&&(club.matches('.on')&&club.querySelector('[onclick="seguirSegunda()"]')?club:mercado.matches('.on')?mercado:null);
