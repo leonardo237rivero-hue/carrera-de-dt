@@ -483,3 +483,11 @@ Para integración, actualizar versión de caché. Sin recursos nuevos. Revisar c
 La conferencia abre con la marca del medio del país y presenta el titular según la intención confirmada. F90 usa panelista ficticio y preguntas de presentación variables. El dictado depende del reconocimiento del navegador. Prueba en Chrome con Boca por escrito y con frases rápidas, sin prueba de micrófono. En la ficha final de creación se permite elegir o quitar una foto local para la ficha y la conferencia durante la sesión, sin identificación ni envío de la foto y sin guardarla en la carrera.
 
 La tensión del árbitro conserva el guion del motor. Se reutilizan los fondos de árbitro y prensa y se reconstruye la posición adelantada. En el partido en vivo, «Ver fichas» reconstruye la última llegada o gol con la zona y la formación de cada equipo. No hay seguimiento continuo. Probado Peñarol y Nacional con 22 fichas. Usar el selector de pruebas con Boca Juniors, Primera, Conferencia. Nueve verificadores OK. Actualizar versión al integrar. Sin recursos nuevos para precargar.
+
+## Estudio y partido · Lista para revisión
+
+F90 con apertura, cruce de panelistas ficticios, pregunta, respuesta y titular. El movimiento de televisión se hace por montaje y encuadres sobre cuatro ilustraciones, sin labios animados. Probado con Boca en modo escrito y rápido. Falta probar micrófono en equipo físico.
+
+El banco usa las camisetas del plantel y actualiza los bloques y las llegadas según el once y la zona del evento. Es una recreación. Se retiró la radio visual. Probado Peñarol contra Nacional con 22 camisetas. En Sonido se pueden cargar hasta cuatro archivos por club local durante la sesión (90 segundos y 8 MB por archivo), o abrir la búsqueda de su tribuna en YouTube. Esa búsqueda es externa. No se incorporaron grabaciones nuevas. Prueba de carga con el ambiente genérico existente. Controles comprobados en 1024×768, 768×1024, 390×844 y 844×390 simulados. Nueve verificadores OK.
+
+Claude, sumar assets/escenario/panel-debate.webp al precaché y actualizar la versión al integrar. Sin cambios de simulación ni de guardado.
