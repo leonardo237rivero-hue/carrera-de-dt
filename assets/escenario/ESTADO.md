@@ -509,3 +509,9 @@ Jornada de liga con cinco puestos provisionales alrededor del club, diferencia d
 Chrome en tamaños simulados 1024×768, 768×1024, 390×844 y 844×390. Probados 2/3 y 3/3, panel de cuaderno, cambios de marcador, aviso automático simulado y entrar y salir de pantalla completa en escritorio. Nueve verificadores OK. Pruebas locales con progreso precargado en revision/tercer-acierto.html y revision/liga-cuaderno.html. Sin recursos nuevos para el caché en esta tanda.
 
 Siguiente ronda de feedback pendiente. Evaluación en vivo de entrevista, presentación y arenga, charla de plantel completo, acceso fuera de puesto con alerta (requiere ajuste de edicion.js), ritmo de jornadas y balance inicial, portada con pelota, despachos y estadios restantes, cantos auténticos y validación en tablet conectada a TV. Para ritmo, coordinar MS_MIN y correrVivo con Claude. El modo representante queda como idea posterior.
+
+## Calendario y cuaderno gráfico · Lista para revisión
+
+El estadio vuelve al ancho completo. La tabla empieza cerrada y al pedirla ocupa una franja bajo el calendario. La tira sigue la jornada con hasta siete cruces y solo revela resultados previos. En celular se desplaza. El cuaderno muestra un ejemplo táctico por principio utilizando la pizarra del banco. Repetición manual y diagrama fijo con movimiento reducido. Son ejemplos didácticos, no un historial de jugadas personales.
+
+Chrome simulado 1024×768 y 390×844. Probados los 26 esquemas, paso automático de fecha 1 a 2, salto de prueba a fecha 6 y despliegue de tabla. Nueve verificadores OK. Demo local revision/liga-cuaderno.html con progreso de ejemplo y hasta cuatro fechas. Sin recursos nuevos. Actualizar versión al integrar.

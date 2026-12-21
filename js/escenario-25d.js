@@ -6625,7 +6625,8 @@ function balanceo25(signal,ver){
    if([...fila.querySelectorAll('.tk-eq')].some((e,i)=>e.textContent.trim()!==[p.A.club.n,p.B.club.n][i]))return;
    const vida=new AbortController();
    actual={vida,fila};
-   posicionesFecha25(j,fila,vida.signal);
+   const agenda=calendario25(S.temp,j,fila,vida.signal);
+   posicionesFecha25(j,fila,vida.signal,agenda);
    if(j.sit?.auto){
      const sit=SITUACIONES.find(s=>s.id===j.sit.id);
      if(sit&&PRINCIPIOS[sit.p]){
@@ -6750,7 +6751,7 @@ function balanceo25(signal,ver){
 })();
 // La simulación ya sumó la fecha completa. En una copia, sustituir cada
 // resultado final por el marcador que el jugador puede ver en este instante.
-function posicionesFecha25(j,fila,signal){
+function posicionesFecha25(j,fila,signal,agenda){
  if(j.t!=='liga'||typeof ordenTabla!=='function')return;
  const TT=S.temp,campo=TT.ac?(j.k<TT.nFechas/2?'tabA':'tabC'):'tab';
  const rivales=j.res.find(p=>p.yo),equipos=[rivales.A,rivales.B];
@@ -6763,10 +6764,8 @@ function posicionesFecha25(j,fila,signal){
  const yo=TT.equipos.findIndex(e=>e.yo||e.club.n===S.club.n);
  const tituloTabla=tr('Tabla en vivo','Tabela ao vivo','Live table');
  cab.textContent=tituloTabla;
- tabla.append(cab,lista);fila.append(tabla);
- const ancho=matchMedia('(min-width:920px)');
- const abrir=()=>{tabla.open=ancho.matches};abrir();
- ancho.addEventListener('change',abrir,{signal});
+ tabla.append(cab,lista);(agenda||fila).append(tabla);
+ tabla.addEventListener('keydown',e=>{if(e.key==='Escape'){tabla.open=false;cab.focus()}});
  const anotados=new Map();
  const poner=(p,t)=>{const el=document.createElement('span');el.textContent=t;p.append(el);return el};
  const observar=new MutationObserver(actualizar);
@@ -6929,7 +6928,7 @@ async function tribunaLocal25(id,tam){
      texto(s,'b',tr(...PRINCIPIOS[id].n));
      const pasos=texto(s,'span',n+'/'+DOMINIO,'lib25-n');
      for(let i=0;i<DOMINIO;i++)texto(pasos,'i','',n>i?'hecho':'');
-     texto(f,'p',tr(...PRINCIPIOS[id].d));
+     if(!laminaLib25(f,id,texto))texto(f,'p',tr(...PRINCIPIOS[id].d));
      texto(f,'small',n===DOMINIO?tr('El equipo ya decide solo.','O time já decide sozinho.','Your team decides automatically.'):tr('Veces que apareció','Vezes que apareceu','Times encountered')+' · '+cu[id].v)
    });
    function ver(i){
@@ -6937,7 +6936,8 @@ async function tribunaLocal25(id,tam){
      const grupo=filtros[i][1];
      vacio.hidden=!!grupo.length;
      vacio.textContent=i?tr('Todavía no hay automatismos.','Ainda sem automatismos.','Nothing mastered yet.'):tr('Acá vas a ver las jugadas que estés entrenando.','Aqui você verá as jogadas em treino.','Plays in training will appear here.');
-     lista.replaceChildren(vacio,...grupo.map(p=>p.el));lista.scrollTop=0
+     lista.replaceChildren(vacio,...grupo.map(p=>p.el));lista.scrollTop=0;
+     const primero=grupo[0]?.el.querySelector("details");if(primero){primero.open=false;primero.open=true}
    }
    ver(!filtros[0][1].length&&activos.length?1:0);
    botones.find(b=>b.getAttribute('aria-pressed')==='true').focus({preventScroll:true});
@@ -6951,6 +6951,109 @@ async function tribunaLocal25(id,tam){
  }
  new MutationObserver(revisar).observe(document.body,{childList:true})
 })();
+
+
+// Una jugada de ejemplo por principio, sin sorteos ni consultas a la próxima situación.
+function ejemploLib25(id){
+ const fijo=SITUACIONES.find(s=>s.p===id);
+ if(fijo){
+   const opciones=typeof fijo.ops==='function'?fijo.ops({yo:{m:{ofe:'posicional'}}}):fijo.ops;
+   return [fijo,opciones.find(o=>o.L===1)]
+ }
+ const fuentes=[
+   [SOLUCIONES_SALIDA,()=>({...fichasSalida({cb:2,n:2,hombre:true}),pel:[50,5]})],
+   [SOLUCIONES_DEFENSA,()=>fichasDefensa({linea:4,por:'banda'})],
+   [SOLUCIONES_PROGRESION,()=>({...fichasProgresion(),el:rivalProgresion({medios:4})})],
+   [SOLUCIONES_FINALIZACION,()=>fichasFinalizacion({fuera:true})],
+   [SOLUCIONES_RECUPERAR,()=>fichasTransicion({fam:'rec'})],
+   [SOLUCIONES_PERDER,()=>fichasTransicion({fam:'per'})],
+   [SOLUCIONES_PARADA,()=>fichasParada({favor:id==='parada',caso:CASOS_PARADA.findIndex(c=>c[5]===(id==='parada'?'favor':'contra'))})]
+ ];
+ for(const [cat,armar] of fuentes){
+   const o=cat.find(op=>op.p===id);
+   if(!o)continue;
+   const s=armar(),mv={};
+   for(const [rol,punto] of Object.entries(o.mv||{})){
+     const n=s.roles?s.roles.findIndex(r=>r[0]===rol):Number(rol);
+     if(s.mi[n])mv[n]=punto
+   }
+   return [s,{...o,mv}]
+ }
+}
+function laminaLib25(f,id,texto){
+ const ejemplo=ejemploLib25(id);
+ if(!ejemplo?.[1])return;
+ const [sit,op]=ejemplo;
+ const caja=texto(f,'div','','lib25-jugada');
+ const lienzo=texto(caja,'canvas','','lib25-pizarra');
+ lienzo.setAttribute('aria-label',tr(...op.t));
+ const copy=texto(caja,'div','','lib25-explica');
+ texto(copy,'strong',tr(...op.t));
+ texto(copy,'p',tr(...PRINCIPIOS[id].d));
+ const plano=planoBanco25(lienzo,{sit},caja,[op]);
+ const recorrido=(op.b||[]).map((p,i)=>({p:plano.pos(p),desde:.36+i*.55}));
+ let frame=0;
+ const repetir=texto(copy,'button',tr('↻ Repetir jugada','↻ Repetir jogada','↻ Replay'));
+ repetir.type='button';repetir.hidden=reducido.matches;
+ function reproducir(){
+   cancelAnimationFrame(frame);
+   const inicio=performance.now();
+   function pintar(ms){
+     if(!f.open||!f.isConnected||!lienzo.clientWidth||document.hidden)return;
+     const t=(ms-inicio)/1400;
+     const ejecutar=!reducido.matches;
+     plano.pintar({indice:0,ejecutar,recorrido,t});
+     if(ejecutar&&t<Math.max(1,.4+recorrido.length*.55))frame=requestAnimationFrame(pintar)
+   }
+   frame=requestAnimationFrame(pintar)
+ }
+ repetir.onclick=reproducir;
+ f.addEventListener('toggle',()=>{
+   if(!f.open){cancelAnimationFrame(frame);return}
+   const lista=f.closest('.v16-lista');
+   lista.querySelectorAll('details[open]').forEach(o=>{if(o!==f)o.open=false});
+   lista.scrollTop+=f.getBoundingClientRect().top-lista.getBoundingClientRect().top;
+   reproducir()
+ });
+ return true
+}
+function calendario25(TT,actual,fila,signal){
+ const raiz=fila.closest('#s-temporada'),reloj=raiz?.querySelector('.tk-reloj');
+ if(!reloj)return;
+ const calendario=document.createElement('div');calendario.className='j25-agenda';
+ const tira=document.createElement('ol');tira.setAttribute('aria-label',tr('Calendario','Calendário','Schedule'));calendario.append(tira);
+ const indice=TT.jornadas.indexOf(actual);
+ const yo=TT.equipos.findIndex(e=>e.yo);
+ const desde=Math.max(0,Math.min(indice-3,TT.jornadas.length-7));
+ let hoy;
+ TT.jornadas.slice(desde,desde+7).forEach((j,k)=>{
+   const ahora=j===actual,antes=desde+k<indice,liga=j.t==='liga';
+   const item=document.createElement('li');tira.append(item);
+   const p=j.partidos?.find(x=>x.a===yo||x.b===yo);
+   const jugado=antes&&j.res?.find(x=>x.yo);
+   const cruza=ahora&&j.res?.find(x=>x.yo);
+   const rival=p?TT.equipos[p.a===yo?p.b:p.a]?.club:((jugado||cruza)?.A?.yo?(jugado||cruza).B.club:(jugado||cruza)?.A?.club);
+   const fecha=liga?tr('Fecha ','Rodada ','Matchday ')+(j.k+1):tr('Copa','Copa','Cup');
+   const rot=document.createElement('small');rot.textContent=fecha;item.append(rot);
+   const linea=document.createElement('span');item.append(linea);
+   if(rival){linea.innerHTML=escudo(rival,19);item.className='j25-con-rival'}
+   const nombre=document.createElement('b');
+   nombre.textContent=rival?.n||(!liga?tr('Por definir','A definir','TBD'):tr('Libre','Folga','Bye'));
+   if(antes&&!jugado&&!liga)nombre.textContent='—';
+   if(jugado){
+     const a=jugado.A.yo?jugado.ga:jugado.gb,b=jugado.A.yo?jugado.gb:jugado.ga;
+     nombre.textContent=a+'–'+b;item.dataset.res=a>b?'g':a<b?'p':'e'
+   }
+   linea.append(nombre);item.title=fecha+' · '+(rival?.n||nombre.textContent)+(jugado?' · '+nombre.textContent:'');
+   item.setAttribute('aria-label',item.title);
+   if(ahora){hoy=item;item.setAttribute('aria-current','step')}
+ });
+ reloj.before(calendario);
+ const centrar=()=>{if(hoy)tira.scrollLeft=hoy.offsetLeft-(tira.clientWidth-hoy.offsetWidth)/2};
+ const resize=new ResizeObserver(centrar);resize.observe(tira);
+ signal.addEventListener('abort',()=>{resize.disconnect();calendario.remove()},{once:true});
+ return calendario
+}
 
 // La respuesta de v28 vuelve a crear los hijos del diálogo. Los botones
 // originales conservan la decisión y el efecto. Aquí sólo cambia el encuadre.
