@@ -499,3 +499,13 @@ Nueva interpretación del Campeón del Siglo para Peñarol local en Primera. Tri
 El vivo 2.5D usa el botón existente de pausa para la entrada al comienzo, con opción de saltar y omisión por movimiento reducido. Marcador compacto, pizarra a pedido y trayectoria ilustrativa hasta la zona del evento. Sin modificar la simulación. Resto de las sedes con su arte anterior. F90 sin cambios.
 
 Probados pausa, gol simulado, salto, movimiento reducido, cierre por Escape y cinco tamaños simulados. Nueve verificadores OK. Integración pendiente de versión y precaché de assets/escenario/grande/cataldi.webp y assets/escenario/chica/cataldi.webp. Prueba local en revision/clasico.html.
+
+## Aprendizaje, liga y pantalla completa · Lista para revisión
+
+Cada acierto muestra el avance del principio, la ejecución y el multiplicador de fuerza por separado. El tercero tiene refuerzo de tiza y golpe. El cuaderno separa práctica y automatismos, con explicaciones desplegables. Al recibir jor.sit.auto se muestra el principio y su efecto real. Sin cambios de decisiones, probabilidades ni guardado.
+
+Jornada de liga con cinco puestos provisionales alrededor del club, diferencia de gol y puntos. Apertura/Clausura según la rueda. Se abre a la derecha desde 920 px y se pliega en pantallas angostas. El banco y la jornada comparten la Cataldi de Primera. Ajustes añade pantalla completa cuando el navegador lo permite. La duplicación de TV depende del dispositivo.
+
+Chrome en tamaños simulados 1024×768, 768×1024, 390×844 y 844×390. Probados 2/3 y 3/3, panel de cuaderno, cambios de marcador, aviso automático simulado y entrar y salir de pantalla completa en escritorio. Nueve verificadores OK. Pruebas locales con progreso precargado en revision/tercer-acierto.html y revision/liga-cuaderno.html. Sin recursos nuevos para el caché en esta tanda.
+
+Siguiente ronda de feedback pendiente. Evaluación en vivo de entrevista, presentación y arenga, charla de plantel completo, acceso fuera de puesto con alerta (requiere ajuste de edicion.js), ritmo de jornadas y balance inicial, portada con pelota, despachos y estadios restantes, cantos auténticos y validación en tablet conectada a TV. Para ritmo, coordinar MS_MIN y correrVivo con Claude. El modo representante queda como idea posterior.

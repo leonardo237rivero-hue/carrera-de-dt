@@ -41,6 +41,29 @@ function ajustes(){
  rotulo();panel.querySelector('#noche-audio')?.before(b);
  if(!b.parentElement)panel.append(b);
  b.after(permiso);
+ const raiz=document.documentElement;
+ const ampliar=raiz.requestFullscreen||raiz.webkitRequestFullscreen;
+ const salir=document.exitFullscreen||document.webkitExitFullscreen;
+ if(!ampliar||!salir||document.fullscreenEnabled===false)return;
+ const tv=document.createElement('button'),aviso=document.createElement('small');
+ tv.id='e25-tv';tv.type='button';tv.style.cssText=b.style.cssText;tv.style.marginTop='0';
+ const activo=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+ function mostrarTV(){
+   tv.textContent=activo()?tr('Salir de pantalla completa','Sair da tela cheia','Exit fullscreen'):tr('Pantalla completa','Tela cheia','Fullscreen');
+   const icono=document.createElement('span');icono.setAttribute('aria-hidden','true');icono.style.color='#efce83';
+   icono.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="'+(activo()?'M9 2v7H2M15 2v7h7M9 22v-7H2M15 22v-7h7':'M9 3H3v6M15 3h6v6M9 21H3v-6M15 21h6v-6')+'"/></svg>';
+   tv.append(icono)
+ }
+ tv.actualizar=mostrarTV;mostrarTV();aviso.setAttribute('role','status');
+ tv.onclick=async()=>{
+   aviso.textContent='';
+   try{await (activo()?salir.call(document):ampliar.call(raiz));mostrarTV()}
+   catch{aviso.textContent=tr('Pantalla completa no disponible en este navegador.','Tela cheia indisponível neste navegador.','Fullscreen unavailable in this browser.')}
+ };
+ permiso.after(tv,aviso);
+}
+for(const evento of ['fullscreenchange','webkitfullscreenchange']){
+ document.addEventListener(evento,()=>document.getElementById('e25-tv')?.actualizar?.())
 }
 async function pedirSensor(){
  if(!encendido||reducido.matches||!window.DeviceOrientationEvent)return;
@@ -4655,14 +4678,14 @@ function gradaBanco25(canvas,arte,signal,id,local){
    g.fillStyle='#0b1113';g.fillRect(0,0,W,H);
    const z=altura/900*(1.12+.024*enfasis);
    g.save();g.translate(W*(vertical?.53:.312)+x*10+pulso*1.8,-.022*altura+y*5);g.scale(z,z);g.translate(-966,0);
-   g.drawImage(arte.pasto,0,0,1600,900);popular.dibujar(g,estado,t,.85,seg);
-   if(id.carbonero){
+   g.drawImage(arte.pasto,0,0,1600,900);if(!arte.cataldi)popular.dibujar(g,estado,t,.85,seg);
+   if(id.carbonero&&!arte.cataldi){
      const luz=g.createRadialGradient(960,76,0,960,76,185);
      luz.addColorStop(0,'#ffbe55a0');luz.addColorStop(1,'#eba94b00');g.fillStyle=luz;g.fillRect(770,-100,385,385);
    }
    g.restore();
    const bh=altura*(id.base?.58:.78),bw=bh*16/9;
-   g.drawImage(arte.banco,-bw*.23+x*18,altura-bh+7+y*7,bw,bh);
+   if(!arte.cataldi)g.drawImage(arte.banco,-bw*.23+x*18,altura-bh+7+y*7,bw,bh);
    g.fillStyle=id.base?'rgba(27,27,21,.11)':'rgba(3,9,14,.20)';g.fillRect(0,0,W,altura);
    const dt=solo||fase==='ejecucion'||fase==='resultado',d=dt?seg:t;
    const h1=vertical?min(W*.52,altura*.9):min(W*.422,altura*.72);
@@ -4723,7 +4746,9 @@ function gradaBanco25(canvas,arte,signal,id,local){
      const im=new Image();im.decoding='async';im.src=arte25(k,tam);await im.decode();arte[k===auxiliar?'ayudante':k]=im
    })]);
    if(!vigente(r,x)||x.res||omitida===r)return;
-   arte.pasto=componerBanda25(id,fondo,arte.pasto);
+   arte.cataldi=await tribunaLocal25(id,tam);
+   if(!vigente(r,x)||x.res||omitida===r)return;
+   arte.pasto=arte.cataldi||componerBanda25(id,fondo,arte.pasto);
    arte.ayudante=indumentariaBanco25(arte.ayudante,propio);
    const vida=new AbortController(),{signal}=vida;
    const al=(el,evento,fn)=>el.addEventListener(evento,fn,{signal});
@@ -4855,11 +4880,18 @@ function gradaBanco25(canvas,arte,signal,id,local){
        rayas.setAttribute('aria-hidden','true');
        for(let i=0;i<DOMINIO;i++)crear(rayas,'i',i<aciertos?'llena':'');
        root.classList.toggle('bd-suma',buena);
-       if(buena)sonido(domina?'golpe':'tiza');
-       const lectura=R.lectura===1?tr('Buena lectura','Boa leitura','Right read'):R.lectura===.5?tr('Lectura a medias','Leitura parcial','Partial read'):tr('Mala lectura','Má leitura','Wrong read');
+       if(buena){
+         sonido('tiza');
+         if(domina){
+           root.classList.add('bd-dominio');
+           const golpe=setTimeout(()=>{if(!signal.aborted&&root.isConnected)sonido('golpe')},480);
+           signal.addEventListener('abort',()=>clearTimeout(golpe),{once:true})
+         }
+       }
+       const lectura=R.lectura===1?tr('Lectura +1','Leitura +1','Read +1'):R.lectura===.5?tr('Lectura a medias','Leitura parcial','Partial read'):tr('Mala lectura','Má leitura','Wrong read');
        const lec=crear(resultado,'span',R.lectura===1?'acierto':R.lectura===0?'error':'mitad',lectura);
        icono(lec,'M9 20v-4a8 8 0 1 1 11-7l2 4h-3v5h-5v3M7 10q-1-3 2-3 1-3 4-1 3-1 3 2 2 3-1 4H9q-3 0-2-2M12 7v4');
-       const sale=crear(resultado,'span',R.sale?'acierto':'error',R.sale?tr('Salió','Saiu','Executed'):tr('No salió','Não saiu','Failed'));
+       const sale=crear(resultado,'span',R.sale?'acierto':'error',R.sale?tr('Salió','Saiu','Executed'):tr('Falló la ejecución','Falhou a execução','Execution failed'));
        icono(sale,'M3 5h6l2 5 5 3 5 1 1 4H2ZM6 18v2m5-2v2m7-2v2M10 11l-2 2m5-1-2 2');
        decidir.hidden=false;decidir.textContent=tr('Seguir','Seguir','Continue');
        ayuda.hidden=false;ayuda.lastChild.textContent=tr('Repasar','Rever','Review');
@@ -4867,6 +4899,10 @@ function gradaBanco25(canvas,arte,signal,id,local){
        const efecto=tr('Fuerza este partido','Força nesta partida','Match strength')+' '+(fuerza>0?'+':'')+fuerza+'%';
        aviso.setAttribute('role','status');
        aviso.textContent=efecto;
+       if(!domina){
+         const falta=DOMINIO-aciertos;
+         crear(aviso,'strong','',falta===1?tr('Un acierto para automatizar','Um acerto para automatizar','One more to master'):tr('Faltan '+falta+' aciertos','Faltam '+falta+' acertos',falta+' more to master'))
+       }
        if(domina)crear(aviso,'strong','',tr('La próxima la resuelven solos','Na próxima resolvem sozinhos','Next time they handle it'));
        refrescar=true;decidir.focus({preventScroll:true})
      }
@@ -6589,7 +6625,23 @@ function balanceo25(signal,ver){
    if([...fila.querySelectorAll('.tk-eq')].some((e,i)=>e.textContent.trim()!==[p.A.club.n,p.B.club.n][i]))return;
    const vida=new AbortController();
    actual={vida,fila};
-   posicionesFecha25(j,fila,vida.signal);montar(fila,sedeBanda25(p.A.club,p.B.club,j.neutral||p.neutral),vida.signal).catch(e=>{vida.abort();console.warn('Jornada 2.5D',e)})
+   posicionesFecha25(j,fila,vida.signal);
+   if(j.sit?.auto){
+     const sit=SITUACIONES.find(s=>s.id===j.sit.id);
+     if(sit&&PRINCIPIOS[sit.p]){
+       const logro=crear(fila,'div','j25-auto');logro.setAttribute('role','status');
+       const bono=Math.round((j.sit.mult-1)*100);
+       crear(logro,'small','',tr('Resuelto solo · Fuerza','Resolvido sozinho · Força','Automatic · Strength')+' +'+bono+'%');
+       crear(logro,'span','',tr(...PRINCIPIOS[sit.p].n));
+       const aviso=sonidoTiza25(vida.signal,false);
+       aviso('golpe');
+       const segundo=setTimeout(()=>aviso('golpe'),310);
+       const ocultar=()=>logro.remove();
+       const timer=setTimeout(ocultar,4400);
+       vida.signal.addEventListener('abort',()=>{clearTimeout(segundo);clearTimeout(timer);ocultar()},{once:true})
+     }
+   }
+   montar(fila,sedeBanda25(p.A.club,p.B.club,j.neutral||p.neutral),vida.signal).catch(e=>{vida.abort();console.warn('Jornada 2.5D',e)})
  }
  async function montar(fila,id,signal){
    const tam=tamano25(),arte={};
@@ -6598,7 +6650,9 @@ function balanceo25(signal,ver){
      const img=new Image();img.src=arte25(k,tam);await img.decode();arte[k]=img
    })]);
    if(signal.aborted||!fila.isConnected)return;
-   const fondo=componerBanda25(id,arte.fondo,arte.pasto),popular=crearPopular(id);
+   const cataldi=await tribunaLocal25(id,tam);
+   if(signal.aborted||!fila.isConnected)return;
+   const fondo=cataldi||componerBanda25(id,arte.fondo,arte.pasto),popular=crearPopular(id);
    const palco=document.createElement('div');palco.className='j25-palco';
    const lienzo=crear(palco,'canvas','j25-vista');lienzo.setAttribute('aria-hidden','true');
    crear(palco,'span','j25-sede',id.lugar);
@@ -6649,12 +6703,14 @@ function balanceo25(signal,ver){
      const impulso=reaccion?Math.sin(Math.PI*edad/3.4):0;
      const z=Math.max(w/1500,h/650)*(1.04+.035*impulso+(fijo?0:.012*Math.sin(t*.85)));
      g.setTransform(r,0,0,r,0,0);
-     g.save();g.translate(w*.5+8*x,h*.54+4*y);g.scale(z,z);g.translate(-800,-350);
+     g.save();g.translate(w*.5+8*x,h*.54+4*y);g.scale(z,z);g.translate(-800,cataldi?-436:-350);
      g.drawImage(fondo,0,0,1600,900);
      g.translate(x*17+(fijo?0:4*Math.sin(.38*t)),0);
      g.save();
      g.globalAlpha=reaccion?.94:.81;
-     popular.dibujar(g,estado,fijo?3:t*.46,.72,reaccion?edad*.59:t*.46);
+     if(cataldi){
+       g.globalAlpha=reaccion?(local?.28:.38):.06+.026*Math.sin(t*2);g.fillStyle=reaccion&&!local?"#03080d":"#f2ab46";g.fillRect(0,0,1600,900)
+     }else popular.dibujar(g,estado,fijo?3:t*.46,.72,reaccion?edad*.59:t*.46);
      g.restore();
      const niebla=g.createLinearGradient(0,110,0,465);
      niebla.addColorStop(0,'rgba(181,198,202,.12)');
@@ -6663,7 +6719,7 @@ function balanceo25(signal,ver){
      g.fillStyle=niebla;g.fillRect(-80,110,1760,355);
      g.restore();
      const alto=h*1.25,ancho=alto*16/9;
-     g.drawImage(arte.banco,-ancho*.29+x*36,h-alto*.81+y*11,ancho,alto);
+     if(!cataldi)g.drawImage(arte.banco,-ancho*.29+x*36,h-alto*.81+y*11,ancho,alto);
      if(!fijo&&arte.lluvia){
        const i=Math.floor(t*12)%8,a=arte.lluvia.width/4,b=arte.lluvia.height/2;
        g.globalAlpha=.32;g.drawImage(arte.lluvia,i%4*a,Math.floor(i/4)*b,a,b,-22+x*19,-6,w+44,h+12);g.globalAlpha=1
@@ -6702,6 +6758,17 @@ function posicionesFecha25(j,fila,signal){
  const celdas=j.res.map((p,i)=>document.getElementById('tkm-'+i));
  if(celdas.some(n=>!n)||nombres.length!==2)return;
  const puntos=(a,b)=>a>b?3:a===b?1:0;
+ const tabla=document.createElement('details');tabla.className='j25-tabla';
+ const cab=document.createElement('summary'),lista=document.createElement('div');
+ const yo=TT.equipos.findIndex(e=>e.yo||e.club.n===S.club.n);
+ const tituloTabla=tr('Tabla en vivo','Tabela ao vivo','Live table');
+ cab.textContent=tituloTabla;
+ tabla.append(cab,lista);fila.append(tabla);
+ const ancho=matchMedia('(min-width:920px)');
+ const abrir=()=>{tabla.open=ancho.matches};abrir();
+ ancho.addEventListener('change',abrir,{signal});
+ const anotados=new Map();
+ const poner=(p,t)=>{const el=document.createElement('span');el.textContent=t;p.append(el);return el};
  const observar=new MutationObserver(actualizar);
  function actualizar(){
    const copia=TT.equipos.map(e=>({[campo]:{...e[campo]}}));
@@ -6715,6 +6782,23 @@ function posicionesFecha25(j,fila,signal){
      ajustar(p.A,p.ga,p.gb,a,b);ajustar(p.B,p.gb,p.ga,b,a)
    });
    const orden=ordenTabla(copia,campo);
+   const lugar=orden.findIndex(o=>o.i===yo);
+   const desde=Math.max(0,Math.min(lugar-2,orden.length-5));
+   const grupo=document.createDocumentFragment();
+   const h=document.createElement('div');h.className='j25-col';
+   poner(h,'#');poner(h,tr('Club','Clube','Club'));poner(h,'DG');poner(h,tr('Pts','Pts','Pts'));grupo.append(h);
+   for(const [k,{e,i}] of orden.entries()){
+     if(k>=desde&&k<desde+5){
+       const r=document.createElement('div'),d=e[campo],dif=d.gf-d.gc;
+       if(yo===i)r.className='j25-mio';
+       const anterior=anotados.get(i);
+       if(anterior!=null&&anterior!==k)r.dataset.cambio=anterior>k?'sube':'baja';
+       poner(r,k+1);poner(r,TT.equipos[i].club.n);poner(r,(dif>0?'+':'')+dif);poner(r,d.pts);
+       grupo.append(r)
+     }
+     anotados.set(i,k)
+   }
+   lista.replaceChildren(grupo);
    nombres.forEach((n,i)=>{
      const puesto=orden.findIndex(r=>TT.equipos[r.i]===equipos[i])+1;
      if(!puesto)return;
@@ -6726,7 +6810,7 @@ function posicionesFecha25(j,fila,signal){
  actualizar();
  celdas.forEach(n=>observar.observe(n,{childList:true,characterData:true,subtree:true}));
  signal.addEventListener('abort',()=>{
-   observar.disconnect();
+   observar.disconnect();tabla.remove();
    nombres.forEach(n=>{delete n.dataset.puesto;n.removeAttribute('title');n.removeAttribute('aria-label')})
  },{once:true})
 }
@@ -6800,6 +6884,72 @@ function posicionesFecha25(j,fila,signal){
  const observador=new MutationObserver(conectar);
  for(const raiz of raices)observador.observe(raiz,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
  reducido.addEventListener('change',conectar);conectar()
+})();
+
+async function tribunaLocal25(id,tam){
+ if(!id.carbonero)return null;
+ const img=new Image();img.src=arte25('cataldi',tam);
+ try{await img.decode();return img}catch{return null}
+}
+
+// La libreta lee el progreso de la carrera. No almacena ni simula aciertos.
+(function libreta25(){
+ let volver;
+ function revisar(){
+   const d=document.getElementById('v16-cuaderno');
+   if(!d&&volver){volver.focus({preventScroll:true});volver=null}
+   if(!encendido||!d||d.classList.contains('lib25'))return;
+   const lista=d.querySelector('.v16-lista'),btn=d.querySelector('.acciones button');
+   if(!lista||!btn||typeof PRINCIPIOS==='undefined')return;
+   const ids=Object.keys(PRINCIPIOS),cu=S.cuaderno||{};
+   if(ids.length!==lista.children.length)return;
+   volver=document.activeElement;
+   const texto=(p,tag,txt,cl='')=>{const el=document.createElement(tag);el.textContent=txt;el.className=cl;p.append(el);return el};
+   d.classList.add('lib25');
+   const h=d.querySelector('h2');h.textContent=tr('Lo que aprendió tu equipo','O que seu time aprendeu','What your team learned');
+   d.querySelector('[role=dialog]').setAttribute('aria-label',h.textContent);
+   const nav=document.createElement('div');nav.className='lib25-filtros';lista.before(nav);
+   const progresos=ids.map((id,i)=>({el:lista.children[i],id,n:Math.min(DOMINIO,cu[id]?.a||0),v:!!cu[id]}));
+   const activos=progresos.filter(p=>p.v).sort((a,b)=>b.n-a.n);
+   const filtros=[
+     [tr('En práctica','Em treino','In training'),activos.filter(p=>p.n<DOMINIO)],
+     [tr('Automatismos','Automatismos','Mastered'),activos.filter(p=>p.n===DOMINIO)]
+   ];
+   const falta=ids.length-activos.length;
+   const nota=d.querySelector('.v14-nota');
+   nota.textContent=tr('Tres lecturas correctas y el equipo lo resuelve solo.','Três leituras certas e o time resolve sozinho.','Three correct reads and the team takes over.');
+   const vacio=texto(lista,'p','','lib25-vacio');
+   const botones=filtros.map(([nom,grupo],i)=>{
+     const b=texto(nav,'button',nom+' · '+grupo.length);b.type='button';b.onclick=()=>ver(i);return b
+   });
+   texto(nav,'span',falta+tr(' por descubrir',' para descobrir',' undiscovered'));
+   activos.forEach(({el,n,id})=>{
+     el.replaceChildren();
+     const f=texto(el,'details',''),s=texto(f,'summary','');
+     texto(s,'b',tr(...PRINCIPIOS[id].n));
+     const pasos=texto(s,'span',n+'/'+DOMINIO,'lib25-n');
+     for(let i=0;i<DOMINIO;i++)texto(pasos,'i','',n>i?'hecho':'');
+     texto(f,'p',tr(...PRINCIPIOS[id].d));
+     texto(f,'small',n===DOMINIO?tr('El equipo ya decide solo.','O time já decide sozinho.','Your team decides automatically.'):tr('Veces que apareció','Vezes que apareceu','Times encountered')+' · '+cu[id].v)
+   });
+   function ver(i){
+     botones.forEach((b,k)=>b.setAttribute('aria-pressed',String(i===k)));
+     const grupo=filtros[i][1];
+     vacio.hidden=!!grupo.length;
+     vacio.textContent=i?tr('Todavía no hay automatismos.','Ainda sem automatismos.','Nothing mastered yet.'):tr('Acá vas a ver las jugadas que estés entrenando.','Aqui você verá as jogadas em treino.','Plays in training will appear here.');
+     lista.replaceChildren(vacio,...grupo.map(p=>p.el));lista.scrollTop=0
+   }
+   ver(!filtros[0][1].length&&activos.length?1:0);
+   botones.find(b=>b.getAttribute('aria-pressed')==='true').focus({preventScroll:true});
+   d.addEventListener('keydown',e=>{
+     if(e.key==='Escape'){e.stopPropagation();btn.click()}
+     if(e.key==='Tab'){
+       if(e.shiftKey&&document.activeElement===botones[0]){e.preventDefault();btn.focus()}
+       else if(!e.shiftKey&&document.activeElement===btn){e.preventDefault();botones[0].focus()}
+     }
+   })
+ }
+ new MutationObserver(revisar).observe(document.body,{childList:true})
 })();
 
 // La respuesta de v28 vuelve a crear los hijos del diálogo. Los botones
