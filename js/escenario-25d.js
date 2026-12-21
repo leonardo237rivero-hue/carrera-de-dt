@@ -4581,7 +4581,15 @@ function gradaBanco25(canvas,arte,signal,id,local){
      const valido=()=>!signal.aborted&&vigente(r,x);
      const etapa=()=>root.dataset.etapa;
      const anunciar=(a,b)=>{titulo.textContent=a;orden.textContent=b};
-     const avisoInicial=()=>anunciar(S.sinAyudante?tr('Desde el banco','Do banco','From the bench'):tr('Tu ayudante','Seu auxiliar','Your assistant'),frase.aviso);
+     const familia=ID_FAMILIA[s.id]||({bajo:'progresion',alta:'progresion',banda:'defensa',diez:'defensa',contra:'perder',pelotazo:'defensa',mano:'finalizacion',cinco:'progresion'})[s.id]||s.id;
+     const faseJuego=({
+       salida:tr('Salida','Saída','Build-up'),presion:tr('Presión','Pressão','Pressing'),
+       defensa:tr('Defensa','Defesa','Defending'),progresion:tr('Progresión','Progressão','Progression'),
+       finalizacion:tr('Ataque','Ataque','Attack'),recuperar:tr('Tras recuperar','Após recuperar','After recovery'),
+       perder:tr('Tras perderla','Após perder','After losing it'),parada:tr('Pelota parada','Bola parada','Set piece'),
+       medio:tr('Mediocampo','Meio-campo','Midfield'),ventaja:tr('Con ventaja','Em vantagem','In the lead')
+     })[familia];
+     const avisoInicial=()=>anunciar(faseJuego||(S.sinAyudante?tr('Desde el banco','Do banco','From the bench'):tr('Tu ayudante','Seu auxiliar','Your assistant')),frase.aviso);
      const inicial=()=>tr('Tocá una marca','Toque uma marca','Pick a mark');
      function rehacer(){
        if(!valido())return;
@@ -4609,7 +4617,16 @@ function gradaBanco25(canvas,arte,signal,id,local){
        if(terminada||!x.res||!q('#v16-seguir'))return;
        terminada=true;root.dataset.etapa='resultado';inicio=t;
        const R=x.res;
-       anunciar(tr('Desde el banco','Do banco','From the bench'),frase.voces[R.k]);
+       const aciertos=S.cuaderno?.[s.p]?.a||0;
+       const domina=aciertos>=DOMINIO,buena=R.lectura===1;
+       const nombre=t3(...PRINCIPIOS[s.p].n);
+       const nivel=domina?tr('Automatismo','Automatismo','Automatic'):tr('Cuaderno','Caderno','Notebook');
+       anunciar(nivel+'  '+aciertos+'/'+DOMINIO,nombre);
+       const rayas=crear(titulo,'span','bd-tinta');
+       rayas.setAttribute('aria-hidden','true');
+       for(let i=0;i<DOMINIO;i++)crear(rayas,'i',i<aciertos?'llena':'');
+       root.classList.toggle('bd-suma',buena);
+       if(buena)sonido(domina?'golpe':'tiza');
        const lectura=R.lectura===1?tr('Buena lectura','Boa leitura','Right read'):R.lectura===.5?tr('Lectura a medias','Leitura parcial','Partial read'):tr('Mala lectura','Má leitura','Wrong read');
        const lec=crear(resultado,'span',R.lectura===1?'acierto':R.lectura===0?'error':'mitad',lectura);
        icono(lec,'M9 20v-4a8 8 0 1 1 11-7l2 4h-3v5h-5v3M7 10q-1-3 2-3 1-3 4-1 3-1 3 2 2 3-1 4H9q-3 0-2-2M12 7v4');
@@ -4617,7 +4634,12 @@ function gradaBanco25(canvas,arte,signal,id,local){
        icono(sale,'M3 5h6l2 5 5 3 5 1 1 4H2ZM6 18v2m5-2v2m7-2v2M10 11l-2 2m5-1-2 2');
        decidir.hidden=false;decidir.textContent=tr('Seguir','Seguir','Continue');
        ayuda.hidden=false;ayuda.lastChild.textContent=tr('Repasar','Rever','Review');
-       aviso.textContent='';refrescar=true;decidir.focus({preventScroll:true})
+       const fuerza=Math.round((R.mult-1)*1000)/10;
+       const efecto=tr('Fuerza este partido','Força nesta partida','Match strength')+' '+(fuerza>0?'+':'')+fuerza+'%';
+       aviso.setAttribute('role','status');
+       aviso.textContent=efecto;
+       if(domina)crear(aviso,'strong','',tr('La próxima la resuelven solos','Na próxima resolvem sozinhos','Next time they handle it'));
+       refrescar=true;decidir.focus({preventScroll:true})
      }
      function cuadro(forzar){
        if(!valido()||document.hidden)return;
@@ -6227,7 +6249,15 @@ function balanceo25(signal,ver){
      g.save();g.translate(w*.5+8*x,h*.54+4*y);g.scale(z,z);g.translate(-800,-350);
      g.drawImage(fondo,0,0,1600,900);
      g.translate(x*17+(fijo?0:4*Math.sin(.38*t)),0);
-     popular.dibujar(g,estado,fijo?3:t*.58,.72,reaccion?edad*.68:t*.58);
+     g.save();
+     g.globalAlpha=reaccion?.94:.81;
+     popular.dibujar(g,estado,fijo?3:t*.46,.72,reaccion?edad*.59:t*.46);
+     g.restore();
+     const niebla=g.createLinearGradient(0,110,0,465);
+     niebla.addColorStop(0,'rgba(181,198,202,.12)');
+     niebla.addColorStop(.6,'rgba(17,26,35,.15)');
+     niebla.addColorStop(1,'rgba(6,12,18,0)');
+     g.fillStyle=niebla;g.fillRect(-80,110,1760,355);
      g.restore();
      const alto=h*1.25,ancho=alto*16/9;
      g.drawImage(arte.banco,-ancho*.29+x*36,h-alto*.81+y*11,ancho,alto);
@@ -6297,6 +6327,77 @@ function posicionesFecha25(j,fila,signal){
    nombres.forEach(n=>{delete n.dataset.puesto;n.removeAttribute('title');n.removeAttribute('aria-label')})
  },{once:true})
 }
+// Gesto opcional. Solo pulsa un control que ya ofrece el juego.
+(function posturaPorGesto(){
+ if(!window.DeviceOrientationEvent||!matchMedia('(any-pointer:coarse)').matches)return;
+ const raices=['s-temporada','s-partido'].map(id=>document.getElementById(id)).filter(Boolean);
+ let activo=false,actual,vida;
+ function conectar(){
+   const caja=encendido&&!reducido.matches&&document.querySelector('#s-partido.on #v24-dial,#s-temporada.on #v20-postura');
+   if(caja===actual)return;
+   if(caja&&actual&&actual.id===caja.id&&caja.previousElementSibling?.matches('.j25-gesto')){actual=caja;return}
+   vida?.abort();actual=caja;
+   if(!caja)return;
+   vida=new AbortController();
+   const {signal}=vida;
+   const vivo=caja.id==='v24-dial';
+   const b=document.createElement('button');
+   b.className='j25-gesto';b.type='button';caja.before(b);
+   signal.addEventListener('abort',()=>b.remove(),{once:true});
+   let escucha,rumbo=0,desde=0,bloqueo=false,pausa,ultima=0;
+   const texto=()=>vivo?tr('Segundo tiempo','Segundo tempo','Second half'):tr('Próxima fecha','Próxima rodada','Next match');
+   function mostrar(){
+     b.setAttribute('aria-pressed',String(activo));
+     b.textContent=activo?texto()+'  ·  '+tr('← Replegar   /   Atacar →','← Recuar   /   Atacar →','← Defend   /   Attack →'):tr('Dirigir al inclinar','Comandar inclinando','Tilt to coach');
+     b.style.removeProperty('--carga')
+   }
+   function reiniciar(){
+     rumbo=0;bloqueo=false;ultima=0;clearTimeout(pausa);mostrar()
+   }
+   function iniciar(){
+     escucha?.abort();reiniciar();
+     if(!activo)return;
+     escucha=new AbortController();
+     const fin=escucha.signal;
+     fin.addEventListener('abort',()=>clearTimeout(pausa),{once:true});
+     pausa=setTimeout(()=>{activo=false;iniciar();b.textContent=tr('Sin señal · Reintentar','Sem sinal · Tentar novamente','No motion · Retry')},4000);
+     balanceo25(fin,(x,y)=>{
+       clearTimeout(pausa);
+       const ahora=performance.now(),lado=Math.sign(x);
+       const destino=actual?.querySelector('.v20-pills');
+       if(!activo||!destino||!destino.getClientRects().length||document.hidden||document.querySelector('dialog[open],.e25-banda,#v16-sit,#v16-cuaderno,.v48-tira')||!actual.closest('.on[id^="s-"]')||Math.abs(y)>.88){
+         bloqueo=true;rumbo=0;return
+       }
+       if(Math.abs(x)<.27){if(bloqueo||rumbo)reiniciar();return}
+       if(bloqueo)return;
+       if(Math.abs(x)<.69){if(rumbo)reiniciar();return}
+       const botones=[...destino.querySelectorAll('button[role=radio]')],i=botones.findIndex(n=>n.getAttribute('aria-checked')==='true');
+       const siguiente=botones[i+lado];
+       if(i<0||!siguiente||siguiente.disabled){if(rumbo)reiniciar();return}
+       if(rumbo!==lado||ahora-ultima>280){desde=ahora;rumbo=lado}
+       ultima=ahora;
+       const carga=Math.min(1,(ahora-desde)/550);
+       b.style.setProperty('--carga',carga*100+'%');
+       b.textContent=texto()+' · '+(lado<0?'← ':'')+siguiente.textContent+(lado>0?' →':'');
+       if(carga<1)return;
+       bloqueo=true;rumbo=0;
+       b.textContent=texto()+' · '+siguiente.textContent+' ✓';
+       siguiente.click()
+     })
+   }
+   b.onclick=async()=>{
+     if(!activo&&!activarSensor)await pedirSensor();
+     if(signal.aborted)return;
+     if(!activarSensor){b.textContent=tr('Movimiento sin permiso','Sem permissão','Motion access denied');return}
+     activo=!activo;iniciar()
+   };
+   signal.addEventListener('abort',()=>escucha?.abort(),{once:true});
+   iniciar()
+ }
+ const observador=new MutationObserver(conectar);
+ for(const raiz of raices)observador.observe(raiz,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+ reducido.addEventListener('change',conectar);conectar()
+})();
 
 // La respuesta de v28 vuelve a crear los hijos del diálogo. Los botones
 // originales conservan la decisión y el efecto. Aquí sólo cambia el encuadre.
@@ -6406,6 +6507,21 @@ function posicionesFecha25(j,fila,signal){
    }
    const cambiar=nodo(acc,'button','btn sec m25-once',tr('Ajustar el once','Ajustar escalação','Edit lineup'));
    cambiar.type='button';acc.insertBefore(cambiar,acc.querySelector('[onclick="seguirSegunda()"]'));
+   const sistema=nodo(acc,'label','m25-sistema',tr('Sistema','Sistema','Formation'));
+   acc.insertBefore(sistema,cambiar);
+   const selector=nodo(sistema,'select','');
+   for(const f of FORMACIONES)selector.add(new Option(f,f,false,f===S.formacion));
+   selector.onchange=()=>{
+     if(signal.aborted||!FORMACIONES.includes(selector.value)||selector.value===S.formacion)return;
+     club.dataset.once25='si';
+     cambiarSistemaCine(selector.value);
+     pintarParada();
+     requestAnimationFrame(()=>{
+       if(!club.matches('.on.m25-parada'))return;
+       club.querySelector('.m25-sistema select')?.focus({preventScroll:true});
+       club.querySelector('.cp-escena')?.scrollIntoView({block:'nearest'})
+     })
+   };
    const abierto=club.dataset.once25==='si';
    function abrir(si){
      club.dataset.once25=si?'si':'no';cambiar.setAttribute('aria-expanded',String(si));
@@ -6424,7 +6540,7 @@ function posicionesFecha25(j,fila,signal){
      })
    };
    signal.addEventListener('abort',()=>{
-     gestion.removeAttribute('id');cambiar.remove();sede.remove();club.classList.remove('m25-parada');
+     sistema.remove();gestion.removeAttribute('id');cambiar.remove();sede.remove();club.classList.remove('m25-parada');
      if(!club.classList.contains('on'))delete club.dataset.once25
    },{once:true})
  }

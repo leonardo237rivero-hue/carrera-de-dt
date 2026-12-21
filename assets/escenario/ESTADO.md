@@ -469,3 +469,10 @@ Al publicar, actualizar la caché e incluir assets/escenario/letras/archivo.ttf 
 ## Mitad de temporada · Lista para revisión
 
 «Ajustar el once» reutiliza la cancha, las camisetas y el comparador de la pantalla Plantel, antes y después del mercado. Barra persistente con avance dorado y control separado para ocultar el once. Sin recursos nuevos. Probados cambios completos y continuación en Peñarol, Rampla y PSG juvenil, con y sin movimiento reducido en Chrome. Nueve verificadores OK.
+
+
+## Gesto, cuaderno y formación · Lista para revisión
+
+En la pausa de mitad de temporada se usa cambiarSistemaCine y se repinta con pintarParada. No se vuelve a ejecutar el descanso. Selector probado con cinco dibujos, tres clubes y sustituciones. En las jornadas y el descanso del vivo el control de inclinación opcional usa los botones existentes. Señales sintéticas probadas en Chrome táctil. Falta validar sensibilidad y permiso en hardware. En el banco se revela el contador real y el multiplicador de fuerza del partido. Probado en cuatro tamaños. Pasaron nueve verificadores.
+
+Para integración, actualizar versión de caché. Sin recursos nuevos. Revisar con Claude la sincronización de autoPar, usadas y adaptación si se quiere aplicar el coste del cambio entre fechas también durante la pausa. Para control en los minutos en curso se necesita un punto de decisión antes de resolver el próximo tramo. Ver docs/playtest-2026-12/PRUEBA-TV-2026-12-20.md.

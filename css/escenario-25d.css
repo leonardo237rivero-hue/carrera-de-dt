@@ -1669,6 +1669,28 @@ body>.e25-banda{
 .e25-banda .bd-registro{background:none;padding:0;border:0;border-top:1px solid #e9c37c35}
 @media(min-width:681px){.e25-banda .bd-repaso .bd-lectura{align-self:start;padding-top:1.3em}}
 
+/* Cuaderno: la lectura se conserva incluso si falla el pase. */
+.e25-banda .bd-tinta{display:flex;gap:4px}
+.e25-banda .bd-tinta i{display:block;background:#ffffff45;width:1.55em;height:4px;transform:skewX(-22deg)}
+.e25-banda .bd-tinta .llena{background:#ffda85;box-shadow:0 0 9px #eab34d77}
+.e25-banda[data-etapa=resultado] .bd-firma{letter-spacing:.1em;gap:.65em}
+.e25-banda[data-etapa=resultado] .bd-firma:before{display:none}
+.e25-banda[data-etapa=resultado] .bd-aviso{text-align:right;font-size:clamp(13px,1.2vw,18px)}
+.e25-banda .bd-aviso strong{display:block;color:var(--oro);font-weight:500}
+@media(prefers-reduced-motion:no-preference){
+.e25-banda.bd-suma .bd-tinta .llena:not(:has(+.llena)){transform-origin:left;animation:bd-aprender .68s ease-out both}
+.e25-banda[data-etapa=resultado] .bd-aviso{animation:bd-efecto .45s .4s both}
+@keyframes bd-aprender{from{scale:0 1}65%{scale:1 1.7;box-shadow:0 0 19px #fcde86}}
+@keyframes bd-efecto{from{opacity:0;translate:0 4px}}
+}
+@media(max-aspect-ratio:11/10){
+.e25-banda[data-etapa=resultado] .bd-aviso{text-align:center;top:auto;bottom:100%;line-height:1.18}
+}
+@media(max-height:550px) and (orientation:landscape){
+.e25-banda[data-etapa=resultado] .bd-voz{top:56%}
+.e25-banda[data-etapa=resultado] .bd-aviso{font-size:12px}
+}
+
 /* La seña de la casa se traslada de la firma al campo de entrenamiento. */
 #s-ofertas .e25-expediente::before{
  width:auto;height:auto;background:linear-gradient(0deg,#080a1099,transparent 43%,#05080e1a 88%,#070d148c)
@@ -2620,6 +2642,8 @@ body #s-temporada .j25-sensor{position:absolute;z-index:2;right:8px;bottom:55px;
 #s-temporada .tk-p.yo .tk-eq.der[data-puesto]::after{order:-1}
 @media(max-width:540px){body.recorrido-noche #s-temporada.j25-activa .tk-p.yo .tk-lin{gap:6px}
 #s-temporada .tk-p.yo .tk-eq[data-puesto]{gap:4px}}
+.j25-gesto{display:block;margin:6px auto;min-height:44px;padding:8px 16px;max-width:100%;border:1px solid #977d4a;background:linear-gradient(90deg,#715931 var(--carga,0%),#101a1af2 var(--carga,0%));color:#eed29b;font:500 14px Barlow,sans-serif;cursor:pointer}
+.j25-gesto[aria-pressed=true]{border-color:#ffd685;color:#ffedcd}
 
 body #v28-ten .t25{max-width:990px!important;background:#0b100f;border:0;box-shadow:0 24px 100px #000b;overflow:auto;max-height:94dvh}
 body #v28-ten .t25 #v28-cuerpo{padding:clamp(18px,3vw,40px);border:0;overflow:visible;max-height:none}
@@ -2824,3 +2848,20 @@ body #s-club.m25-parada:has(.v30-mercado-btn) :is(.cp-escena,.cp-espacio,.cp-j,.
 }
 /* El selector de la galería local queda en la cabecera al desplazarse. */
 body:has(#s-club.m25-parada.on) #otraPrueba{position:absolute}
+body #s-club.m25-parada .m25-sistema{display:flex;align-items:center;gap:8px;padding:0 6px;color:#e1cfaa;font:500 14px Barlow,sans-serif}
+body #s-club.m25-parada .m25-sistema select{width:auto;min-height:44px;background:#101c1d;color:#fff3d6;border:1px solid #988964;padding:6px;font:500 16px Barlow,sans-serif;margin:0}
+body #s-club.m25-parada>.acciones button[onclick="abrirMercadoMitad()"]{border:1px solid #edc576!important;background:#302616!important;border-radius:4px!important}
+body .cp-escena .cp-pie button.cp-ok:not([hidden]){background:#efcf8c!important;color:#10150f!important;padding:10px 14px;border-radius:4px;min-height:44px;font-weight:600}
+@media(max-width:710px){
+body #s-club.m25-parada>.acciones{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+body #s-club.m25-parada>.acciones button[onclick="abrirMercadoMitad()"]{grid-column:auto;display:block;padding:4px!important;font-size:13px}
+body #s-club.m25-parada .m25-sistema{flex-wrap:wrap;justify-content:center;padding:0;gap:3px;font-size:12px}
+body #s-club.m25-parada .m25-sistema select{max-width:100%;font-size:14px}
+body #s-club.m25-parada>.acciones:not(:has(.v30-mercado-btn)) .m25-sistema{grid-column:1/-1}
+body #s-club.m25-parada :is(.cp-escena,.cp-espacio,.cp-j,.cp-res,.gestion-editorial){scroll-margin-top:142px}
+}
+@media(max-height:480px){body #s-club.m25-parada>.acciones{position:static}}
+@media(prefers-reduced-motion:no-preference){
+.m25-parada .cp-escena .cp-j>span{animation:m25-camiseta .38s ease-out both}
+@keyframes m25-camiseta{from{opacity:0;translate:-6px 6px}}
+}
