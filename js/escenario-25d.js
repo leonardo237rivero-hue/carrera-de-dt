@@ -508,6 +508,7 @@ function montar(V,arte,carpeta,id,continuar){
    else if(m<=5&&t<4)prox='llegando';
    else if(dif<0&&m>65&&m%14<7)prox='puteando';
    else if((m>=25&&m<35||m>=55&&m<65)&&dif>=0)prox='alentando';
+   pista.classList.toggle("cierre25",!V.rapido&&!!demoraCierre25(m,dif));
    if(prox!==estado){ambienteLocal25(prox);estado=prox;inicio=t;pista.dataset.hinchada=estado}
    const parte=cab?.textContent.split('·').slice(1).join('·').trim();
    const remate=j?.querySelector('.v14-jug-pie')?.textContent===tr('Remate','Finalização','Shot');
@@ -872,7 +873,7 @@ function montar(V,arte,carpeta,id,continuar){
    if(quieto||V.pausa&&!entrada.isConnected)cancelar();else agendar();
  }
  function salir(){
-   cancelar();abort.abort();marcadorObserver.disconnect();
+   pista.classList.remove("cierre25");cancelar();abort.abort();marcadorObserver.disconnect();
    pulso.remove();escenario.remove();lectura.remove();visor.remove();sello.remove();historial.remove();cerrar.remove();
    marc?.style.removeProperty('--e-tx');marc?.style.removeProperty('--e-ty');marc?.removeAttribute('aria-label');
    pista.classList.remove('e25-activo','e25-formativas');
@@ -887,6 +888,9 @@ function montar(V,arte,carpeta,id,continuar){
 const canciones25=new Map();
 function gradaSonora25(club,signal){
  let estado='',fuente,volumen,pos=0,pendiente=0,anterior;
+ const oleada=oleada25(signal);
+ const V=tmp.vivo;
+ corazon25(signal,()=>audioEnEscena()&&tmp.vivo===V&&!V.rapido&&!reducido.matches&&estado!=='gol'&&estado!=='silencio'&&abs(V.marc[0]-V.marc[1])<=1?V.min:0);
  const menu=pista.querySelector('.mezcla-audio>div');
  const etiqueta=document.createElement('label'),archivos=document.createElement('input');
  const titulo=document.createElement('span');
@@ -909,12 +913,13 @@ function gradaSonora25(club,signal){
  function mezclar(){
    if(signal.aborted||typeof sonidoEstado==='undefined'||typeof audioEnEscena!=='function')return;
    const normal=sonidoEstado.amb?.g?.gain,c=typeof _ctxAudio==='undefined'?null:_ctxAudio;
-   if(!c||c.state!=='running'||!audioEnEscena()||!mezclaAudio.cantos||mezclaAudio.ambiente<=0){parar();return}
+   if(!c||c.state!=='running'||!audioEnEscena()||!mezclaAudio.cantos||mezclaAudio.ambiente<=0){oleada(0,0,false);parar();return}
    const lista=canciones25.get(club);
+   const fondo=oleada(V.min,V.marc[0]-V.marc[1],!lista?.length&&estado!=='gol'&&estado!=='silencio'&&!V.rapido);
    const escala=({silencio:.16,llegando:.45,alentando:1.08,gol:.85,puteando:.72})[estado]??.75;
    if(normal){
      if(anterior!==normal){anterior=normal;normal.cancelScheduledValues(c.currentTime)}
-     normal.setTargetAtTime(mezclaAudio.ambiente/100*escala*(lista?.length?.12:.4),c.currentTime,.28)
+     normal.setTargetAtTime(mezclaAudio.ambiente/100*escala*(lista?.length?.12:.4*fondo),c.currentTime,.28)
    }
    if(!lista?.length)return;
    if(!fuente){
@@ -944,6 +949,97 @@ function gradaSonora25(club,signal){
  document.addEventListener('visibilitychange',mezclar,{signal});
  signal.addEventListener('abort',()=>{clearInterval(timer);parar();etiqueta.remove();buscar.remove();if(typeof sincronizarAmbiente==='function'&&typeof tmp!=='undefined'&&tmp?.vivo)sincronizarAmbiente()},{once:true});
  return nuevo=>{estado=nuevo;mezclar()}
+}
+
+// El reloj de v14b acepta intervalos inclusivos. Conservar sus jugadas,
+// pausas y callback final. Sólo espaciar los límites internos del cierre.
+function demoraCierre25(m,dif){
+ return m<80||abs(dif)>1?0:m<85?360:m<89?640:990
+}
+if(typeof correrVivo==='function'&&typeof sonar==='function'){
+ const correr=correrVivo,sonido=sonar,cortes=new WeakMap();
+ sonar=function(tipo){
+   if(tipo==='pito'&&S.pant==='partido'&&tmp.vivo&&cortes.get(tmp.vivo)===tmp.vivo.min)return;
+   return sonido.apply(this,arguments)
+ };
+ correrVivo=function(evs,desde,hasta,fin){
+   const V=tmp.vivo;
+   if(!encendido||S.esSeleccion||reducido.matches||hasta!==90||desde>80||V.rapido)return correr.apply(this,arguments);
+   const vigente=()=>S.pant==='partido'&&tmp.vivo===V;
+   function tramo(inicio){
+     if(!vigente())return;
+     if(inicio>=90||V.rapido||reducido.matches||!encendido){
+       cortes.delete(V);return correr(evs,inicio,90,fin)
+     }
+     const limite=max(80,inicio);
+     cortes.set(V,limite);
+     correr(evs,inicio,limite,()=>{
+       cortes.delete(V);
+       const demora=demoraCierre25(limite,V.marc[0]-V.marc[1]);
+       setTimeout(()=>tramo(limite+1),V.rapido?25:demora||(V.info.historico?260:180))
+     })
+   }
+   tramo(desde)
+ }
+}
+
+// Alternar fragmentos de la grabación de cancha, dejando el grito de
+// gol reservado para el marcador. Cada capa se funde antes de detenerse.
+function oleada25(signal){
+ let actual=null;
+ function cortar(){
+   if(!actual)return;
+   const {s,g}=actual,t=s.context.currentTime;
+   g.gain.setTargetAtTime(0,t,.09);s.stop(t+.4);actual=null
+ }
+ signal.addEventListener('abort',cortar,{once:true});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)cortar()},{signal});
+ return function(m,dif,habilitado){
+   if(!habilitado||!mezclaAudio.cantos||!mezclaAudio.ambiente||!mezclaAudio.activo||document.hidden){cortar();return 1}
+   const c=contextoSonoro(),b=sonidoEstado.buffers.gol;
+   const fase=m<4?1:m>=80&&m<=90&&abs(dif)<=1?3:m>=46&&m<58?2:0;
+   if(!fase||!b||b.duration<46||!c||c.state!=='running'){cortar();return 1}
+   const [a,z,v]=[[0,0,0],[38,45,.46],[23,30,.32],[10,20,.36]][fase];
+   if(actual?.fase!==fase||actual.s.context!==c){
+     cortar();
+     const s=c.createBufferSource(),g=c.createGain();
+     s.buffer=b;s.loop=true;s.loopStart=a;s.loopEnd=z;
+     g.gain.value=0;s.connect(g);g.connect(c.destination);
+     s.onended=()=>{s.disconnect();g.disconnect()};s.start(0,a);
+     actual={fase,s,g}
+   }
+   actual.g.gain.setTargetAtTime(mezclaAudio.ambiente/100*v*(m>=86?1.23:1),c.currentTime,.28);
+   return fase===1?.08:fase===2?.37:.22
+ }
+}
+
+function corazon25(signal,leer){
+ let siguiente=0;
+ const latidos=new Set();
+ function silencio(){
+   for(const o of latidos)o.stop();
+   latidos.clear();siguiente=0
+ }
+ function pulso(){
+   const m=leer();
+   if(!m||m<80||m>=90||document.hidden||!mezclaAudio.activo||!mezclaAudio.efectos){silencio();return}
+   const c=contextoSonoro();
+   if(!c||c.state!=='running'||c.currentTime<siguiente)return;
+   const fuerza=(m-80)/9;
+   siguiente=c.currentTime+.88-.30*fuerza;
+   for(const segundo of [false,true]){
+     const t=c.currentTime+(segundo?.165:0),vol=mezclaAudio.efectos/100*(.095+.15*fuerza)*(segundo?.68:1);
+     const o=c.createOscillator(),g=c.createGain();
+     o.type='triangle';o.frequency.setValueAtTime(segundo?142:118,t);o.frequency.exponentialRampToValueAtTime(segundo?72:54,t+.095);
+     g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.012);
+     g.gain.exponentialRampToValueAtTime(.0001,t+.15);
+     o.connect(g);g.connect(c.destination);latidos.add(o);
+     o.onended=()=>{latidos.delete(o);o.disconnect();g.disconnect()};o.start(t);o.stop(t+.16)
+   }
+ }
+ const reloj=setInterval(pulso,65);
+ document.addEventListener('visibilitychange',silencio,{signal});
+ signal.addEventListener('abort',()=>{clearInterval(reloj);silencio()},{once:true})
 }
 
 // En una entrevista importa el club que ofrece el puesto. En cancha, el local.
@@ -6657,18 +6753,28 @@ function balanceo25(signal,ver){
    if(typeof MS_MIN!=='undefined'){
      const originales={...MS_MIN};
      MS_MIN[1]=190;MS_MIN[3]=63;MS_MIN[10]=19;
-     let respiro;
+     let respiro,golHasta=0;
+     const reloj=raiz.querySelector('#tkMin');
+     const ritmo=()=>{
+       const m=parseInt(reloj?.textContent,10)||0;
+       const [a,b]=fila.querySelector('.tk-mar').textContent.match(/\d+/g)?.map(Number)||[0,0];
+       const cierre=!reducido.matches&&demoraCierre25(m,a-b);
+       fila.classList.toggle('cierre25',!!cierre&&tmp.vel===1);
+       MS_MIN[1]=max(190,cierre||0,performance.now()<golHasta?580:0)
+     };
+     const avance=new MutationObserver(ritmo);
+     if(reloj)avance.observe(reloj,{childList:true,characterData:true,subtree:true});
      const relojGol=new MutationObserver(()=>{
        if(tmp.vel!==1||tmp.saltar||!fila.isConnected)return;
        const minuto=parseInt(raiz.querySelector('#tkMin')?.textContent,10);
        if(!(minuto<89))return;
        clearTimeout(respiro);
-       MS_MIN[1]=minuto>=41&&minuto<=45?190:580;
-       respiro=setTimeout(()=>{MS_MIN[1]=190},2650)
+       golHasta=performance.now()+(minuto>=41&&minuto<=45?0:2650);ritmo();
+       respiro=setTimeout(ritmo,2655)
      });
      relojGol.observe(fila.querySelector('.tk-mar'),{childList:true,subtree:true,characterData:true});
      vida.signal.addEventListener('abort',()=>{
-       relojGol.disconnect();clearTimeout(respiro);Object.assign(MS_MIN,originales)
+       avance.disconnect();fila.classList.remove("cierre25");relojGol.disconnect();clearTimeout(respiro);Object.assign(MS_MIN,originales)
      },{once:true})
    }
    if(j.sit?.auto){
@@ -7209,7 +7315,7 @@ function pulsoLiga25(fila,p,signal){
      if(gol)audio.gol((a>ga)===(signo===1));
      if(final)audio.pito(3)
    }
-   anterior=m;ga=a;gb=b;fin=final;audio.fin=fin
+   anterior=m;ga=a;gb=b;fin=final;audio.fin=fin;audio.min=m;audio.dif=a-b
  }
  const obs=new MutationObserver(ver);
  for(const el of [reloj,mar])obs.observe(el,{childList:true,subtree:true,characterData:true});
@@ -7235,14 +7341,17 @@ function sonidoFecha25(signal,local){
      retorno=performance.now()+(favor?2400:1700)
    }
  };
+ const oleada=oleada25(signal);
+ corazon25(signal,()=>activo()&&tmp.vel===1&&!reducido.matches&&!api.fin&&performance.now()>retorno&&abs(api.dif)<=1?api.min:0);
  const pulso=()=>{
    const suena=activo()&&!api.fin,amb=sonidoEstado.amb;
+   const fondo=oleada(api.min,api.dif,suena&&tmp.vel===1&&performance.now()>retorno);
    const volumen=mezclaAudio.ambiente/100*(performance.now()<retorno?.16:paso%16<8?.72:.51);
    if(!suena||!mezclaAudio.cantos||!volumen)return;
    const c=contextoSonoro();if(!c||c.state!=='running')return;
-   if(amb)amb.g.gain.setTargetAtTime(volumen,c.currentTime,.2);
+   if(amb)amb.g.gain.setTargetAtTime(volumen*fondo,c.currentTime,.2);
 
-   if(golpes.includes(paso++%16)){
+   if(golpes.includes(paso++%16)&&!demoraCierre25(api.min,api.dif)){
      const o=c.createOscillator();o.frequency.setValueAtTime(125,c.currentTime);
      o.frequency.exponentialRampToValueAtTime(49,c.currentTime+.16);
      efectoFuente(c,o,volumen*.32,.23)

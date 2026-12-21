@@ -537,3 +537,11 @@ Los cantos y el gol son los audios compartidos del juego. Bombo por local, reacc
 Agregar al caché al publicar los 13 WebP de assets/escenario/uruguay/ (parque-central, franzini, jardines, belvedere, viera, troccoli, roberto, campeones, suppici, ubilla, paladino, olimpico, saroldi). Primera con local definido en jornada, banco y vivo. Peñarol mantiene Cataldi. Sedes neutrales y formativas conservan su tratamiento. Las gradas pintadas se atenúan en la goleada, no se retiran hinchas individuales. Arquitectura interpretada, sin exactitud fotográfica garantizada.
 
 Probadas 14 localías en Chrome, cuatro tamaños simulados, demo del clásico y activación de sonido. Nueve verificadores OK. Falta TV y tablet física. Prueba aislada local en revision/uruguay.html.
+
+## Cierres y sonido · Lista para revisión
+
+En el escenario 2.5D, desde el 80 y con empate o un gol de diferencia, la reproducción normal se alarga por etapas. En liga usa MS_MIN y en vivo llama al reloj original de v14b por intervalos inclusivos. Se filtran los pitidos de sus límites internos. Se conservan las jugadas y el final del motor. Velocidad rápida y movimiento reducido quedan fuera del efecto.
+
+Doble pulso grave con el volumen de efectos, por separado de los cantos. El audio de tribuna alterna pasajes de ambiente de los dos MP3 existentes, sin añadir grabaciones externas ni cánticos específicos. Prueba local aislada en revision/latido.html con gol preparado al 89. En Chrome se probaron el cierre ajustado, la goleada y la velocidad rápida, las señales de gol, la segunda fecha y el clásico. Nueve verificadores OK. Pendiente escuchar mezcla en parlantes de TV y celular.
+
+Propuestas independientes en propuestas/descanso.html para comparar vestuario y pizarra. Caso ilustrativo fijo. El partido real conserva por ahora su entretiempo y resultado. No incluir la maqueta en la caché.

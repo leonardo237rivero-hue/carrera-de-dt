@@ -1,0 +1,69 @@
+<!doctype html><html lang="es"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Clásico · Dos miradas</title>
+<style>
+@font-face{font-family:b;src:url(../letras/Barlow-Medium.ttf)}@font-face{font-family:n;src:url(../letras/newsreader.ttf)}
+*{box-sizing:border-box}body{margin:0;background:#080c0d;color:#efeada;font:17px b,sans-serif;--oro:#e4bf77}
+nav,header,footer,.score,.row{display:flex;align-items:center;gap:16px}nav{padding:8px 4vw;background:#101616;flex-wrap:wrap;font-size:14px}nav span{margin-right:auto}button,textarea{font:inherit;color:inherit;background:none;border:none;padding:10px;cursor:pointer}
+button:hover,button:focus-visible,button[aria-pressed=true],small{color:var(--oro)}button[aria-pressed=true]{box-shadow:inset 0 -1px}
+main{isolation:isolate;position:relative;overflow:hidden;min-height:calc(100svh - 56px);display:flex;flex-direction:column;justify-content:space-between;padding:4vh 6vw;gap:24px}
+#photo,main:before{position:absolute;inset:-3%;z-index:-2;background:url(../../v31/entretiempo.jpg) center 36%/cover;transition:transform 1s}
+main:before{content:'';z-index:-1;background:linear-gradient(90deg,#070b0cf9 0%,#070b0cca 34%,transparent 80%),linear-gradient(#030706af,transparent 40%,#030706ee)}
+.final #photo{background-image:url(../../v31/festejo-banco.jpg)}
+header,footer{justify-content:space-between;flex-wrap:wrap}
+header{padding-bottom:14px;border-bottom:1px solid #e2cba445}
+small,nav span{font:13px b;letter-spacing:.16em;text-transform:uppercase}
+.score{font-size:28px;font-variant-numeric:tabular-nums}.score img{width:36px;height:38px;object-fit:contain}
+h1{font:400 clamp(36px,4.1vw,65px)/1 n,Georgia,serif;margin:18px 0;max-width:15ch;text-wrap:balance}
+section{width:min(440px,45vw)}p{line-height:1.45;color:#dad9ce;max-width:40ch;margin:14px 0}
+.choice{display:block;text-align:left;padding:14px 16px;width:100%;border-left:2px solid #ffffff28;font-size:20px}
+.choice[aria-pressed=true]{box-shadow:none;background:linear-gradient(90deg,#c799462d,transparent);border-color:currentColor}
+#cost{color:#e1d6bc;font-size:16px;min-height:3em}
+.go{background:var(--oro);color:#13130f;padding:14px 24px}.go:hover,.go:focus-visible{background:#f6dfb4;color:#080a0c}
+footer{border-top:1px solid #ebd8b934;padding-top:12px}footer button:first-child{padding-left:0}
+#board{display:none}.board #board{display:block;width:54%;align-self:center}
+.board #photo{background-image:url(../grande/idea-mirada.webp);filter:brightness(.52)}
+.board.final #photo{background-image:url(../grande/cataldi.webp)}
+.board main:before{background:linear-gradient(90deg,#070b0de0,#081313aa),linear-gradient(transparent,#060d0cf0)}
+article{display:flex;align-items:center;justify-content:space-between;gap:4vw}
+svg{overflow:visible;width:100%;display:block}#zone{transition:all .55s}circle{transition:cx .7s,cy .7s}
+#rastro{stroke-dasharray:8 5;animation:camino 2s linear infinite}@keyframes camino{to{stroke-dashoffset:-52}}
+figcaption{display:flex;justify-content:space-between;color:#c8c6b7;font-size:14px;margin-top:16px}
+dialog{background:#0e1717;color:inherit;width:min(460px,92vw);border:1px solid #92784c;padding:28px}dialog::backdrop{background:#030608b8}textarea{width:100%;cursor:text;border:1px solid #a58d5d;margin:12px auto}
+[hidden]{display:none!important}.final h1{font-size:clamp(54px,6vw,100px)}.row{gap:24px;margin:24px 0}.row b{display:block;font:32px n;color:var(--oro)}
+@media(max-width:760px){nav{gap:3px}nav span{display:none}main{padding:20px;gap:14px}section{width:100%}article{flex-direction:column-reverse}.board #board{width:min(92%,400px)}main:before{background:linear-gradient(#050a0ab0,#050a0a75 25%,#050a0af8 65%)}body:not(.board) article{padding-top:16vh}small{font-size:11px}.choice{font-size:17px}footer{gap:4px;font-size:15px}h1{margin:8px 0}.score{gap:9px}#photo{background-position:62% top}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<nav><span>Prueba de diseño</span><button id=a>A · Vestuario</button><button id=b>B · Pizarra</button><button id=half>45′</button><button id=end>90′</button></nav>
+<main><div id=photo></div><header><small id=time>45′　 /　 Clásico uruguayo</small><div class=score><img src="../../../escudos/penarol.png" alt="Peñarol"><span id=score>1 – 0</span><img src="../../../escudos/nacional.png" alt="Nacional"></div></header>
+<article><section id=decision><small>Entretiempo</small><h1>¿Dónde jugamos la segunda mitad?</h1><p>Nos complican de pelota parada. Por izquierda hay lugar para sumar al lateral.</p>
+<button class=choice id=attack>Subir por izquierda</button><button class=choice id=safe>Cerrar el centro</button><p id=cost></p></section>
+<section id=outcome hidden><small>Campeón del Siglo</small><h1 id=title>El clásico es tuyo.</h1><p id=line>Ganaste por uno. Nacional llegó once veces.</p><div class=row><div><b>14 – 11</b>Llegadas</div><div><b>14% – 9%</b>Eficacia</div></div></section>
+<div id=board><svg viewBox="0 0 600 380"><defs><pattern id=g width=10 height=10 patternUnits=userSpaceOnUse><path d="M0 0L10 10" stroke="#eed9a3" opacity=".032"/></pattern><marker id=tip viewBox="0 0 10 10" refX=8 refY=5 markerWidth=6 markerHeight=6 orient="auto"><path fill="#ffdb89" d="M0 0L10 5L0 10Z"/></marker></defs>
+<g stroke="#ded5b5" stroke-opacity=".55" fill="none"><rect x="1" y="1" width="598" height="378" fill="#0a1716" fill-opacity=".77"/><rect x="1" y="1" width="598" height="378" fill="url(#g)"/><path d="M300 0V380M1 78H95V302H1M599 78H505V302H599M1 145H32V235H1M599 145H568V235H599"/><circle cx="300" cy="190" r="51"/><path d="M95 149Q134 190 95 231M505 149Q466 190 505 231"/></g>
+<rect id=zone fill="#e9b660" opacity=".18"/><path id=rastro stroke="#ffdb89" fill="none" stroke-width="2" marker-end="url(#tip)"/><g id=players></g></svg>
+<figcaption><span>● Peñarol　 ○ Nacional</span><span id=caption>Atacás →</span></figcaption></div></article>
+<footer><button id=more>Hablar al grupo</button><button id=go class=go>Volver a la cancha　→</button></footer></main>
+<dialog id=detail><form method=dialog><small id=label></small><p id=bodytext></p><textarea rows=4 placeholder="¿Qué le pedís al grupo?" aria-label="Tus palabras"></textarea><button>Cerrar　×</button></form></dialog>
+<script>
+const el=id=>document.getElementById(id);let fin=false,board=false,up=true;
+const riv=[[575,190],[491,43],[470,140],[471,236],[496,324],[369,83],[377,202],[357,310],[253,150],[240,240],[204,54]];
+const altas=[[31,190],[320,36],[135,146],[145,245],[201,338],[228,198],[301,106],[334,269],[430,50],[445,190],[410,320]];
+const bajas=[[31,190],[126,81],[111,150],[111,231],[123,307],[181,186],[199,116],[197,263],[237,60],[320,187],[237,311]];
+el('players').innerHTML=altas.concat(riv).map((_,i)=>'<circle r="'+(i<11?9:8)+'" fill="'+(i<11?'#f7ce60':'#13232a')+'" stroke="'+(i<11?'#231b0f':'#eee9d5')+'" stroke-width="2"/>').join('');
+function paint(){
+document.body.classList.toggle('board',board);document.body.classList.toggle('final',fin);
+for(let [id,v] of Object.entries({a:!board,b:board,half:!fin,end:fin,attack:up,safe:!up}))el(id).setAttribute('aria-pressed',v);
+el('decision').hidden=fin;el('outcome').hidden=!fin;el('score').textContent=fin?'2 – 1':'1 – 0';
+el('time').textContent=(fin?'90′　 /　 Final':'45′　 /　 Descanso')+'　 ·　 Clásico';
+el('cost').textContent=up?'Se juntan lateral, interior y extremo. Si la perdés, queda libre la espalda del lateral.':'Protegés la frontal del área. Les cedés metros y tu nueve queda más aislado.';
+el('more').textContent=fin?'Ver el análisis':'Hablar al grupo';el('go').textContent=fin?'Volver al descanso　↺':'Ver ejemplo de cierre　→';
+el('title').textContent=board?'Tres llegadas más.':'El clásico es tuyo.';
+el('line').textContent=board?'Peñarol convirtió dos de catorce. Nacional, una de once.':'Peñarol se queda con el clásico por un gol.';
+const pos=(up?altas:bajas).concat(riv);[...el('players').children].forEach((c,i)=>{c.setAttribute('cx',pos[i][0]);c.setAttribute('cy',pos[i][1])});
+const z=up?[266,16,202,105]:[97,123,122,134];['x','y','width','height'].forEach((k,i)=>el('zone').setAttribute(k,z[i]));
+el('rastro').setAttribute('d',up?'M228 198L301 106L320 36L430 50':'M237 60L199 116L181 186L197 263');
+el('caption').textContent=fin?'Tu orden al descanso':up?'Lateral alto →':'Bloque bajo →'
+}
+for(const id of ['a','b','attack','safe','half','end','go'])el(id).onclick=()=>{if(id==='a'||id==='b')board=id==='b';else if(id==='attack'||id==='safe')up=id==='attack';else fin=id==='go'?!fin:id==='end';paint()};
+el('more').onclick=()=>{el('label').textContent=fin?'El balance':'Tu charla';el('bodytext').textContent=fin?'Los dos equipos generaron peligro de pelota parada. El 2–1 es un ejemplo fijo para comparar diseños.':up?'¿Quién cubre al lateral cuando sube?':'¿Quién queda como salida al recuperar?';document.querySelector('textarea').hidden=fin;el('detail').showModal()};
+document.onpointermove=e=>{if(!matchMedia('(prefers-reduced-motion: reduce)').matches)el('photo').style.transform='translate('+((e.clientX/innerWidth-.5)*-24)+'px,'+((e.clientY/innerHeight-.5)*-14)+'px)'};
+paint()</script></html>

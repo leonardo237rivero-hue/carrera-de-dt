@@ -3067,6 +3067,13 @@ body #s-partido .cds-clave.cds-pos{font:500 14px/36px Barlow,sans-serif;backgrou
 @media(max-width:440px),(max-height:530px){body #s-partido .cds-clave.cds-pos{font-size:11px;line-height:27px;left:3%}}
 @media(max-height:530px) and (max-width:900px){body #app #s-partido.e25-activo>.tv25-pulso[open] summary{font-size:0}body #app #s-partido.e25-activo>.tv25-pulso[open] summary::after{content:'×';font-size:16px}}
 
+
+#s-temporada .cierre25 .j25-minuto,body #app #s-partido.e25-activo.cierre25 #vvMin{color:#ffd8ab;text-shadow:0 0 12px #ff7a31aa}
+#s-temporada .cierre25 .j25-minuto{border-color:#f29956;background:linear-gradient(90deg,transparent,#371707 28% 72%,transparent)}
+@media(prefers-reduced-motion:no-preference){
+ .cierre25 .j25-palco::after,.cierre25 .e25-escena:after{box-shadow:inset 0 0 50px #100905b0;transition:box-shadow 1.4s}
+}
+
 body #v28-ten .t25{max-width:990px!important;background:#0b100f;border:0;box-shadow:0 24px 100px #000b;overflow:auto;max-height:94dvh}
 body #v28-ten .t25 #v28-cuerpo{padding:clamp(18px,3vw,40px);border:0;overflow:visible;max-height:none}
 #v28-ten .t25 .noche-capitan,#v28-ten .t25 .v48-tocar,#v28-ten .t25-fin #v28-cuerpo>:is(.t25-opciones,.v30-contexto,.mini,.v48-res,.t25-pasos){display:none!important}
