@@ -2447,6 +2447,93 @@ body #app #s-prensa .deb25{min-height:100dvh}
 .tv25-cantos{display:grid!important;grid-template-columns:1fr!important;gap:6px;color:#eecb85}
 .tv25-cantos input{width:100%;min-width:0;font-size:13px}
 
+/* Partido · el estadio y la lectura tienen encuadres distintos. */
+body #app #s-partido.e25-activo>.marcador-editorial{
+ left:3vw;top:max(3vh,env(safe-area-inset-top));transform:none;
+ width:min(55vw,360px);height:78px;background:linear-gradient(100deg,#060e11fa,#0c1215dd);
+ border-top:1px solid #ddbd7d9e;box-shadow:0 8px 28px #0003
+}
+body #app #s-partido.e25-activo>.marcador-editorial:before,
+body #app #s-partido.e25-activo>.marcador-editorial:after{display:none}
+body #app #s-partido.e25-activo .marcador-club{top:12%;height:76%;font-size:clamp(10px,3.5cqw,12px)}
+body #app #s-partido.e25-activo #vvM{top:13%;font-size:30px}
+body #app #s-partido.e25-activo #vvMin{top:62%;font-size:15px}
+body #app #s-partido.e25-activo .e25-sede{top:100%;left:0;width:100%;text-align:left;color:#ffefcf;font-size:11px;padding:8px 0;text-shadow:0 1px 5px black}
+.cds-llegada{position:absolute;left:7%;bottom:28%;color:#fff6de;text-shadow:0 2px 12px #000;animation:cdsentrada 3.75s both}
+.cds-llegada strong,.cds-llegada span{display:block}
+.cds-llegada strong{font:italic 400 clamp(25px,4.1vw,64px)/1.25 Georgia,serif}
+.cds-llegada span{font:600 clamp(11px,1.3vw,16px) Barlow,sans-serif;letter-spacing:.19em;text-transform:uppercase;margin-top:10px}
+@keyframes cdsentrada{0%{opacity:0;transform:translateY(18px)}22%,65%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-10px)}}
+body #app #s-partido.e25-activo:has(.cds-llegada)>.marcador-editorial{opacity:0}
+body #app #s-partido.e25-activo>.tv25-pulso{top:max(3vh,env(safe-area-inset-top));right:3vw;left:auto;background:#081111e8}
+body #app #s-partido.e25-activo>.tv25-pulso[open]{
+ width:min(65vw,83vh,940px)!important;max-height:none;overflow:visible;
+ top:44%;right:3%;transform:translateY(-50%);background:radial-gradient(ellipse at 65% 25%,#192523,#080f10 86%);
+ padding:0 clamp(12px,2vw,30px) 8px;box-sizing:border-box;box-shadow:0 15px 50px #0009,0 0 0 100vmax #03070a6b
+}
+body #app #s-partido.e25-activo>.tv25-pulso[open] summary{text-align:right;padding:0;list-style:none}
+body #app #s-partido.e25-activo>.tv25-pulso[open] small{text-align:center;font:500 14px Barlow,sans-serif;color:#f5eacd;letter-spacing:.05em}
+body #app #s-partido .tv25-plano{margin:0 0 4px;background:linear-gradient(115deg,#081915d9,#081416ed),url('../assets/v32/cesped-corto-a.webp') center/cover}
+body #app #s-partido .tv25-plano.cds-zona{background:radial-gradient(circle at var(--zona-x) var(--zona-y),#d7b36050,transparent 24%),linear-gradient(115deg,#081915d9,#081416ed),url('../assets/v32/cesped-corto-a.webp') center/cover}
+body #app #s-partido .tv25-plano .cp-lineas{color:#ecdfbcad}
+body #app #s-partido .tv25-plano i{width:5.25%;filter:drop-shadow(0 3px 3px #0008)}
+body #app #s-partido .tv25-plano b{width:1.85%;background:#fff9d4;box-shadow:0 0 0 2px #292317,0 0 13px #ffe290}
+@media(max-aspect-ratio:5/4){
+ body #app #s-partido.e25-activo>.tv25-pulso[open]{width:min(94vw,74vh)!important;top:46%}
+}
+@media(max-width:600px){
+ body #app #s-partido.e25-activo>.marcador-editorial{width:60vw;height:65px}
+ body #app #s-partido.e25-activo #vvM{font-size:23px}
+ body #app #s-partido.e25-activo>.tv25-pulso summary{font-size:10px;padding:0 9px}
+}
+@media(max-height:530px){
+ body #app #s-partido.e25-activo>.tv25-pulso[open]{width:min(65vw,78vh)!important;top:38%;padding-bottom:0}
+ body #app #s-partido.e25-activo>.tv25-pulso[open] small{padding:3px;font-size:11px}
+ body #app #s-partido.e25-activo>.tv25-pulso[open] summary{line-height:35px;min-height:35px}
+ body #app #s-partido.e25-activo>.marcador-editorial{width:31vw;height:65px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #s-partido.e25-activo>.tv25-pulso[open] .tv25-plano{animation:cdslectura .46s ease-out both}
+ @keyframes cdslectura{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+}
+
+
+#s-partido .cds-trazo{display:none;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#s-partido .cds-zona .cds-trazo{display:block}
+#s-partido .cds-clave{position:absolute;top:0;left:5%;font:italic 16px/44px Georgia,serif;color:#f2e7d0;pointer-events:none}
+body #app #s-partido.e25-activo>.tv25-pulso[open] summary{font-size:10px;letter-spacing:.1em}
+body #app #s-partido.e25-activo>.tv25-pulso[open]{width:min(61vw,80vh,940px)!important}
+body #app #s-partido.e25-activo:has(.tv25-pulso[open])>.marcador-editorial{width:min(31vw,340px)}
+@media(max-aspect-ratio:5/4){
+ body #app #s-partido.e25-activo>.tv25-pulso[open]{width:min(94vw,70vh)!important;top:47%}
+ body #app #s-partido.e25-activo:has(.tv25-pulso[open])>.marcador-editorial{width:min(60vw,340px)}
+}
+@media(max-height:530px){
+ body #app #s-partido.e25-activo>.tv25-pulso[open]{width:min(61vw,71vh)!important;top:35%}
+ #s-partido .cds-clave{font-size:12px;line-height:35px}
+ body #app #s-partido.e25-activo>.tv25-pulso[open] summary{font-size:9px}
+}
+@media(max-width:370px){#s-partido .cds-clave{font-size:12px}}
+body #app #s-partido.e25-activo>.marcador-editorial{transition:opacity .55s}
+body #app #s-partido.e25-activo:has(.cds-llegada) .e25-visor{opacity:0;pointer-events:none}
+@media(prefers-reduced-motion:reduce){body #app #s-partido.e25-activo>.marcador-editorial{transition:none}}
+
+
+body #app #s-partido.e25-activo:has(.cds-llegada)>.controles-banco{background:transparent;border-color:transparent;box-shadow:none}
+body #app #s-partido.e25-activo:has(.cds-llegada)>.e25-leer{opacity:0;pointer-events:none}
+@media(max-height:530px){
+ body #app #s-partido.e25-activo>.tv25-pulso[open]{top:33%;width:min(61vw,66vh)!important}
+ body #app #s-partido.e25-activo>.tv25-pulso[open] summary{line-height:31px;min-height:31px}
+ #s-partido .cds-clave{line-height:31px;font-size:11px}
+}
+
+
+body #app #s-partido.e25-activo:has(.cds-llegada)>.controles-banco,
+body #app #s-partido.e25-activo:has(.cds-llegada)>.tv25-pulso,
+body #app #s-partido.e25-activo:has(.cds-llegada)>.e25-leer{visibility:hidden}
+#s-partido .cds-saltar{display:none}
+body #app #s-partido.e25-activo:has(.cds-llegada)>.cds-saltar{display:block;position:absolute;z-index:4;right:4%;bottom:6%;font:500 15px Barlow,sans-serif;color:#ffebc6;background:#080d10be;border:none;border-left:2px solid #e3c17b;padding:14px 18px;cursor:pointer}
+
 /* A1 — predio, A3 — comparación */
 body #s-plantel[data-sala25=once]:has(.cp-escena) .s25-fondo{background-position:center 27%;filter:brightness(.85) saturate(.75);height:76vh}
 body #s-plantel[data-sala25=once]:has(.cp-escena) .sala25:after{background:linear-gradient(90deg,#070d11ed,#07101286 41%,#04080b20),linear-gradient(#081015be,transparent 36%,#060e10 74%)}

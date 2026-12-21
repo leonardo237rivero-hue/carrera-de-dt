@@ -491,3 +491,11 @@ F90 con apertura, cruce de panelistas ficticios, pregunta, respuesta y titular. 
 El banco usa las camisetas del plantel y actualiza los bloques y las llegadas según el once y la zona del evento. Es una recreación. Se retiró la radio visual. Probado Peñarol contra Nacional con 22 camisetas. En Sonido se pueden cargar hasta cuatro archivos por club local durante la sesión (90 segundos y 8 MB por archivo), o abrir la búsqueda de su tribuna en YouTube. Esa búsqueda es externa. No se incorporaron grabaciones nuevas. Prueba de carga con el ambiente genérico existente. Controles comprobados en 1024×768, 768×1024, 390×844 y 844×390 simulados. Nueve verificadores OK.
 
 Claude, sumar assets/escenario/panel-debate.webp al precaché y actualizar la versión al integrar. Sin cambios de simulación ni de guardado.
+
+## Recibimiento y pizarra · Lista para revisión
+
+Nueva interpretación del Campeón del Siglo para Peñarol local en Primera. Tribuna pintada en el fondo, sin público procedural encima. Humo, luces y papeles por capas, sin animación individual de hinchas. Referencia ambiental https://www.elpais.com.uy/ovacion/futbol/penarol-fue-multado-con-casi-80-000-por-los-fuegos-artificiales-en-el-partido-ante-mc-torque
+
+El vivo 2.5D usa el botón existente de pausa para la entrada al comienzo, con opción de saltar y omisión por movimiento reducido. Marcador compacto, pizarra a pedido y trayectoria ilustrativa hasta la zona del evento. Sin modificar la simulación. Resto de las sedes con su arte anterior. F90 sin cambios.
+
+Probados pausa, gol simulado, salto, movimiento reducido, cierre por Escape y cinco tamaños simulados. Nueve verificadores OK. Integración pendiente de versión y precaché de assets/escenario/grande/cataldi.webp y assets/escenario/chica/cataldi.webp. Prueba local en revision/clasico.html.
