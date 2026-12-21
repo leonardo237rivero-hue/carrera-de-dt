@@ -3048,6 +3048,25 @@ body #app #s-partido.e25-activo #vvM{top:9%}
  body.recorrido-noche #s-temporada.j25-activa .j25-agenda{margin-block:0}
 }
 
+
+#s-temporada .j25-minuto i{position:absolute;font-style:normal;font-size:.75em;margin-left:.04em}
+#s-temporada .j25-tenencia{margin:5px 2% 0;display:grid;align-items:center;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;font:500 13px/1.25 Barlow,sans-serif;text-align:center;color:#f2dfb4}
+.j25-tenencia b{color:#ffd57c;font-size:17px;font-variant-numeric:tabular-nums}
+.j25-tenencia b:last-child{color:#a7d9f1}
+.j25-curva{position:relative;height:26px;display:grid;grid-template-columns:repeat(90,1fr);gap:1px;background:linear-gradient(transparent 12px,#b4c3be42 12px 13px,transparent 13px)}
+.j25-curva i{grid-row:1;align-self:end;margin-bottom:13px;background:#edc16e}
+.j25-curva i.visita{align-self:start;margin:13px 0 0;background:#90cde7}
+@media(max-width:520px){#s-temporada .j25-tenencia{gap:5px;font-size:12px}.j25-tenencia b{font-size:14px}}
+
+
+body #s-temporada .j25-sonido{position:absolute;right:8px;top:5px;z-index:3;color:#ffe3a2;font:500 13px Barlow,sans-serif;padding:0 10px;min-height:40px;background:#040b0dcf;border:0}
+body #s-temporada .j25-sonido:hover{background:#221e12}
+.j25-palco:has(.j25-ambiente:not([hidden]))~.j25-sonido{opacity:0;pointer-events:none}
+.j25-palco .j25-sede{max-width:calc(100% - 142px)}
+body #s-partido .cds-clave.cds-pos{font:500 14px/36px Barlow,sans-serif;background:linear-gradient(90deg,#edc16e var(--posesion),#90cde7 var(--posesion)) left bottom/100% 3px no-repeat}
+@media(max-width:440px),(max-height:530px){body #s-partido .cds-clave.cds-pos{font-size:11px;line-height:27px;left:3%}}
+@media(max-height:530px) and (max-width:900px){body #app #s-partido.e25-activo>.tv25-pulso[open] summary{font-size:0}body #app #s-partido.e25-activo>.tv25-pulso[open] summary::after{content:'×';font-size:16px}}
+
 body #v28-ten .t25{max-width:990px!important;background:#0b100f;border:0;box-shadow:0 24px 100px #000b;overflow:auto;max-height:94dvh}
 body #v28-ten .t25 #v28-cuerpo{padding:clamp(18px,3vw,40px);border:0;overflow:visible;max-height:none}
 #v28-ten .t25 .noche-capitan,#v28-ten .t25 .v48-tocar,#v28-ten .t25-fin #v28-cuerpo>:is(.t25-opciones,.v30-contexto,.mini,.v48-res,.t25-pasos){display:none!important}

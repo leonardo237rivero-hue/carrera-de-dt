@@ -98,6 +98,21 @@ function hoja(){
 const fotos='pasto tecnico grito fuego banco lluvia humo flash papeles vidrio cielo radio tablero'.split(' ');
 // El orden del marcador es A, B incluso cuando dirigimos a B. La grada
 // pertenece a la sede, el técnico y el ayudante a nuestro club.
+const canchasUY25={
+ "Nacional": "parque-central",
+ "Defensor Sporting": "franzini",
+ "Danubio": "jardines",
+ "Liverpool": "belvedere",
+ "Montevideo Wanderers": "viera",
+ "Cerro": "troccoli",
+ "Racing de Montevideo": "roberto",
+ "Boston River": "campeones",
+ "Plaza Colonia": "suppici",
+ "Cerro Largo": "ubilla",
+ "Progreso": "paladino",
+ "Rampla Juniors": "olimpico",
+ "River Plate de Montevideo": "saroldi"
+};
 function sedeBanda25(local,visita,neutral){
  const id=identidad25(local,S.division),base=S.division<3;
  const nivel=neutral?3:id.nivel;
@@ -112,6 +127,7 @@ function sedeBanda25(local,visita,neutral){
    (/flamengo|al-hilal|marsella|corinthians|la-galaxy|inter-miami|liverpool-fc/.test(fondo)?'tarde':
      /milan|bayern-munchen|al-nassr/.test(fondo)?'cubierta':['noche','lluvia','noche','noche'][variante%4]);
  return {...cancha,local,visita,neutral:!!neutral,lugar:nombre,base,nivel,fondo,escala,clima,variante,
+   fotoUY:!neutral&&!base&&cancha.pais==="Uruguay"&&canchasUY25[local.n],
    carbonero:!base&&cancha.especial==='penarol'};
 }
 function identificarBanda25(nodo,id){
@@ -252,10 +268,7 @@ async function laminas(id){
    const img=new Image();img.decoding='async';img.src='assets/escenario/'+carpeta+'/'+k+'.webp';
    await img.decode();arte[k]=img;
  })]);
- if(id.carbonero){
-   const foto=new Image();foto.src='assets/escenario/'+carpeta+'/cataldi.webp';
-   try{await foto.decode();arte.cataldi=foto}catch{}
- }
+ arte.cataldi=await tribunaLocal25(id,carpeta);
  if(!arte.cataldi)arte.pasto=componerBanda25(id,fondo,arte.pasto);
  return {arte,carpeta};
 }
@@ -678,7 +691,7 @@ function montar(V,arte,carpeta,id,continuar){
      g.drawImage(arte.cataldi,0,0,1600,900);
      const fuerza=gol?1:estado==='silencio'?.11:estado==='alentando'?.72:.4;
      g.globalCompositeOperation='screen';
-     for(const [cx,cy,k] of [[528,390,0],[1006,467,1],[1378,413,2]]){
+     if(id.carbonero)for(const [cx,cy,k] of [[528,390,0],[1006,467,1],[1378,413,2]]){
        const pulsoLuz=.77+.14*sin(reloj*5+k)+.09*sin(reloj*13+k);
        halo(cx,cy,108,'255,130,34',(.16+intro*.37+fuerza*.29)*pulsoLuz);
        halo(cx,cy,24,'255,194,91',.86*pulsoLuz);
@@ -688,7 +701,7 @@ function montar(V,arte,carpeta,id,continuar){
        g.globalAlpha=1
      }
      if(!quieto){
-       for(let i=0;i<(chico?55:118);i++){
+       for(let i=0;i<(chico?55:118)*id.escala;i++){
          const f=sin(i*152.3+reloj*(1.1+i%5));
          if(f<.84)continue;
          const fx=310+(i*743)%1220,fy=380+(i*157)%145;
@@ -778,7 +791,18 @@ function montar(V,arte,carpeta,id,continuar){
    if(!quieto&&(!V.pausa||entrada.isConnected))agendar();else previo=0;
  }
  // En pausa y con movimiento reducido, un cambio de minuto o evento pide una sola actualización.
- const marcadorObserver=new MutationObserver(agendar);
+ // El vivo ya publica su propia estadística en el orden DT / rival.
+ function leerTenencia(){
+   const dato=pista.querySelector('#vvStats .st span');
+   if(!dato)return;
+   const propia=parseInt(dato.textContent,10);
+   if(!Number.isFinite(propia))return;
+   const a=propio?propia:100-propia;
+   clave.textContent=a+'% · '+tr('Posesión est.','Posse est.','Est. poss.')+' · '+(100-a)+'%';
+   clave.classList.add('cds-pos');clave.style.setProperty('--posesion',a+'%')
+ }
+ leerTenencia();
+ const marcadorObserver=new MutationObserver(()=>{leerTenencia();agendar()});
  function inclinar(e){
    if(quieto||document.hidden||!Number.isFinite(e.beta)||!Number.isFinite(e.gamma))return;
    if(!origen)origen=[e.gamma,e.beta];
@@ -827,7 +851,7 @@ function montar(V,arte,carpeta,id,continuar){
    oir(window,'resize',encuadrar);
    oir(document,'visibilitychange',()=>{if(document.hidden)cancelar();else{origen=null;agendar()}});
    oir(reducido,'change',acceso);
-   for(const sel of ['#vvM','#vvMin','#vvFeed','#v14-jugada']){
+   for(const sel of ['#vvM','#vvMin','#vvFeed','#v14-jugada','#vvStats']){
      const el=pista.querySelector(sel);if(el)marcadorObserver.observe(el,{childList:true,subtree:true,characterData:true});
    }
    for(const e of V.ev)registrar(e.m,cronica(e));
@@ -932,7 +956,7 @@ function identidad25(club,division=3){
  const region=pais==='España'?'espana':pais==='Uruguay'||pais==='Argentina'?'plata':'resto';
  const lugar=typeof LUGARES_CLUB!=='undefined'&&LUGARES_CLUB[nombre];
  const info=typeof CLUB_INFO!=='undefined'&&CLUB_INFO[nombre];
- const estadio=lugar?.cancha||info?.est||nombre;
+ const estadio=({'Boston River':'Estadio Campeones Olímpicos · Florida','Plaza Colonia':'Estadio Alberto Suppici'})[nombre]||lugar?.cancha||info?.est||nombre;
  // Sólo se imprime un nombre propio del predio si existe en el catálogo.
  const sede=lugar?.cantera||tr('Predio de ','Centro de treinos · ','Training ground · ')+nombre;
  const [primario,secundario]=club.c||['#F0D08C','#162232'];
@@ -6626,6 +6650,7 @@ function balanceo25(signal,ver){
    if([...fila.querySelectorAll('.tk-eq')].some((e,i)=>e.textContent.trim()!==[p.A.club.n,p.B.club.n][i]))return;
    const vida=new AbortController();
    actual={vida,fila};
+   pulsoLiga25(fila,p,vida.signal);
    const agenda=calendario25(S.temp,j,fila,vida.signal);
    posicionesFecha25(j,fila,vida.signal,agenda);
    // El ticker ya resolvió la jornada. Solo cambia su reloj de presentación.
@@ -6697,7 +6722,10 @@ function balanceo25(signal,ver){
      minuto.setAttribute('aria-hidden','true');
      const actualizar=()=>{
        const valor=reloj.textContent.trim();
-       minuto.textContent=/^[0-9]+['′]?$/.test(valor)?parseInt(valor,10)+'′':valor;
+       minuto.textContent=valor;
+       if(/^\d+['′]?$/.test(valor)){
+         minuto.textContent=String(parseInt(valor,10));crear(minuto,'i','','′')
+       }
      };
      const observador=new MutationObserver(actualizar);
      observador.observe(reloj,{childList:true,characterData:true,subtree:true});actualizar();
@@ -6744,7 +6772,7 @@ function balanceo25(signal,ver){
      }
      const baja=salida>.08;
      const nuestroGol=reaccion&&local===soyLocal;
-     const ambiente=nuestroGol?(soyLocal?tr('Explota la tribuna','Explode a torcida','The stands erupt'):tr('Festeja la visita','Festa visitante','Away fans celebrate')):
+     const ambiente=reaccion&&!nuestroGol?tr('Gol en contra','Gol adversário','Goal conceded'):nuestroGol?(soyLocal?tr('Explota la tribuna','Explode a torcida','The stands erupt'):tr('Festeja la visita','Festa visitante','Away fans celebrate')):
        baja&&!reaccion&&margen>=3?tr('Se van los locales','A torcida vai embora','Home fans head out'):'';
      if(ambiente!==veredicto.textContent){veredicto.textContent=ambiente;veredicto.hidden=!ambiente}
      const gradaLocal=neutral?nuestroGol:local;
@@ -6752,7 +6780,7 @@ function balanceo25(signal,ver){
      const impulso=reaccion?Math.sin(Math.PI*edad/4.3):0;
      const z=Math.max(w/1500,h/650)*(1.04+.035*impulso+(fijo?0:.012*Math.sin(t*.85)));
      g.setTransform(r,0,0,r,0,0);
-     g.save();g.translate(w*.5+8*x,h*.54+4*y);g.scale(z,z);g.translate(-800,cataldi?-436:-350);
+     g.save();g.translate(w*.5+8*x,h*.54+4*y);g.scale(z,z);g.translate(-800,id.fotoUY?-490:cataldi?-436:-350);
      g.drawImage(fondo,0,0,1600,900);
      g.translate(x*17+(fijo?0:4*Math.sin(.38*t)),0);
      g.save();
@@ -6760,7 +6788,7 @@ function balanceo25(signal,ver){
      if(cataldi){
        g.globalAlpha=baja?salida*.78:reaccion?(gradaLocal?.13:.36):.035+.016*Math.sin(t*2);
        g.fillStyle=baja||reaccion&&!gradaLocal?'#03080d':'#f2ab46';g.fillRect(0,0,1600,900);
-       if(reaccion&&gradaLocal){
+       if(reaccion&&gradaLocal&&id.carbonero){
          g.globalCompositeOperation='screen';
          for(const [fx,fy] of [[528,390],[1006,467],[1378,413]]){
            const luz=g.createRadialGradient(fx,fy,0,fx,fy,105+26*Math.sin(edad*5+fx));
@@ -6963,8 +6991,8 @@ function posicionesFecha25(j,fila,signal,agenda){
 })();
 
 async function tribunaLocal25(id,tam){
- if(!id.carbonero)return null;
- const img=new Image();img.src=arte25('cataldi',tam);
+ if(!id.carbonero&&!id.fotoUY)return null;
+ const img=new Image();img.src=id.fotoUY?'assets/escenario/uruguay/'+id.fotoUY+'.webp':arte25('cataldi',tam);
  try{await img.decode();return img}catch{return null}
 }
 
@@ -7130,6 +7158,118 @@ function calendario25(TT,actual,fila,signal){
  const resize=new ResizeObserver(centrar);resize.observe(tira);
  signal.addEventListener('abort',()=>{resize.disconnect();calendario.remove()},{once:true});
  return calendario
+}
+
+
+// Esta liga no registra pases. Estimar tramos sin consultar el resultado
+// precalculado ni consumir azar de la partida.
+function pulsoLiga25(fila,p,signal){
+ const reloj=document.getElementById('tkMin'),mar=fila.querySelector('.tk-mar');
+ if(!reloj||!mar)return;
+ const panel=document.createElement('div');panel.className='j25-tenencia';
+ panel.innerHTML='<b></b><div><span></span><div class="j25-curva" aria-hidden="true"></div></div><b></b>';
+ const [iz,der]=panel.querySelectorAll('b'),leyenda=panel.querySelector('span'),curva=panel.querySelector('.j25-curva');
+ fila.append(panel);
+ const local=p.A.club.n,visita=p.B.club.n,signo=p.A.yo?1:-1;
+ const peso=e=>{
+   const estilo=e.yo?S.modelo:e.modelo;
+   return (e.club.niv||3)*2+(estilo?.ofe==='posicional'||e.e==='Posesion'?6:0)
+ };
+ const fase=hashS(local+visita+S.temp.j)%401;
+ const titulo=tr('Posesión estimada','Posse estimada','Estimated possession');
+ panel.title=tr('Promedio del partido y dominio por tramos según estilos, nivel, marcador y expulsiones.','Média e domínio por trecho conforme estilo, nível, placar e expulsões.','Average and spells based on style, strength, score and red cards.');
+ const audio=sonidoFecha25(signal,local);
+ let inercia=0,anterior=0,ga=0,gb=0,suma=0,control=50,fin=false;
+ function ver(){
+   if(!fila.isConnected||signal.aborted)return;
+   const valor=parseInt(reloj.textContent,10),final=!Number.isFinite(valor),m=final?90:min(90,valor);
+   const [a,b]=mar.textContent.match(/\d+/g)?.map(Number)||[0,0];
+   const gol=a>ga||b>gb;
+   const rojas=[...fila.querySelectorAll('.tk-ev .roja')].reduce((n,r)=>n+(r.parentNode.id.endsWith('-a')?-1:1),0);
+   const base=51+peso(p.A)-peso(p.B)+rojas*6;
+   for(let i=anterior+1;i<=m;i++){
+     // Alternar rachas cortas sin repetir una onda a intervalos fijos.
+     const giro=hashS(fase+'|'+i)%1000/500-1;
+     inercia=max(-26,min(26,.68*inercia+giro*18));
+     control=max(15,min(85,base+inercia+max(-6,min(6,(gb-ga)*3))));
+     if(gol&&i===m)control=a>ga?75:25;
+     suma+=control;
+     const bar=document.createElement('i');
+     bar.style.height=(2+abs(control-50)*.31)+'px';
+     bar.className=control>=50?'local':'visita';curva.append(bar)
+   }
+   const pc=m?Math.round(suma/m):50;
+   iz.textContent=pc+'%';der.textContent=(100-pc)+'%';
+   const tramo=final||!m||m===45?'':control>=50?local:visita;
+   leyenda.textContent=titulo+(tramo?tr(' · Ahora ', ' · Agora ', ' · Now ')+tramo:'');
+   panel.setAttribute('aria-label',titulo+' · '+local+' '+pc+'% · '+visita+' '+(100-pc)+'%');
+   if(!tmp.saltar&&!fin){
+     if(!anterior&&m>0&&m<=2)audio.pito(1);
+     if(m===45&&anterior<45)audio.pito(2);
+     if(gol)audio.gol((a>ga)===(signo===1));
+     if(final)audio.pito(3)
+   }
+   anterior=m;ga=a;gb=b;fin=final;audio.fin=fin
+ }
+ const obs=new MutationObserver(ver);
+ for(const el of [reloj,mar])obs.observe(el,{childList:true,subtree:true,characterData:true});
+ signal.addEventListener('abort',()=>{obs.disconnect();panel.remove()},{once:true});ver()
+}
+function sonidoFecha25(signal,local){
+ const original=sonar;
+ // v33 dispara un gol desde el resultado final al iniciar la fecha.
+ // Durante la reproducción sólo el marcador de nuestro partido lo anuncia.
+ function filtro(tipo){
+   if(S.pant==='temporada'&&(tipo==='gol'||tipo==='golrival'))return;
+   return original.apply(this,arguments)
+ }
+ sonar=filtro;
+ const activo=()=>mezclaAudio.activo&&!document.hidden&&S.pant==='temporada'&&!tmp.saltar&&!tmp.pausa;
+ const golpes=BOMBOS_CANCHA[local]||[[0,3,6,8,12],[0,4,8,11,14],[0,2,6,9,12]][hashS(local)%3];
+ let paso=0,retorno=0;
+ const api={
+   pito(n){if(activo())window.silbatoV33?.(n)},
+   gol(favor){
+     if(!activo()||!mezclaAudio.efectos)return;
+     if(sonidoEstado.buffers.gol)original(favor?'gol':'golrival');
+     retorno=performance.now()+(favor?2400:1700)
+   }
+ };
+ const pulso=()=>{
+   const suena=activo()&&!api.fin,amb=sonidoEstado.amb;
+   const volumen=mezclaAudio.ambiente/100*(performance.now()<retorno?.16:paso%16<8?.72:.51);
+   if(!suena||!mezclaAudio.cantos||!volumen)return;
+   const c=contextoSonoro();if(!c||c.state!=='running')return;
+   if(amb)amb.g.gain.setTargetAtTime(volumen,c.currentTime,.2);
+
+   if(golpes.includes(paso++%16)){
+     const o=c.createOscillator();o.frequency.setValueAtTime(125,c.currentTime);
+     o.frequency.exponentialRampToValueAtTime(49,c.currentTime+.16);
+     efectoFuente(c,o,volumen*.32,.23)
+   }
+ };
+ const boton=document.createElement('button');
+ boton.type='button';boton.className='j25-sonido';boton.dataset.audioActivar='';
+ boton.setAttribute('aria-pressed',String(mezclaAudio.activo));
+ let intencion;
+ const recordar=e=>{if(e.target===boton)intencion=!mezclaAudio.activo};
+ window.addEventListener('pointerdown',recordar,{capture:true,signal});
+ window.addEventListener('keydown',recordar,{capture:true,signal});
+ boton.addEventListener('click',()=>{
+   if(intencion!==mezclaAudio.activo)activarAudio();
+   intencion=undefined;
+   actualizarAudioUI()
+ },{signal});
+ const palco=document.querySelector('#s-temporada .tk-p.yo');
+ palco?.append(boton);actualizarAudioUI();
+ signal.addEventListener('abort',()=>boton.remove(),{once:true});
+ const timer=setInterval(pulso,355+hashS(local)%55);
+ document.addEventListener('visibilitychange',pulso,{signal});
+ signal.addEventListener('abort',()=>{
+   if(sonar===filtro)sonar=original;
+   clearInterval(timer);sincronizarAmbiente()
+ },{once:true});
+ return api
 }
 
 // La respuesta de v28 vuelve a crear los hijos del diálogo. Los botones

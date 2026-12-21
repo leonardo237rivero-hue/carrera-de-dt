@@ -527,3 +527,13 @@ Probado 1–1 en la demo local (22,88 segundos hasta fecha 2), gol local y visit
 ## Minuto de partido · Lista para revisión
 
 Liga 2.5D con el minuto sobre el resultado, sincronizado con tkMin y fuera del texto del marcador. En celular apaisado se conserva también en la barra. Minuto ampliado en el clásico. Probado en Chrome con 1024×768, 390×844, 844×390 y 768×1024 simulados y con la demo del clásico. Sin cambios de ritmo ni recursos nuevos.
+
+## Uruguay · Lista para revisión
+
+La liga 2.5D conserva el ritmo. Reloj centrado por dígitos, barras de estimación por minuto (local arriba, visitante abajo), acumulado y equipo con dominio estimado del tramo. La liga no registra pases. Es una visualización con nivel, estilo, oscilación determinista, rojas y goles visibles. No usa el resultado futuro ni cambia la simulación. La pizarra del clásico toma la posesión de vvStats orientada local/visitante.
+
+Los cantos y el gol son los audios compartidos del juego. Bombo por local, reacción a favor y en contra, silbatos y control de audio. Durante la jornada se filtra temporalmente el gol anticipado de v33 en sonar y se llama al audio original cuando cambia el marcador. El filtro se retira al salir. Sin canciones identificables de cada club.
+
+Agregar al caché al publicar los 13 WebP de assets/escenario/uruguay/ (parque-central, franzini, jardines, belvedere, viera, troccoli, roberto, campeones, suppici, ubilla, paladino, olimpico, saroldi). Primera con local definido en jornada, banco y vivo. Peñarol mantiene Cataldi. Sedes neutrales y formativas conservan su tratamiento. Las gradas pintadas se atenúan en la goleada, no se retiran hinchas individuales. Arquitectura interpretada, sin exactitud fotográfica garantizada.
+
+Probadas 14 localías en Chrome, cuatro tamaños simulados, demo del clásico y activación de sonido. Nueve verificadores OK. Falta TV y tablet física. Prueba aislada local en revision/uruguay.html.
