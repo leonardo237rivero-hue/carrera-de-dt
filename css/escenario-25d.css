@@ -3018,6 +3018,36 @@ body #s-temporada .j25-sensor{position:absolute;z-index:2;right:8px;bottom:55px;
  .j25-palco:has(.j25-ambiente:not([hidden])) .j25-sede{max-width:48%;font-size:11px}
 }
 
+
+/* El reloj original sigue disponible para lectores de pantalla. */
+body.recorrido-noche #s-temporada.j25-activa:has(.j25-minuto) #tkMin{
+ position:absolute;clip-path:inset(50%);height:1px;width:1px;min-width:0;overflow:hidden
+}
+body.recorrido-noche #s-temporada.j25-activa .tk-reloj{max-width:none}
+#s-temporada .j25-minuto{
+ position:absolute;z-index:2;left:50%;bottom:54px;transform:translateX(-50%);
+ min-width:2.6em;padding:3px 12px 5px;text-align:center;white-space:nowrap;
+ color:#ffe1a0;background:linear-gradient(90deg,#040b0c99,#040a0bf5 28% 72%,#040b0c99);
+ font:600 clamp(23px,2.65vw,34px)/1 Barlow,sans-serif;font-variant-numeric:tabular-nums;
+ border-bottom:1px solid #dcb45b;text-shadow:0 1px 5px #000
+}
+body #app #s-partido.e25-activo #vvMin{font:600 clamp(20px,2vw,23px)/1 Barlow,sans-serif;color:#ffda83;top:57%;font-variant-numeric:tabular-nums}
+body #app #s-partido.e25-activo #vvM{top:9%}
+@media(max-width:600px){
+ body #s-temporada .j25-palco:has(.j25-minuto) .j25-sensor{bottom:53px;max-width:32%;line-height:1.15;padding:6px;font-size:12px}
+}
+
+
+/* En celulares apaisados el campo puede empezar debajo del pliegue. */
+@media(max-height:480px) and (orientation:landscape){
+ body.recorrido-noche #s-temporada.j25-activa:has(.j25-minuto) #tkMin{
+   position:static;clip-path:none;overflow:visible;width:auto;height:auto;min-width:58px;
+   font:600 24px/1 Barlow,sans-serif;color:#ffe1a0;text-align:center
+ }
+ body.recorrido-noche #s-temporada.j25-activa{gap:5px}
+ body.recorrido-noche #s-temporada.j25-activa .j25-agenda{margin-block:0}
+}
+
 body #v28-ten .t25{max-width:990px!important;background:#0b100f;border:0;box-shadow:0 24px 100px #000b;overflow:auto;max-height:94dvh}
 body #v28-ten .t25 #v28-cuerpo{padding:clamp(18px,3vw,40px);border:0;overflow:visible;max-height:none}
 #v28-ten .t25 .noche-capitan,#v28-ten .t25 .v48-tocar,#v28-ten .t25-fin #v28-cuerpo>:is(.t25-opciones,.v30-contexto,.mini,.v48-res,.t25-pasos){display:none!important}

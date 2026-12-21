@@ -6691,6 +6691,18 @@ function balanceo25(signal,ver){
    let tanteo=goles(),t=0,ultimo=0,gol=-10,local=false,raf=0,visible=true;
    let x=0,y=0,px=0,py=0,salida=0;
    const reloj=raiz.querySelector('#tkMin');
+   if(reloj){
+     // Fuera del texto de .tk-mar para que el minuto nunca cuente como gol.
+     const minuto=crear(palco,'span','j25-minuto');
+     minuto.setAttribute('aria-hidden','true');
+     const actualizar=()=>{
+       const valor=reloj.textContent.trim();
+       minuto.textContent=/^[0-9]+['′]?$/.test(valor)?parseInt(valor,10)+'′':valor;
+     };
+     const observador=new MutationObserver(actualizar);
+     observador.observe(reloj,{childList:true,characterData:true,subtree:true});actualizar();
+     signal.addEventListener('abort',()=>observador.disconnect(),{once:true})
+   }
    const nuestros=identidad25(soyLocal?id.local:id.visita,S.division);
    const color=nuestros.primario||'#ffda91';
    const veredicto=crear(palco,'span','j25-ambiente');

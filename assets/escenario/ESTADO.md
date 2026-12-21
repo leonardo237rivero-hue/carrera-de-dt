@@ -523,3 +523,7 @@ En jornadas 2.5D el reloj de presentación cambia temporalmente a 190/63/19 ms p
 Papelitos, flashes y luz en el sector que festeja. Si el DT visitante gana por tres o más desde el minuto 60, empieza la salida gradual por las escaleras de tribunas generadas. La Cataldi pintada atenúa la iluminación sin quitar personas individuales. No se aplica el abandono en sede neutral.
 
 Probado 1–1 en la demo local (22,88 segundos hasta fecha 2), gol local y visitante, 0–3 controlado, tamaños 1024×768 y 390×844. Nueve verificadores OK. Integrar con actualización de caché. Sin arte nuevo.
+
+## Minuto de partido · Lista para revisión
+
+Liga 2.5D con el minuto sobre el resultado, sincronizado con tkMin y fuera del texto del marcador. En celular apaisado se conserva también en la barra. Minuto ampliado en el clásico. Probado en Chrome con 1024×768, 390×844, 844×390 y 768×1024 simulados y con la demo del clásico. Sin cambios de ritmo ni recursos nuevos.
