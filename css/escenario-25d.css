@@ -2298,6 +2298,56 @@ body #s-prensa[data-sala25=micro]>.noche-detalle>summary{padding:6px 0!important
  body #s-prensa[data-sala25=micro] .v62-frases button{padding-block:6px}
 }
 
+.tv25-foto,.tv25-cinta{display:flex;align-items:center;gap:12px;margin:12px 0}
+.tv25-foto img,.tv25-avatar{width:54px;height:54px;object-fit:cover;object-position:50% 35%;border-radius:50%;border:1px solid #f1cd86}
+.tv25-foto label,.tv25-foto button,.tv25-hablar{position:relative;cursor:pointer;background:#101818df;border:1px solid #c3ad78;color:#ffe2a9;padding:12px;font:500 15px Barlow,sans-serif}
+.tv25-foto label:focus-within{outline:2px solid #ffdc87}
+.tv25-foto input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
+.tv25-cinta{color:#eee;font:500 12px Barlow,sans-serif;text-transform:uppercase;letter-spacing:.12em}
+.tv25-cinta strong{background:#b92623;padding:7px 10px;color:white}
+#s-prensa .tv25-hablar:not([hidden]){display:block;background:#eed195;color:#151919;margin:12px 0;text-align:left;font-weight:600}
+#s-prensa.tv25-propia .v62-frases,#s-prensa .tv25-hablar[hidden]{display:none!important}
+body #s-prensa[data-sala25=micro]>.tv25-corte{position:fixed;inset:0;z-index:2000;pointer-events:none;width:100%!important;max-width:none!important;display:grid;place-items:center;align-content:center;gap:16px;background:linear-gradient(117deg,#070c11 38%,#1a2a36 38.2%,#0a151c 65%,#ab2527 65.2%,#8e1618 67%,#090f14 67.2%);animation:tv25-entrada 1.24s cubic-bezier(.2,.7,.2,1) both}
+.tv25-corte img{width:min(230px,43vw);height:auto;max-height:20vh;object-fit:contain}
+.tv25-corte b{color:white;font:600 clamp(22px,4vw,48px) Barlow,sans-serif}
+.tv25-corte small{color:white;background:#b22025;text-transform:uppercase;letter-spacing:.13em;padding:8px 14px}
+@keyframes tv25-entrada{0%{clip-path:polygon(0 0,0 0,0 100%,0 100%)}24%,74%{clip-path:polygon(0 0,120% 0,100% 100%,-20% 100%)}100%{clip-path:polygon(120% 0,120% 0,100% 100%,100% 100%)}}
+#v28-ten .tv25-var>svg{display:none}
+.tv25-linea{position:absolute;inset:0;overflow:hidden;background:linear-gradient(#06121288,#06121244),url('../assets/v32/cesped-corto-a.webp') center/cover}
+.tv25-linea:before{content:'';position:absolute;inset:0 0 0 58%;border-left:2px dashed #f7d491;background:#f6ce751c;transform:skew(-13deg)}
+.tv25-linea strong{position:absolute;left:6%;top:8%;font:500 13px Barlow,sans-serif;text-transform:uppercase;letter-spacing:.14em}
+.tv25-linea i{position:absolute;width:18px;aspect-ratio:1;border-radius:50%;background:#efd597;border:2px solid white;box-shadow:0 8px 12px #0008;top:45%;left:57%}
+.tv25-linea i:nth-child(2){background:#304f68;left:59%;top:32%}
+.tv25-linea i:nth-child(3){left:30%;top:61%}
+.tv25-linea i:nth-child(4){width:9px;left:53%;top:48%;background:white}
+@media(prefers-reduced-motion:no-preference){
+.t25-actual .tv25-linea i:nth-child(4){animation:tv25-pase 1.7s .25s both}
+.t25-actual .tv25-linea i:first-child{animation:tv25-desmarque 1.6s .15s both}
+@keyframes tv25-pase{from{translate:-20vw 4vh}}
+@keyframes tv25-desmarque{from{translate:-8vw -2vh}}
+}
+#s-prensa[data-sala25=micro] .v62-propia:not([open]) summary{display:none}
+.tv25-persona{font:500 14px Barlow,sans-serif;color:#efcc8e}
+#s-partido.e25-activo>.tv25-pulso{position:absolute;z-index:3;left:3%;top:14%;background:#071110ed;color:#f6e2bc;border:1px solid #ffffff38;width:max-content;max-width:94%;padding:0}
+.tv25-pulso summary{cursor:pointer;min-height:44px;line-height:44px;padding:0 14px;font-size:14px}
+.tv25-pulso[open]{width:clamp(285px,38vw,540px)!important}
+.tv25-pulso small{display:block;padding:8px 14px}
+.tv25-plano{position:relative;aspect-ratio:1.65;background:linear-gradient(#021620bb,#001710aa),url('../assets/v32/cesped-corto-a.webp') center/cover;border:1px solid #fff6;margin:0 14px}
+.tv25-plano:before{content:'';position:absolute;inset:0 50% 0 0;border-right:1px solid #fff6}
+.tv25-plano:after{content:'';position:absolute;left:50%;top:50%;width:16%;aspect-ratio:1;border:1px solid #fff6;transform:translate(-50%,-50%);border-radius:50%}
+.tv25-plano i,.tv25-plano b{position:absolute;left:50%;top:50%;width:3.3%;aspect-ratio:1;background:#ffce5c;border:1px solid #ffeac4;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 2px 5px #0009;z-index:1}
+.tv25-plano .b{background:#6288af;border-radius:18%}
+.tv25-plano b{width:2.4%;background:white;box-shadow:0 0 7px #fff}
+#s-partido[data-e25-panel=mapa] .tv25-pulso,#s-partido[data-e25-panel=radio] .tv25-pulso,#s-partido:has(#vvPanel:not(:empty)) .tv25-pulso{display:none}
+@media(prefers-reduced-motion:no-preference){.tv25-plano i{transition:left 1.25s ease,top .92s ease}}
+@media(max-height:480px){#s-partido.e25-activo>.tv25-pulso{top:3%;max-height:86%;overflow:auto}}
+#s-partido.e25-activo>.tv25-pulso{left:auto;right:3%;top:17%;border-color:#dca84b75}
+@media(max-aspect-ratio:4/5){#s-partido.e25-activo>.tv25-pulso{top:34%}}
+@media(max-height:480px){#s-partido.e25-activo>.tv25-pulso{top:10%;max-height:65%}}
+body #s-prensa[data-sala25=micro] .v62-frases button{font-size:14px;line-height:1.25;padding:8px 12px}
+body #s-prensa[data-sala25=micro] .v62-frases button small{font-size:12px}
+body #s-prensa[data-sala25=micro] .tv25-hablar{width:auto!important;padding:12px 25px}
+
 /* A1 — predio, A3 — comparación */
 body #s-plantel[data-sala25=once]:has(.cp-escena) .s25-fondo{background-position:center 27%;filter:brightness(.85) saturate(.75);height:76vh}
 body #s-plantel[data-sala25=once]:has(.cp-escena) .sala25:after{background:linear-gradient(90deg,#070d11ed,#07101286 41%,#04080b20),linear-gradient(#081015be,transparent 36%,#060e10 74%)}

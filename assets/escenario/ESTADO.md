@@ -476,3 +476,10 @@ Al publicar, actualizar la caché e incluir assets/escenario/letras/archivo.ttf 
 En la pausa de mitad de temporada se usa cambiarSistemaCine y se repinta con pintarParada. No se vuelve a ejecutar el descanso. Selector probado con cinco dibujos, tres clubes y sustituciones. En las jornadas y el descanso del vivo el control de inclinación opcional usa los botones existentes. Señales sintéticas probadas en Chrome táctil. Falta validar sensibilidad y permiso en hardware. En el banco se revela el contador real y el multiplicador de fuerza del partido. Probado en cuatro tamaños. Pasaron nueve verificadores.
 
 Para integración, actualizar versión de caché. Sin recursos nuevos. Revisar con Claude la sincronización de autoPar, usadas y adaptación si se quiere aplicar el coste del cambio entre fechas también durante la pausa. Para control en los minutos en curso se necesita un punto de decisión antes de resolver el próximo tramo. Ver docs/playtest-2026-12/PRUEBA-TV-2026-12-20.md.
+
+
+## Conferencia, árbitro y fichas · Lista para revisión
+
+La conferencia abre con la marca del medio del país y presenta el titular según la intención confirmada. F90 usa panelista ficticio y preguntas de presentación variables. El dictado depende del reconocimiento del navegador. Prueba en Chrome con Boca por escrito y con frases rápidas, sin prueba de micrófono. En la ficha final de creación se permite elegir o quitar una foto local para la ficha y la conferencia durante la sesión, sin identificación ni envío de la foto y sin guardarla en la carrera.
+
+La tensión del árbitro conserva el guion del motor. Se reutilizan los fondos de árbitro y prensa y se reconstruye la posición adelantada. En el partido en vivo, «Ver fichas» reconstruye la última llegada o gol con la zona y la formación de cada equipo. No hay seguimiento continuo. Probado Peñarol y Nacional con 22 fichas. Usar el selector de pruebas con Boca Juniors, Primera, Conferencia. Nueve verificadores OK. Actualizar versión al integrar. Sin recursos nuevos para precargar.

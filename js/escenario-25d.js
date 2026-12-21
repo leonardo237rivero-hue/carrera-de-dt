@@ -265,6 +265,38 @@ function montar(V,arte,carpeta,id){
  const escenario=document.createElement('div');escenario.className='e25-escena';
  identificarBanda25(escenario,id);
  c.className='e25-mundo';c.setAttribute('aria-hidden','true');escenario.append(c);
+ const pulso=document.createElement('details');
+ pulso.className='tv25-pulso';
+ const control=document.createElement('summary');control.textContent=tr('Ver fichas','Ver peças','Show players');
+ const plano=document.createElement('div');plano.className='tv25-plano';
+ const nota=document.createElement('small');nota.textContent=tr('Esquema · Esperando llegada','Esquema · Aguardando ataque','Shape · Waiting for attack');
+ pulso.append(control,plano,nota);
+ pulso.addEventListener('toggle',()=>control.textContent=pulso.open?tr('Ocultar fichas','Ocultar peças','Hide players'):tr('Ver fichas','Ver peças','Show players'));
+ const jugadores=[];
+ for(const [equipo,lado] of [[V.A,'a'],[V.B,'b']]){
+   for(const o of equipo.once||[]){
+     const ficha=document.createElement('i');ficha.className=lado;
+     const x=(lado==='a'?1:-1)*(o.y*.54-49),y=(lado==='a'?o.x:100-o.x);
+     ficha.title=o.jug?.nom||o.rol;
+     ficha.style.left=(50+x)+'%';ficha.style.top=y+'%';plano.append(ficha);
+     jugadores.push({ficha,lado,x:50+x,y,portero:o.rol==='POR'})
+   }
+ }
+ const balon=document.createElement('b');plano.append(balon);
+ function reconstruir(e){
+   if(!['llegada','gol'].includes(e.t)||!(e.zona>=1&&e.zona<=18))return;
+   const dir=e.l==='a'?1:-1,z=dir===1?e.zona:espejoZona(e.zona);
+   const x=(Math.floor((z-1)/3)+.5)*100/6,y=((z-1)%3+.5)*100/3;
+   nota.textContent=tr('Recreación','Reconstituição','Illustration')+' · '+e.m+'′ · '+equipo(e.l)+' · '+(e.t==='gol'?tr('Gol','Gol','Goal'):tr('Llegada','Ataque','Attack'));
+   const ajustar=v=>Math.max(4,Math.min(96,v));
+   for(const j of jugadores){
+     const avance=dir*(j.lado===e.l?27:18);
+     j.ficha.style.left=ajustar(j.x+(j.portero?0:avance*.7+(x-j.x)*.16))+'%';
+     j.ficha.style.top=ajustar(j.y+(y-j.y)*(j.portero?.15:.32))+'%'
+   }
+   balon.style.left=x+'%';balon.style.top=y+'%';
+   if(!reducido.matches&&pulso.open)balon.animate([{left:'50%',top:'50%'},{left:(50+x)/2+'%',top:y+'%'},{left:x+'%',top:y+'%'}],{duration:950,easing:'ease-out'})
+ }
  const leer=tr('Leé el partido','Leia o jogo','Read the match');
  const lectura=document.createElement('button');lectura.type='button';lectura.className='e25-leer';
  lectura.innerHTML='<svg width="31" height="22" viewBox="0 0 31 22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M1 1H30V21H1ZM15.5 1V21M1 6H6V16H1M30 6H25V16H30"/><circle cx="15.5" cy="11" r="4"/></svg><span>'+leer+'</span>';
@@ -336,7 +368,7 @@ function montar(V,arte,carpeta,id){
    }
    if(V.ev.length<=ultimo)ultimo=-1;
    for(;ultimo<V.ev.length-1;){
-     const e=V.ev[++ultimo];
+     const e=V.ev[++ultimo];reconstruir(e);
      if(e.t==='llegada'){
        ultimaLlegada=t;llegadaPropia=(e.l==='a')===propio;
        if(e.l==='a')ataque=t;
@@ -633,7 +665,7 @@ function montar(V,arte,carpeta,id){
      pista.style.setProperty('--e-club',id.primario)
    }else pista.style.setProperty('--e-tablero',url('tablero'));
    pista.style.setProperty('--e-receptor',url('radio'));
-   pista.prepend(escenario);pista.append(lectura,cerrar,historial);
+   pista.append(pulso);pista.prepend(escenario);pista.append(lectura,cerrar,historial);
    cont.append(visor);marc.append(sello);
    pista.classList.add('e25-activo');
    const titulo=tr('Relato de la radio','Narração do rádio','Radio commentary');
@@ -660,7 +692,7 @@ function montar(V,arte,carpeta,id){
  }
  function salir(){
    cancelar();abort.abort();marcadorObserver.disconnect();
-   escenario.remove();lectura.remove();visor.remove();sello.remove();historial.remove();cerrar.remove();
+   pulso.remove();escenario.remove();lectura.remove();visor.remove();sello.remove();historial.remove();cerrar.remove();
    marc?.style.removeProperty('--e-tx');marc?.style.removeProperty('--e-ty');marc?.removeAttribute('aria-label');
    pista.classList.remove('e25-activo','e25-formativas');
    for(const k of ['hinchada','gestoDt','e25Panel'])delete pista.dataset[k];
@@ -3181,7 +3213,7 @@ function salaIdentidad25(root,signal){
      crear(perfil,'span','e25-duracion',datos[3]?.textContent);
      sub.after(perfil);cargo.title=nom;
      const cab=crear(ficha,'strong','e25-apellido',nom||'DT');
-     perfil.before(cab);
+     perfil.before(cab);elegirFoto25(cab);
      const balance=ficha.querySelector('.deltas');
      if(!balance?.textContent.trim())crear(ficha,'p','e25-neutro',tr('Te juzgan por tu trabajo.','Seu trabalho é o que conta.','Your work will speak for itself.'));
      const notas=ficha.querySelector('ul'),ayuda=ficha.querySelector('.v30-ayuda');
@@ -3330,7 +3362,7 @@ function salaIdentidad25(root,signal){
    Promise.all([escena.listo,hoja()]).then(([ok])=>{if(ok){listo=true;leer()}}).catch(()=>{if(!signal.aborted)vida.abort()});
    return {leer,salir(){
      limpiar();vida.abort();delete root.dataset.e25Inicio;
-     root.querySelectorAll('.e25-sede,.e25-fijo,.e25-efecto,.e25-oir,.e25-quien,.e25-largo,.e25-perfil,.e25-apellido').forEach(n=>n.remove());
+     root.querySelectorAll('.e25-sede,.e25-fijo,.e25-efecto,.e25-oir,.e25-quien,.e25-largo,.e25-perfil,.e25-apellido,.tv25-foto').forEach(n=>n.remove());
      q('.e25-flecha')?.replaceWith('→');
      const mas=q('.e25-mas');if(mas){mas.querySelector('summary')?.remove();mas.replaceWith(...mas.childNodes)}
    }};
@@ -5706,7 +5738,7 @@ function charlaAromos25(raiz,foto,arte,cantidad,audio,signal){
  function soltar(){
    if(!actual)return;
    const {root,fondo,info,banco}=actual;
-   root.removeAttribute('data-sala25');
+   root.removeAttribute('data-sala25');if(actual.modo==='micro'){root.classList.remove('tv25-propia');if(actual.fondo.parentNode===root)root.querySelectorAll('.tv25-cinta,.tv25-corte,.tv25-hablar').forEach(n=>n.remove())}
    fondo.remove();
    if(info?.parentNode){info.replaceWith(...Array.from(info.children).slice(1))}
    if(banco?.isConnected&&!banco.abiertoAntes)banco.open=false;
@@ -5716,7 +5748,7 @@ function charlaAromos25(raiz,foto,arte,cantidad,audio,signal){
    frame=null;
    const root=encendido&&pantallas.find(p=>p.classList.contains('on'));
    const modo=root&&S.club&&(root.querySelector('button[onclick^="elegirPrensa"]')?'puerta':
-     root.id==='s-prensa'&&root.querySelector('.v62-frases,button[onclick^="cerrarConferencia"]')?'micro':
+     root.id==='s-prensa'&&root.querySelector('#discurso-libre,.v62-frases,button[onclick^="cerrarConferencia"]')?'micro':
      root.querySelector('.gestion-editorial')?'once':'');
    if(!modo){soltar();return}
    if(actual?.fondo.parentNode!==root||actual.modo!==modo||actual.club!==S.club.n){
@@ -5732,6 +5764,7 @@ function charlaAromos25(raiz,foto,arte,cantidad,audio,signal){
      root.dataset.sala25=modo;
      root.prepend(fondo);
      actual={root,fondo,modo,club:id.nombre};
+     if(sala)aire25(root,!!root.querySelector('button[onclick^="cerrarConferencia"]'));
      if(cancha){
        const franja=root.querySelector(':scope>.v21-franja');
        if(franja){
@@ -5760,6 +5793,103 @@ function charlaAromos25(raiz,foto,arte,cantidad,audio,signal){
  obs.observe(portada,{subtree:true,attributes:true,attributeFilter:['aria-checked']});
  programar();
 })();
+
+// Ficha privada de esta sesión. La imagen no se incorpora a la partida.
+let fotoDT25='',carreraFoto25;
+function elegirFoto25(cab){
+ if(carreraFoto25!==S&&fotoDT25){URL.revokeObjectURL(fotoDT25);fotoDT25=''}
+ carreraFoto25=S;
+ const control=document.createElement('div');control.className='tv25-foto';
+ const foto=new Image(),elegir=document.createElement('input'),etiqueta=document.createElement('label'),borrar=document.createElement('button');
+ elegir.type='file';elegir.accept='image/png,image/jpeg,image/webp';
+ foto.alt=tr('Tu foto','Sua foto','Your photo');
+ etiqueta.textContent=tr('Foto para esta sesión','Foto desta sessão','Photo for this session');
+ etiqueta.append(elegir);borrar.type='button';borrar.textContent=tr('Quitar','Remover','Remove');
+ control.append(foto,etiqueta,borrar);cab.after(control);
+ function actualizar(){foto.hidden=borrar.hidden=!fotoDT25;if(fotoDT25)foto.src=fotoDT25;else foto.removeAttribute('src')}
+ borrar.onclick=()=>{URL.revokeObjectURL(fotoDT25);fotoDT25='';actualizar()};
+ elegir.onchange=async()=>{
+   const archivo=elegir.files[0];if(!archivo)return;
+   elegir.value='';const u=URL.createObjectURL(archivo),i=new Image();i.src=u;
+   try{
+     await i.decode();if(!control.isConnected){URL.revokeObjectURL(u);return}
+     borrar.click();fotoDT25=u;actualizar()
+   }catch{URL.revokeObjectURL(u);etiqueta.firstChild.textContent=tr('Probá otra foto','Tente outra foto','Try another photo')}
+ };
+ actualizar()
+}
+
+function aire25(root,fin){
+ const cab=root.querySelector('.noche-medio');
+ const sesion=aire25.sesion;
+ const tarjeta=document.createElement('div');tarjeta.className='tv25-cinta';
+ if(!fin){
+   aire25.sesion={club:S.club.n,cab:cab?.cloneNode(true)};
+   const texto=root.querySelector('.ficha-sit p');
+   if(cab?.dataset.medio==='f90'&&texto&&tr('es','pt','en')==='es'){
+     const registro=S.temp?.mis||[];
+     const f=S.formacion||S.sistemaPref;
+     if(!registro.length)texto.textContent=['«Si te aprietan la salida, ¿sostenés el '+f+' aunque la tribuna te silbe?»','«Me decís que tenés una idea. Si perdés dos partidos, ¿quién la sostiene?»','«Si tu referente te pide cambiar el '+f+' en el descanso, ¿lo escuchás?»'][crypto.getRandomValues(new Uint8Array(1))[0]%3]
+   }
+   const propio=root.querySelector('.v62-propia');
+   if(propio){
+     const micro=document.createElement('button');micro.type='button';micro.className='tv25-hablar';
+     micro.textContent=tr('Responder al aire','Responder ao vivo','Answer live');
+     root.querySelector('.v62-frases').before(micro);
+     micro.onclick=()=>{
+       propio.open=true;
+       propio.querySelector('#discurso-libre')?.focus({preventScroll:true});
+       propio.scrollIntoView({block:'nearest'});
+     };
+     propio.addEventListener('toggle',()=>{micro.hidden=propio.open;root.classList.toggle('tv25-propia',propio.open)});
+   }
+ }else if(sesion?.club===S.club.n&&sesion.cab&&!cab){
+   root.querySelector('h2')?.before(sesion.cab)
+ }
+ const emisor=root.querySelector('.noche-medio');
+ if(fin&&emisor?.querySelector('div span'))emisor.querySelector('div span').textContent=tr('Después de la conferencia','Após a coletiva','After the press conference');
+ if(!fin&&emisor?.dataset.medio==='f90'){
+   const persona=document.createElement('div');persona.className='tv25-persona';
+   persona.textContent=tr('Bruno Ledesma · Panelista ficticio','Bruno Ledesma · Comentarista fictício','Bruno Ledesma · Fictional pundit');
+   root.querySelector('.ficha-sit')?.before(persona)
+ }
+ const nombre=emisor?.querySelector('b')?.textContent||tr('Sala de prensa','Sala de imprensa','Press room');
+ const estado=fin?tr('Último momento','Última hora','Breaking news'):tr('En vivo','Ao vivo','Live');
+ const linea=document.createElement('strong');linea.textContent=estado;
+ tarjeta.append(linea,document.createTextNode(S.club.n+'  /  '+tr('Ficción','Ficção','Fiction')));
+ const titulo=root.querySelector('h2');
+ if(fin&&titulo){
+   const evento=S.diarioDT?.at(-1);
+   const nota=evento?.tipo==='prensa'&&({
+     grupo:tr('El DT respalda al plantel','O técnico apoia o grupo','Coach backs the squad'),
+     resultado:tr('El DT se juega por el resultado','O técnico promete resultado','Coach promises results'),
+     idea:tr('El DT defiende su idea de juego','O técnico defende sua ideia','Coach stands by the game plan'),
+     cassette:tr('El DT evita dar pistas','O técnico não dá pistas','Coach keeps plans under wraps')
+   })[evento.intencion];
+   if(nota)titulo.textContent=nota;
+ }
+ (emisor||titulo)?.before(tarjeta);
+ if(fotoDT25&&S===carreraFoto25){const foto=new Image();foto.className='tv25-avatar';foto.alt='DT';foto.src=fotoDT25;tarjeta.prepend(foto)}
+ const cortina=document.createElement('div');cortina.className='tv25-corte';cortina.setAttribute('aria-hidden','true');
+ const marca=emisor?.querySelector('img')?.cloneNode(true);
+ if(marca)cortina.append(marca);
+ const programa=document.createElement('b');programa.textContent=nombre;
+ const rotulo=document.createElement('small');rotulo.textContent=estado+'   /   '+S.club.n;
+ cortina.append(programa,rotulo);
+ if(!reducido.matches){
+   root.append(cortina);cortina.onanimationend=e=>{if(e.target===cortina)cortina.remove()};
+   setTimeout(()=>cortina.remove(),1600);
+   if(typeof _ctxAudio!=='undefined'&&_ctxAudio?.state==='running'&&mezclaAudio.activo&&!document.hidden){
+     const c=_ctxAudio;
+     (fin?[440,660,880]:[196,294,392]).forEach((freq,i)=>{
+       const osc=c.createOscillator(),g=c.createGain(),t=c.currentTime+i*.105;
+       osc.frequency.value=freq;osc.type='triangle';g.gain.setValueAtTime(0,t);
+       g.gain.linearRampToValueAtTime(.07*mezclaAudio.efectos/100,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+.36);
+       osc.connect(g);g.connect(c.destination);osc.start(t);osc.stop(t+.38)
+     })
+   }
+ }
+}
 
 // Plantel A. Previsualización local de la dupla, confirmación por el control de juego.
 (function campoPlantel25(){
@@ -6433,6 +6563,28 @@ function posicionesFecha25(j,fila,signal){
    }
    if(!serie)return;
    const tomas=[...tira.querySelectorAll('figure')];
+   if(tipo==='arbitro'){
+     const camaras=['assets/v27/arbitro.jpg','assets/v31/sala-prensa-grande.jpg','assets/cine/prensa.png'];
+     const toma=tmp.tension;
+     if(!revisar.planos)revisar.planos=new WeakMap();
+     if(!revisar.planos.has(toma)){
+       revisar.turno=((revisar.turno||0)+1)%2;
+       revisar.planos.set(toma,revisar.turno)
+     }
+     const variante=revisar.planos.get(toma);
+     tomas.forEach((v,i)=>{
+       const fondo=v.querySelector('svg');
+       if(!fondo)return;
+       if(i===1){
+         v.classList.add('tv25-var');
+         const linea=document.createElement('div');linea.className='tv25-linea';
+         linea.innerHTML='<i></i><i></i><i></i><i></i>';v.prepend(linea);
+         const placa=document.createElement('strong');placa.textContent=tr('Fuera de juego  /  Recreación','Impedimento  /  Reconstituição','Offside  /  Illustration');linea.append(placa)
+       }else{
+         fondo.style.setProperty('background','url("'+camaras[i===0?0:1+variante]+'") center '+(i===0?(variante?'32%':'50%'):'40%')+' / cover no-repeat','important');
+       }
+     })
+   }
    const pasos=document.createElement('div');pasos.className='t25-pasos';
    if(!fin)tira.after(pasos);
    let indice=0;
