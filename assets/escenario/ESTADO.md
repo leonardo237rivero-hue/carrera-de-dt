@@ -515,3 +515,11 @@ Siguiente ronda de feedback pendiente. Evaluación en vivo de entrevista, presen
 El estadio vuelve al ancho completo. La tabla empieza cerrada y al pedirla ocupa una franja bajo el calendario. La tira sigue la jornada con hasta siete cruces y solo revela resultados previos. En celular se desplaza. El cuaderno muestra un ejemplo táctico por principio utilizando la pizarra del banco. Repetición manual y diagrama fijo con movimiento reducido. Son ejemplos didácticos, no un historial de jugadas personales.
 
 Chrome simulado 1024×768 y 390×844. Probados los 26 esquemas, paso automático de fecha 1 a 2, salto de prueba a fecha 6 y despliegue de tabla. Nueve verificadores OK. Demo local revision/liga-cuaderno.html con progreso de ejemplo y hasta cuatro fechas. Sin recursos nuevos. Actualizar versión al integrar.
+
+## Ritmo de liga y tribunas · Lista para revisión
+
+En jornadas 2.5D el reloj de presentación cambia temporalmente a 190/63/19 ms por minuto para ×1/×3/×10. Tras goles del partido propio, ×1 se demora algo más salvo cerca del descanso o del cierre. Se restituyen los tiempos anteriores al desmontar. No modifica resultados ni el reloj separado del clásico. Calendario de cinco cruces con más separación.
+
+Papelitos, flashes y luz en el sector que festeja. Si el DT visitante gana por tres o más desde el minuto 60, empieza la salida gradual por las escaleras de tribunas generadas. La Cataldi pintada atenúa la iluminación sin quitar personas individuales. No se aplica el abandono en sede neutral.
+
+Probado 1–1 en la demo local (22,88 segundos hasta fecha 2), gol local y visitante, 0–3 controlado, tamaños 1024×768 y 390×844. Nueve verificadores OK. Integrar con actualización de caché. Sin arte nuevo.

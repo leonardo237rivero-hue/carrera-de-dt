@@ -1229,10 +1229,10 @@ function crearPopular(id){
     c.fillStyle=g;c.fillRect(0,0,56,56);return c.canvas;
   }
   const luz=resplandor();
-  function hinchada(c,estado,t,calidad,edad){
+  function hinchada(c,estado,t,calidad,edad,salida){
     const r=preparar(estado), opa=c.globalAlpha, gol=estado==='gol', llega=estado==='llegando';
     const u=gol?edad:t, dura=pulso*r.ritmo*.6;
-    const lleno=llega?min(1,.27+edad*.19):1;
+    const lleno=llega?min(1,.27+edad*.19):1-salida;
     c.save();c.clip(plano.grada);
     for(const g of grupos){
       if(g.orden>lleno)continue;
@@ -1240,7 +1240,7 @@ function crearPopular(id){
       const f=gol?max(0,u-paso*.39)*dura : u*dura-paso;
       const cuadro=floor(n*(f-floor(f)));
       const z=g.w*calidad<82?2:1, w=ancho/z,h=alto/z;
-      const alpha=llega?min(1,(lleno-g.orden)*8):1;
+      const alpha=llega||salida>0?min(1,(lleno-g.orden)*8):1;
       c.globalAlpha=opa*g.nivel*alpha;
       const camina=llega ? .14*g.w*(alpha-1):0;
       c.drawImage(r.atlas[z-1],cuadro*w,g.fila*h,w,h,g.x+camina,g.y-g.h,g.w,g.h);
@@ -1459,13 +1459,13 @@ function crearPopular(id){
       c.lineTo(x+a+9+2*sin(p),y+b-2);c.lineTo(x+a+4,y+b);c.lineTo(x+a+2,y+b+3);c.fill();
     }
   }
-  function entradas(c,t){
+  function entradas(c,t,saliendo=false){
     if(t>=4.5)return;
     c.save();
     for(const [x1,y1,x2,y2] of plano.escaleras){
       for(let i=0;i<Math.round(5*escala);i++){
         const a=t*(.21+.04*cos(x1+i))+i*.21;
-        const u=a-floor(a), h=19+8*u;
+        const u=saliendo?1-(a-floor(a)):a-floor(a), h=19+8*u;
         const paso=floor(t*5+i)%2, persona=(x1+5*i)%hinchas;
         c.globalAlpha=.75*min(1,9*u,10*(1-u),4.5-t);
         c.drawImage(poses.canvas,paso*anchoPersona,persona*altoPersona,anchoPersona,altoPersona,
@@ -1474,12 +1474,12 @@ function crearPopular(id){
     }
     c.restore();
   }
-  function dibujar(ctx,estado,t,calidad=1,edad=t){
+  function dibujar(ctx,estado,t,calidad=1,edad=t,salida=0){
     const r=ritmos[estado]||ritmos.cantando;
     const fotograma=floor(t*10)*.1;
     const energia=r.viento;
     ctx.save();ctx.imageSmoothingEnabled=true;
-    hinchada(ctx,ritmos[estado]?estado:'cantando',fotograma,calidad,edad);
+    hinchada(ctx,ritmos[estado]?estado:'cantando',fotograma,calidad,edad,salida);
     if(base){
       // El antepecho tapa los cortes de las figuras que están de pie.
       const tejido=ctx.createLinearGradient(0,407,0,439);
@@ -1487,6 +1487,7 @@ function crearPopular(id){
       ctx.fillStyle=tejido;ctx.fillRect(0,407,1600,32);ctx.fillStyle='#918769';ctx.fillRect(0,416,1600,1.6)
     }
     if(estado==='llegando')entradas(ctx,floor(edad*10)*.1);
+    else if(salida>.035)entradas(ctx,fotograma%4.5,true);
     ctx.globalAlpha*=.86;
     telones(ctx,fotograma,energia);
     if(!base)for(const b of plano.bombos)bombo(ctx,b,fotograma,estado==='silencio'?0:energia);
@@ -6627,6 +6628,24 @@ function balanceo25(signal,ver){
    actual={vida,fila};
    const agenda=calendario25(S.temp,j,fila,vida.signal);
    posicionesFecha25(j,fila,vida.signal,agenda);
+   // El ticker ya resolvió la jornada. Solo cambia su reloj de presentación.
+   if(typeof MS_MIN!=='undefined'){
+     const originales={...MS_MIN};
+     MS_MIN[1]=190;MS_MIN[3]=63;MS_MIN[10]=19;
+     let respiro;
+     const relojGol=new MutationObserver(()=>{
+       if(tmp.vel!==1||tmp.saltar||!fila.isConnected)return;
+       const minuto=parseInt(raiz.querySelector('#tkMin')?.textContent,10);
+       if(!(minuto<89))return;
+       clearTimeout(respiro);
+       MS_MIN[1]=minuto>=41&&minuto<=45?190:580;
+       respiro=setTimeout(()=>{MS_MIN[1]=190},2650)
+     });
+     relojGol.observe(fila.querySelector('.tk-mar'),{childList:true,subtree:true,characterData:true});
+     vida.signal.addEventListener('abort',()=>{
+       relojGol.disconnect();clearTimeout(respiro);Object.assign(MS_MIN,originales)
+     },{once:true})
+   }
    if(j.sit?.auto){
      const sit=SITUACIONES.find(s=>s.id===j.sit.id);
      if(sit&&PRINCIPIOS[sit.p]){
@@ -6642,9 +6661,9 @@ function balanceo25(signal,ver){
        vida.signal.addEventListener('abort',()=>{clearTimeout(segundo);clearTimeout(timer);ocultar()},{once:true})
      }
    }
-   montar(fila,sedeBanda25(p.A.club,p.B.club,j.neutral||p.neutral),vida.signal).catch(e=>{vida.abort();console.warn('Jornada 2.5D',e)})
+   montar(fila,sedeBanda25(p.A.club,p.B.club,j.neutral||p.neutral),vida.signal,!!p.A.yo,!!(j.neutral||p.neutral)).catch(e=>{vida.abort();console.warn('Jornada 2.5D',e)})
  }
- async function montar(fila,id,signal){
+ async function montar(fila,id,signal,soyLocal,neutral){
    const tam=tamano25(),arte={};
    await Promise.all([hoja(),fondoBanda25(id).then(f=>arte.fondo=f),...['pasto','banco','lluvia'].map(async k=>{
      if(k==='lluvia'&&id.clima!=='lluvia')return;
@@ -6670,7 +6689,12 @@ function balanceo25(signal,ver){
    const marcador=fila.querySelector('.tk-mar');
    const goles=()=>marcador.textContent.match(/\d+/g)?.map(Number)||[0,0];
    let tanteo=goles(),t=0,ultimo=0,gol=-10,local=false,raf=0,visible=true;
-   let x=0,y=0,px=0,py=0;
+   let x=0,y=0,px=0,py=0,salida=0;
+   const reloj=raiz.querySelector('#tkMin');
+   const nuestros=identidad25(soyLocal?id.local:id.visita,S.division);
+   const color=nuestros.primario||'#ffda91';
+   const veredicto=crear(palco,'span','j25-ambiente');
+   veredicto.hidden=true;
    const ver=(a,b)=>{px=a;py=b};
    balanceo25(signal,ver);
    window.addEventListener('pointermove',e=>{
@@ -6693,15 +6717,27 @@ function balanceo25(signal,ver){
      if(!fijo)pedir();
      const w=lienzo.clientWidth,h=lienzo.clientHeight;
      if(!w||!h)return;
-     t+=fijo||!ultimo?0:Math.min(.1,(ms-ultimo)/1000);ultimo=ms;
+     const dt=fijo||!ultimo?0:Math.min(.1,(ms-ultimo)/1000);t+=dt;ultimo=ms;
      const r=Math.min(1.6,devicePixelRatio||1,1500/w);
      if(lienzo.width!==Math.round(w*r)||lienzo.height!==Math.round(h*r)){
        lienzo.width=Math.round(w*r);lienzo.height=Math.round(h*r)
      }
      x=fijo?0:x+.17*(px-x);y=fijo?0:y+.17*(py-y);
-     const edad=t-gol,reaccion=!fijo&&edad<3.4;
-     const estado=fijo?'cantando':reaccion?(local?'gol':'silencio'):t<.7?'llegando':tanteo[0]<tanteo[1]?'alentando':'cantando';
-     const impulso=reaccion?Math.sin(Math.PI*edad/3.4):0;
+     const edad=t-gol,reaccion=!reducido.matches&&edad<4.3;
+     const minuto=parseInt(reloj?.textContent,10)||0;
+     const margen=tanteo[1]-tanteo[0];
+     if(!neutral&&!soyLocal&&margen>=3&&minuto>=60){
+       const meta=Math.min(.63,.16+(minuto-60)*.013+(margen-3)*.07);
+       salida=reducido.matches?meta:Math.max(salida,Math.min(meta,salida+dt*.115))
+     }
+     const baja=salida>.08;
+     const nuestroGol=reaccion&&local===soyLocal;
+     const ambiente=nuestroGol?(soyLocal?tr('Explota la tribuna','Explode a torcida','The stands erupt'):tr('Festeja la visita','Festa visitante','Away fans celebrate')):
+       baja&&!reaccion&&margen>=3?tr('Se van los locales','A torcida vai embora','Home fans head out'):'';
+     if(ambiente!==veredicto.textContent){veredicto.textContent=ambiente;veredicto.hidden=!ambiente}
+     const gradaLocal=neutral?nuestroGol:local;
+     const estado=reaccion?(gradaLocal?'gol':'silencio'):baja?'silencio':t<.7?'llegando':tanteo[0]<tanteo[1]?'alentando':'cantando';
+     const impulso=reaccion?Math.sin(Math.PI*edad/4.3):0;
      const z=Math.max(w/1500,h/650)*(1.04+.035*impulso+(fijo?0:.012*Math.sin(t*.85)));
      g.setTransform(r,0,0,r,0,0);
      g.save();g.translate(w*.5+8*x,h*.54+4*y);g.scale(z,z);g.translate(-800,cataldi?-436:-350);
@@ -6710,8 +6746,17 @@ function balanceo25(signal,ver){
      g.save();
      g.globalAlpha=reaccion?.94:.81;
      if(cataldi){
-       g.globalAlpha=reaccion?(local?.28:.38):.06+.026*Math.sin(t*2);g.fillStyle=reaccion&&!local?"#03080d":"#f2ab46";g.fillRect(0,0,1600,900)
-     }else popular.dibujar(g,estado,fijo?3:t*.46,.72,reaccion?edad*.59:t*.46);
+       g.globalAlpha=baja?salida*.78:reaccion?(gradaLocal?.13:.36):.035+.016*Math.sin(t*2);
+       g.fillStyle=baja||reaccion&&!gradaLocal?'#03080d':'#f2ab46';g.fillRect(0,0,1600,900);
+       if(reaccion&&gradaLocal){
+         g.globalCompositeOperation='screen';
+         for(const [fx,fy] of [[528,390],[1006,467],[1378,413]]){
+           const luz=g.createRadialGradient(fx,fy,0,fx,fy,105+26*Math.sin(edad*5+fx));
+           luz.addColorStop(0,'#ffc86e');luz.addColorStop(1,'#ed640000');
+           g.globalAlpha=.42+.36*impulso;g.fillStyle=luz;g.fillRect(fx-140,fy-140,280,280)
+         }
+       }
+     }else popular.dibujar(g,estado,fijo?3:t*.46,.72,reaccion?edad*.59:t*.46,salida);
      g.restore();
      const niebla=g.createLinearGradient(0,110,0,465);
      niebla.addColorStop(0,'rgba(181,198,202,.12)');
@@ -6725,14 +6770,34 @@ function balanceo25(signal,ver){
        const i=Math.floor(t*12)%8,a=arte.lluvia.width/4,b=arte.lluvia.height/2;
        g.globalAlpha=.32;g.drawImage(arte.lluvia,i%4*a,Math.floor(i/4)*b,a,b,-22+x*19,-6,w+44,h+12);g.globalAlpha=1
      }
-     if(reaccion&&local&&!id.base){
-       g.fillStyle='#ffda91';g.globalAlpha=.85;
-       for(let i=0;i<45;i++){
+     if(reaccion&&!id.base&&(gradaLocal||nuestroGol)){
+       const visita=!gradaLocal;
+       g.save();
+       if(visita){g.translate(.68*w,0);g.scale(.32,1)}
+       g.globalAlpha=.85;
+       for(let i=0;i<(visita?42:82);i++){
+         g.fillStyle=i%3===0?'#fff2cc':nuestroGol?color:id.primario;
          const u=(i*137.51+edad*24+x*22)%(w+55);
-         const v=edad*h*.55-(i*31)%h;
-         g.fillRect(u,v,4*Math.sin(i+edad*4),2)
+         const v=edad*h*.46-(i*31)%h;
+         g.fillRect(u+9*Math.sin(i+edad*2),v,5*Math.sin(i+edad*4),2.5)
        }
-       g.globalAlpha=1
+       g.restore();
+       g.save();g.globalCompositeOperation='screen';
+       if(visita){
+         // El pulmón de la visita ocupa un extremo, sin teñir la popular local.
+         const luz=g.createRadialGradient(w*.81,h*.52,0,w*.81,h*.52,h*.55);
+         luz.addColorStop(0,color);luz.addColorStop(1,'#00000000');
+         g.fillStyle=luz;g.globalAlpha=.16+.26*impulso;g.fillRect(w*.6,0,w*.4,h)
+       }
+       for(let i=0;i<48;i++){
+         const brillo=Math.sin(i*41.4+edad*(4+i%7));
+         if(brillo<.81)continue;
+         const x0=w*(visita?.73+.25*(i*37%53)/53:.04+.91*(i*37%53)/53),y0=h*(.32+.31*(i*7%29)/29);
+         const flash=g.createRadialGradient(x0,y0,0,x0,y0,7);
+         flash.addColorStop(0,'#f9ffff');flash.addColorStop(1,'#abdfff00');
+         g.fillStyle=flash;g.globalAlpha=(brillo-.81)*4;g.fillRect(x0-7,y0-7,14,14)
+       }
+       g.restore()
      }
    }
    const vista=typeof IntersectionObserver==='function'?new IntersectionObserver(([e])=>{visible=e.isIntersecting;ultimo=0;pedir()}):null;
@@ -7024,9 +7089,9 @@ function calendario25(TT,actual,fila,signal){
  const tira=document.createElement('ol');tira.setAttribute('aria-label',tr('Calendario','Calendário','Schedule'));calendario.append(tira);
  const indice=TT.jornadas.indexOf(actual);
  const yo=TT.equipos.findIndex(e=>e.yo);
- const desde=Math.max(0,Math.min(indice-3,TT.jornadas.length-7));
+ const desde=Math.max(0,Math.min(indice-2,TT.jornadas.length-5));
  let hoy;
- TT.jornadas.slice(desde,desde+7).forEach((j,k)=>{
+ TT.jornadas.slice(desde,desde+5).forEach((j,k)=>{
    const ahora=j===actual,antes=desde+k<indice,liga=j.t==='liga';
    const item=document.createElement('li');tira.append(item);
    const p=j.partidos?.find(x=>x.a===yo||x.b===yo);
