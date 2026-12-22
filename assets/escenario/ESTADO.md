@@ -572,3 +572,12 @@ Pruebas locales con escritura en 1024×768 y 390×844, corrección del dictado s
 - Nivel del DT al lado del banco de suplentes, aviso breve de ascenso en la fecha y corazonada durante la comparación si la API la devuelve. Sin cambios en la lógica de v73.
 - Nueve verificadores OK. Reacciones probadas a 1024×768 y 768×1024 y corrección de dictado simulada. Nivel y corazonada probados con Peñarol, Rampla y PSG Sub-19. El aviso no se repite al redibujar la fecha. Pendiente probar voz real y dispositivo físico con Escenario 2.5D activo.
 - Se mantiene 73.2.0. Sin commit ni push. Quedan para después de la prueba el descubrimiento, la ampliación a otros clubes y el resto del brief.
+
+## 73.5.0 · Lista para revisión
+
+- 73.3.0 · Descubrimiento. En la jornada, una camiseta en el puesto sobre una miniatura de la cancha, tribuna con banderas y una línea del resumen. Si coincide con el ascenso del DT, salen en secuencia. El selector muestra ¿? antes de la prueba, el ajuste real después y los positivos en oro. Para los puestos naturales se mantiene la valoración. Se conserva la confirmación nativa de v73.
+- 73.4.0 · Entrevista, presentación y arenga. Boca, River, Madrid, Barcelona, Nacional y Rampla aprovechan las vistas y el arte de cada sede del catálogo. Peñarol conserva sus láminas. El resto se compone por club con el material disponible. Los actores y las poses son compartidos. Los clubes sin pintura propia usan la vista por nivel. La presentación usa el predio, el vestuario muestra el estadio y el escudo.
+- 73.5.0 · Encuadre completo de la ronda y vestuario. Durante la respuesta, Ver plantel y Ver reacciones alternan las tomas. Los grupos pintados representan al plantel, no se generan caras según la nómina. Acciones principales doradas y ajustes en celular.
+- Incluir los cuatro WebP nuevos de assets/escenario/grande/tela-*.webp. Son máscaras compartidas a ambas resoluciones y están en sw.js. Mantener la versión final 73.5.0. El mayor sigue en 73.
+- Pruebas locales en Chrome. Se verificó la carga de 150 recursos para 89 clubes y dos categorías. Se probaron las tres escenas en los seis clubes pedidos y PSG, con una pregunta abierta preparada para probar los gestos. Plano general y cambio de toma en 1024×768, 768×1024 y 390×844. Selector y confirmación de cambios en Peñarol, Rampla y PSG Sub-19. Prueba de descubrimiento y ascenso simultáneos sin duplicación. Pendientes iPad físico, micrófono real y revisión visual individual del resto del catálogo.
+- Solo presentación y versión. Sin tocar js/v73.js ni js/edicion.js. Sin commit ni push.
