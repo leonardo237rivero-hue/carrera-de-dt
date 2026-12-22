@@ -7354,39 +7354,34 @@ function pulsoLiga25(fila,p,signal){
  const [iz,der]=panel.querySelectorAll('b'),leyenda=panel.querySelector('span'),curva=panel.querySelector('.j25-curva');
  fila.append(panel);
  const local=p.A.club.n,visita=p.B.club.n,signo=p.A.yo?1:-1;
- const peso=e=>{
-   const estilo=e.yo?S.modelo:e.modelo;
-   return (e.club.niv||3)*2+(estilo?.ofe==='posicional'||e.e==='Posesion'?6:0)
- };
- const fase=hashS(local+visita+S.temp.j)%401;
- const titulo=tr('Posesión estimada','Posse estimada','Estimated possession');
- panel.title=tr('Promedio del partido y dominio por tramos según estilos, nivel, marcador y expulsiones.','Média e domínio por trecho conforme estilo, nível, placar e expulsões.','Average and spells based on style, strength, score and red cards.');
+ const mapa=p.mapa||window.mapaPartido?.(p);
+ const titulo=tr('Dominio','Domínio','Control');
+ const propio=v=>p.A.yo?v:100-v;
+ const nuestro=p.A.yo?iz:der,rival=p.A.yo?der:iz;
+ panel.hidden=!mapa?.control?.length;
  fila.dataset.gradaLocal=local;
  const audio=sonidoFecha25(signal,local);
- let inercia=0,anterior=0,ga=0,gb=0,suma=0,control=50,fin=false;
+ let anterior=0,ga=0,gb=0,suma=0,control=50,fin=false;
  function ver(){
    if(!fila.isConnected||signal.aborted)return;
    const valor=parseInt(reloj.textContent,10),final=!Number.isFinite(valor),m=final?90:min(90,valor);
    const [a,b]=mar.textContent.match(/\d+/g)?.map(Number)||[0,0];
    const gol=a>ga||b>gb;
-   const rojas=[...fila.querySelectorAll('.tk-ev .roja')].reduce((n,r)=>n+(r.parentNode.id.endsWith('-a')?-1:1),0);
-   const base=51+peso(p.A)-peso(p.B)+rojas*6;
-   for(let i=anterior+1;i<=m;i++){
-     // Alternar rachas cortas sin repetir una onda a intervalos fijos.
-     const giro=hashS(fase+'|'+i)%1000/500-1;
-     inercia=max(-26,min(26,.68*inercia+giro*18));
-     control=max(15,min(85,base+inercia+max(-6,min(6,(gb-ga)*3))));
-     if(gol&&i===m)control=a>ga?75:25;
-     suma+=control;
-     const bar=document.createElement('i');
-     bar.style.height=(2+abs(control-50)*.31)+'px';
-     bar.className=control>=50?'local':'visita';curva.append(bar)
+   if(!panel.hidden){
+     if(m<anterior){curva.replaceChildren();anterior=0;suma=0}
+     for(let i=anterior;i<m;i++){
+       control=propio(mapa.control[i]);suma+=control;
+       const bar=document.createElement('i');
+       bar.style.height=abs(control-50)*.32+'px';
+       bar.className=control>=50?'local':'visita';curva.append(bar)
+     }
+     const pc=m===90?propio(mapa.pos):m?Math.round(suma/m):50;
+     nuestro.textContent=pc+'%';rival.textContent=(100-pc)+'%';
+     const tramo=final||!m||m===45||control===50?'':(control>50)===!!p.A.yo?local:visita;
+     leyenda.textContent=titulo+(tramo?tr(' · Ahora ', ' · Agora ', ' · Now ')+tramo:'');
+     panel.setAttribute('aria-label',titulo+' · '+local+' '+iz.textContent+' · '+visita+' '+der.textContent);
+     nuestro.style.color='#edc16e';rival.style.color='#90cde7'
    }
-   const pc=m?Math.round(suma/m):50;
-   iz.textContent=pc+'%';der.textContent=(100-pc)+'%';
-   const tramo=final||!m||m===45?'':control>=50?local:visita;
-   leyenda.textContent=titulo+(tramo?tr(' · Ahora ', ' · Agora ', ' · Now ')+tramo:'');
-   panel.setAttribute('aria-label',titulo+' · '+local+' '+pc+'% · '+visita+' '+(100-pc)+'%');
    if(!tmp.saltar&&!fin){
      if(!anterior&&m>0&&m<=2)audio.pito(1);
      if(m===45&&anterior<45)audio.pito(2);
