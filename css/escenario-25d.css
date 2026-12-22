@@ -3349,6 +3349,11 @@ body>.e25-sala.voz-despacho::before{background:linear-gradient(180deg,#03070c8a,
 .d25-campo header{display:flex;gap:12px;align-items:center;padding:10px 0 18px;font-size:22px}
 .d25-campo header span{margin-right:auto;font:italic 27px Georgia}
 .d25-campo svg{display:block;width:100%;background:repeating-linear-gradient(87deg,#efe3ca03 0 1px,transparent 1px 6px),radial-gradient(ellipse at top,#263836,#0b1918);padding:12px;box-shadow:0 15px 40px #0005}
+@media(prefers-reduced-motion:no-preference){
+.d25-campo svg{animation:dt25-estudiar 3.4s ease-out both}
+.d25-campo .d25-tiza{transition:transform-origin 1.25s ease;animation:dt25-estudiar 3.4s ease-out both}
+@keyframes dt25-estudiar{from{transform:scale(.965)}to{transform:scale(1)}}
+}
 .d25-campo figcaption{font-size:15px;padding:14px 0}
 #vvPanel .d25 .pv-ops button.card{padding:14px 12px 14px 36px;background:linear-gradient(90deg,#101717aa,transparent);border:none;border-radius:0;border-left:2px solid #c3a26948}
 #vvPanel .d25 .pv-ops .card[data-ver]{background:linear-gradient(90deg,#b7863438,transparent);border-color:#e5bb69}
@@ -3414,16 +3419,17 @@ body #s-partido #vvPanel .d25-final .vf-caja .acciones button.btn,body #s-partid
 .dt25-mapa .cp-kit{position:absolute;width:31px;transform:translate(-50%,-50%);filter:drop-shadow(0 0 5px #ffc452)}
 @media(prefers-reduced-motion:no-preference){
 .dt25-grada{animation:dt25-grito 3s ease both}
-.dt25-mapa{animation:dt25-sello .54s ease-out both}
+.dt25-mapa{animation:dt25-acercar 2.85s ease-out both}
 @keyframes dt25-grito{0%{transform:scale(1.15)}23%,36%{opacity:.53;filter:brightness(1.45)}28%,60%{opacity:.22}100%{transform:translateX(5%)}}
 }
 .dt25-ascenso strong{border:1px solid #dfba76;display:grid;place-items:center;color:#f2d18f;height:52px;min-width:52px;border-radius:50%;font:28px Georgia}
 .dt25-ascenso small{display:block;color:#dfbd7b;text-transform:uppercase;letter-spacing:.13em;margin-bottom:5px;font:500 12px Barlow,sans-serif}
 @media(prefers-reduced-motion:no-preference){
 .dt25-ascenso{animation:dt25-aparece 3s ease both}
-.dt25-ascenso strong{animation:dt25-sello .57s ease-out both}
+.dt25-ascenso strong{animation:dt25-acercar 2.85s ease-out both}
 .dt25-ascenso:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 33%,#ffdb8d27,transparent 65%);animation:dt25-reflejo 1.25s .18s both}
 @keyframes dt25-aparece{0%,100%{opacity:0;transform:translate(-50%,-12px)}12%,84%{opacity:1;transform:translate(-50%,0)}}
+@keyframes dt25-acercar{from{transform:scale(.87)}to{transform:scale(1.04)}}
 @keyframes dt25-sello{from{transform:scale(1.45);opacity:0}to{transform:scale(1);opacity:1}}
 @keyframes dt25-reflejo{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
 }

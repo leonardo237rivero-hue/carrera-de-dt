@@ -285,3 +285,97 @@
    return dice?L('Tenés una corazonada: ahí hay algo.','Você tem um palpite: ali tem algo.','You have a hunch: there’s something there.'):null;
  };
 })();
+
+// v73.3: MAPA DEL PARTIDO REAL (juntada 20/12, punto 13). Los partidos de liga solo
+// guardaban goles y rojas; la «posesión estimada» se inventaba en la pantalla. Ahora
+// cada partido mío trae p.mapa, calculado desde el motor:
+//  - control[0..89]: quién domina cada minuto (0-100, lado A), según fuerzas reales
+//    (Fa/Fb), modelo de juego (posicional/directo, bloque alto/bajo), marcador y rojas.
+//  - pos: posesión promedio del lado A.
+//  - llegadas: [{m,l,zona,gol}] con zona 1-18 (zonas.js), salidas de los patrones
+//    del análisis táctico; los goles conservan su minuto y zona reales.
+//  - zonas: {a:[19],b:[19]} cuántas llegadas por zona (lado A ataca hacia la 16-18).
+// Usa su propio azar (derivado del partido): no cambia resultados ni partidas guardadas.
+// Los partidos en vivo ya traen sus llegadas; se reaprovechan.
+// API: window.mapaPartido(p) devuelve p.mapa (o lo arma si falta).
+(function(){
+ if(typeof jugarPartido!=='function')return;
+ const W=typeof window!=='undefined'?window:globalThis;
+ const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;};
+ const rng=semilla=>{let x=semilla||1;return()=>{x^=x<<13;x>>>=0;x^=x>>>17;x^=x<<5;x>>>=0;return x/4294967296;};};
+ const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+ const modeloDe=e=>e?.yo?(S.modelo||null):(e?.modelo||null);
+ function sesgo(e){
+   const m=modeloDe(e)||(typeof modeloDeEstilo==='function'&&e?.e?modeloDeEstilo(e.e):null)||{};
+   return (m.ofe==='posicional'?6:m.ofe==='directo'?-4:0)+(m.def==='alto'?3:m.def==='bajo'?-5:0)+(m.tofe==='pausa'?2:m.tofe==='contra'?-2:0);
+ }
+ function zonasDe(e,an){
+   const lista=an?(e.an?an.mis:an.sus):null;
+   if(lista&&lista.length){const ok=lista.filter(p=>p.v>-0.6);if(ok.length)return ok.map(p=>({z:p.zona,w:Math.max(0.04,p.v+0.55)}));}
+   return [{z:13,w:1},{z:14,w:1.3},{z:15,w:1},{z:17,w:0.6}];
+ }
+ const pick=(l,u)=>{let t=l.reduce((s,x)=>s+x.w,0)*u;for(const x of l){t-=x.w;if(t<=0)return x.z;}return l[l.length-1].z;};
+ function armar(A,B,r,clave){
+   const R=rng(hash(clave)),Fa=r.Fa||0,Fb=r.Fb||0;
+   const base=cl(50+(Fa-Fb)*0.9+sesgo(A)-sesgo(B),22,78);
+   const goles=(r.ev||[]).filter(e=>e.t==='gol'),rojas=(r.ev||[]).filter(e=>e.t==='roja');
+   const control=[];let inercia=0,ga=0,gb=0;
+   for(let m=1;m<=90;m++){
+     goles.filter(g=>g.m===m).forEach(g=>g.l==='a'?ga++:gb++);
+     const rj=rojas.reduce((s,x)=>s+(x.m<=m?(x.l==='a'?-8:8):0),0);
+     inercia=cl(0.72*inercia+(R()*2-1)*11,-22,22);
+     control.push(Math.round(cl(base+inercia+cl((gb-ga)*4,-10,10)+rj,12,88)));
+   }
+   const pos=Math.round(control.reduce((s,v)=>s+v,0)/90);
+   // llegadas: las del vivo si existen; si no, desde los goles esperados y el dominio.
+   let lleg=(r.ev||[]).filter(e=>(e.t==='llegada'||e.t==='gol')&&e.zona).map(e=>({m:e.m,l:e.l,zona:e.zona,gol:e.t==='gol'}));
+   if(!lleg.some(x=>!x.gol)){
+     const an=A.an||B.an,lam=d=>cl(LAMBDA_BASE*Math.exp(d/K_PARTIDO),0.4,3.4);
+     [['a',lam(Fa-Fb),zonasDe(A,an)],['b',lam(Fb-Fa),zonasDe(B,an)]].forEach(([l,la,zs])=>{
+       const n=Math.round(la*3+R()*3);
+       for(let i=0;i<n;i++){
+         let m=1;for(let k=0;k<6;k++){m=1+Math.floor(R()*90);const c=control[m-1];if(R()<(l==='a'?c:100-c)/100)break;}
+         lleg.push({m,l,zona:pick(zs,R()),gol:false});
+       }
+     });
+   }
+   lleg.sort((x,y)=>x.m-y.m);
+   const zonas={a:Array(19).fill(0),b:Array(19).fill(0)};
+   lleg.forEach(x=>{const z=x.l==='a'?x.zona:(typeof espejoZona==='function'?espejoZona(x.zona):19-x.zona);if(z>=1&&z<=18)zonas[x.l][z]++;});
+   return {control,pos,llegadas:lleg,zonas};
+ }
+ const _jp=jugarPartido;
+ jugarPartido=function(A,B){
+   const r=_jp.apply(this,arguments);
+   try{if(r&&(A?.yo||B?.yo)){r.mapa=armar(A,B,r,`${S.temporada}|${S.temp?.j}|${A.club?.n}|${B.club?.n}`);tmp.v73mapa={a:A.club?.n,b:B.club?.n,mapa:r.mapa};}}catch(_){}
+   return r;
+ };
+ // La fila de la jornada no guardaba nada más que goles: se le agrega el mapa.
+ if(typeof jugarJornada==='function'){
+   const _jj=jugarJornada;
+   jugarJornada=function(jor){
+     tmp.v73mapa=null;
+     const r=_jj.apply(this,arguments);
+     try{
+       const f=jor?.res?.find?.(x=>x.yo);
+       if(f&&!f.mapa){
+         const u=tmp.v73mapa;
+         if(u&&u.a===f.A?.club?.n&&u.b===f.B?.club?.n)f.mapa=u.mapa;
+         else if(jor.forzado){const fz=jor.forzado;f.mapa=armar(f.A,f.B,{...fz,ev:(fz.evTodos||fz.ev||[])},`${S.temporada}|${S.temp?.j}|vivo|${f.A?.club?.n}`);}
+       }
+     }catch(_){}
+     tmp.v73mapa=null;
+     return r;
+   };
+ }
+ // El vivo registra todas sus llegadas con zona: se guardan para el mapa.
+ if(typeof finVivo==='function'){
+   const _fv=finVivo;
+   finVivo=function(){const r=_fv.apply(this,arguments);try{const V=tmp.vivo;if(V?.res&&Array.isArray(V.ev))V.res.evTodos=V.ev.filter(e=>(e.t==='llegada'||e.t==='gol')&&e.zona).map(e=>({m:e.m,l:e.l,t:e.t,zona:e.zona}));}catch(_){}return r;};
+ }
+ W.mapaPartido=globalThis.mapaPartido=function(p){
+   if(!p)return null;if(p.mapa)return p.mapa;
+   try{if(p.A&&p.B)p.mapa=armar(p.A,p.B,p,`${S.temporada}|${p.A.club?.n}|${p.B.club?.n}|${p.ga}-${p.gb}`);}catch(_){return null;}
+   return p.mapa||null;
+ };
+})();

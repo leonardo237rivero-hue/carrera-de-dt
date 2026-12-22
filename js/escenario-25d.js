@@ -2362,7 +2362,7 @@ function mesaBernabeu25(sala,arte,g){
      // pregunta siguiente y libera el plano antes de volver al reposo.
      const vuelta=!quieto&&reanudar&&!espera?1-curva((edad-.22)/.66):0;
      const foco=!quieto&&espera?curva(edad/.73):vuelta;
-     const mirada=!quieto&&espera?curva((edad-.31)/1.01):vuelta;
+     const mirada=voz?.66*curva(lapso/1.3)*(1-curva((lapso-2)/1.4)):!quieto&&espera?curva((edad-.31)/1.01):vuelta;
      if(reanudar&&!espera&&(quieto||edad>.66)){pres=0;reanudar=false}
      const golpe=accion===1&&!quieto?exp(-((edad-.436)**2)/.0016):0;
      const x=quieto?0:(desplazamiento()+sin(t*.48)*.27)*min(w*.015,21);
@@ -7924,7 +7924,17 @@ function selloVoz25(g,w,h,id,escudo){
 // El corte entre grupos pasa por la espalda quieta del DT. No se articulan rostros.
 function gestosVoz25(nombre,repintar,id){
  const sala=nombre==='entrevista',campo=nombre==='presentacion';
- let atlas;
+ let atlas,fueraFoco;
+ // Una máscara suave por pose. El fondo cambia de foco sin filtros por fotograma.
+ function profundidad(){
+   fueraFoco??=lienzoCampo25(286,160);
+   const f=fueraFoco.getContext('2d');
+   f.clearRect(0,0,286,160);f.drawImage(plano,0,0,286,160);
+   const x=sala?143:campo?60:222,y=sala?53:63;
+   const mascara=f.createRadialGradient(x,y,31,x,y,95);
+   mascara.addColorStop(0,'transparent');mascara.addColorStop(1,'#000');
+   f.globalCompositeOperation='destination-in';f.fillStyle=mascara;f.fillRect(0,0,286,160);f.globalCompositeOperation='source-over'
+ }
  let listo=false,ultimo='',inicio=0,clave='',plano,frente;
  laminaVoz25(nombre,'gestos',id,'grande').then(im=>{atlas=im;listo=true;repintar()}).catch(e=>console.warn('Gestos',e));
  const silueta=new Path2D(sala?
@@ -7969,12 +7979,18 @@ function gestosVoz25(nombre,repintar,id){
    if(sala)b=0;
    const par=a+':'+b;
    if(par!==clave){
-     clave=par;componer(a,b);
+     clave=par;componer(a,b);profundidad();
      g.canvas.dataset.gestoVoz=par
    }
+   const fuerza=turno&&!reducido.matches?curva(edad/1.24)*(1-curva((edad-2.05)/1.46)):0;
+   const cx=sala?595:campo?257:891,cy=sala?244:263;
+   const z=1+fuerza*(estado==='tension'?.079:.05);
+   g.save();g.translate(cx,cy);g.scale(z,z);g.translate(-cx,-cy);
    g.drawImage(plano,0,0,1182,665);
    g.save();g.translate(550-4*dx,343-2*dy);g.scale(1.026,1.026);
    g.drawImage(frente,-550,-343,1182,665);g.restore();
+   if(fuerza){g.globalAlpha=.72*fuerza;g.drawImage(fueraFoco,0,0,1182,665)}
+   g.restore();
    return true
  }
 }
@@ -8016,7 +8032,9 @@ function planosVoz25(nombre,alCargar,id=identidad25(S.club,S.division)){
    const fijo=reducido.matches;
    if(inicio===undefined)inicio=t;
    const dt=min(.1,max(0,t-antes));antes=t;
-   if(estado!==previa){latido=t;previa=estado}
+   const clave=(voz||'')+'|'+estado;
+   if(clave!==previa){latido=t;previa=clave}
+   
    mezcla=fijo?+cerca:min(1,max(0,mezcla+dt*(cerca?1.15:-.94)));
    const paso=curva(mezcla),pulso=fijo?0:sin(PI*lim((t-latido)/1.8));
    const atencion=estado==='tension'?-1:estado==='grupo'?1:.45;
@@ -8130,10 +8148,20 @@ function cineArenga25(raiz){
    if(signal.aborted)return;
    raiz.classList.add('voz-vestuario');foto.append(lienzo);visor.observe(foto);ajustar()
  });
+ let frase='',entrada=0,abierto=false;
  const completo=botonPlano25(foto,signal,cuadro);
  function cuadro(){
    const hablando=!!raiz.querySelector('.voz25:not([hidden]),.gd-charla-respuesta,#discurso-revision:not(:empty)');
+   const nueva=raiz.dataset.senalVoz||'';
+   const boton=foto.querySelector('.dt25-plano');
+   if(nueva!==frase){
+     const volver=abierto&&boton?.getAttribute('aria-pressed')==='true';
+     frase=nueva;entrada=reloj;abierto=false;if(volver)boton.click();
+   }
    const cerca=!completo(hablando)&&hablando;
+   if(frase&&cerca&&!abierto&&!reducido.matches&&reloj-entrada>3.65){
+     abierto=true;boton.click();return
+   }
    pintar(g,lienzo.width,lienzo.height,reloj,x,y,cerca,raiz.dataset.escucha,raiz.dataset.senalVoz)
  }
  function ciclo(ms){
@@ -8348,6 +8376,7 @@ function balanceVoz25(padre,frase,razon){
      const o=V.ops2[i];if(!o)return;
      const [tipo,id]=o.k.split(':'),cierra=tipo==='x'||tipo==='k',costado=id==='bandaI'?-1:id==='bandaD'?1:0;
      const y=190+costado*(cierra?-115:115),x=cierra?65:370;
+     svg.style.transformOrigin=(x+88)+'px '+y+'px';
      zona.setAttribute('x',x);zona.setAttribute('y',y-53);zona.setAttribute('fill',cierra?'#aedcd8':'#ffd171');
      const puntos=base.map(([a,b],j)=>{
        if(!j)return [a,b];
