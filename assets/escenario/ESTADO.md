@@ -581,3 +581,9 @@ Pruebas locales con escritura en 1024×768 y 390×844, corrección del dictado s
 - Incluir los cuatro WebP nuevos de assets/escenario/grande/tela-*.webp. Son máscaras compartidas a ambas resoluciones y están en sw.js. Mantener la versión final 73.5.0. El mayor sigue en 73.
 - Pruebas locales en Chrome. Se verificó la carga de 150 recursos para 89 clubes y dos categorías. Se probaron las tres escenas en los seis clubes pedidos y PSG, con una pregunta abierta preparada para probar los gestos. Plano general y cambio de toma en 1024×768, 768×1024 y 390×844. Selector y confirmación de cambios en Peñarol, Rampla y PSG Sub-19. Prueba de descubrimiento y ascenso simultáneos sin duplicación. Pendientes iPad físico, micrófono real y revisión visual individual del resto del catálogo.
 - Solo presentación y versión. Sin tocar js/v73.js ni js/edicion.js. Sin commit ni push.
+
+## 73.9.0 · Lista para revisión
+- 73.6.0 cámara y foco con movimiento reducido. Incluido v73.js de Claude. 73.6.1 dominio del motor desde ambos lados.
+- 73.7.0 seis despachos y vestuarios propios. Primeros planos del grupo compartidos. 73.8.0 entretiempo y resumen de llegadas.
+- 73.9.0 se conservan las localías uruguayas y se integran las nuevas tribunas de Boca, River, Madrid y Barcelona sobre el campo. El resto reutiliza planos de público y arquitectura disponible con trapos del local. No se incorporó la prueba celeste y fucsia.
+- 178 composiciones cargadas en navegador. Revisión visual de Boca, Rampla y PSG. Falta revisión individual del resto y prueba en iPad físico. Commits locales, publicación a cargo de Claude.

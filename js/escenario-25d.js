@@ -270,7 +270,7 @@ async function laminas(id){
    const img=new Image();img.decoding='async';img.src='assets/escenario/'+carpeta+'/'+k+'.webp';
    await img.decode();arte[k]=img;
  })]);
- arte.cataldi=await tribunaLocal25(id,carpeta);
+ arte.cataldi=await tribunaLocal25(id,carpeta,fondo,arte.pasto);
  if(!arte.cataldi)arte.pasto=componerBanda25(id,fondo,arte.pasto);
  return {arte,carpeta};
 }
@@ -692,6 +692,7 @@ function montar(V,arte,carpeta,id,continuar){
      g.translate(ancho*.5+x*.36*factor,alto*.5+y*.45*factor);
      g.scale(escala,escala);g.translate(-800-80*intro*(1-ancho/(1600*escala)),-450-12*intro);
      g.drawImage(arte.cataldi,0,0,1600,900);
+     if(!quieto)alientoLocal25(g,id,reloj,estado);
      const fuerza=gol?1:estado==='silencio'?.11:estado==='alentando'?.72:.4;
      g.globalCompositeOperation='screen';
      if(id.carbonero)for(const [cx,cy,k] of [[528,390,0],[1006,467,1],[1378,413,2]]){
@@ -4912,7 +4913,7 @@ function gradaBanco25(canvas,arte,signal,id,local){
      const im=new Image();im.decoding='async';im.src=arte25(k,tam);await im.decode();arte[k===auxiliar?'ayudante':k]=im
    })]);
    if(!vigente(r,x)||x.res||omitida===r)return;
-   arte.cataldi=await tribunaLocal25(id,tam);
+   arte.cataldi=await tribunaLocal25(id,tam,fondo,arte.pasto);
    if(!vigente(r,x)||x.res||omitida===r)return;
    arte.pasto=arte.cataldi||componerBanda25(id,fondo,arte.pasto);
    arte.ayudante=indumentariaBanco25(arte.ayudante,propio);
@@ -6889,7 +6890,7 @@ function balanceo25(signal,ver){
      const img=new Image();img.src=arte25(k,tam);await img.decode();arte[k]=img
    })]);
    if(signal.aborted||!fila.isConnected)return;
-   const cataldi=await tribunaLocal25(id,tam);
+   const cataldi=await tribunaLocal25(id,tam,arte.fondo,arte.pasto);
    if(signal.aborted||!fila.isConnected)return;
    const fondo=cataldi||componerBanda25(id,arte.fondo,arte.pasto),popular=crearPopular(id);
    const palco=document.createElement('div');palco.className='j25-palco';
@@ -6980,6 +6981,7 @@ function balanceo25(signal,ver){
      g.save();
      g.globalAlpha=reaccion?.94:.81;
      if(cataldi){
+       if(!fijo)alientoLocal25(g,id,t,estado);
        g.globalAlpha=baja?salida*.78:reaccion?(gradaLocal?.13:.36):.035+.016*Math.sin(t*2);
        g.fillStyle=baja||reaccion&&!gradaLocal?'#03080d':'#f2ab46';g.fillRect(0,0,1600,900);
        if(reaccion&&gradaLocal&&id.carbonero){
@@ -7184,15 +7186,14 @@ function posicionesFecha25(j,fila,signal,agenda){
  reducido.addEventListener('change',conectar);conectar()
 })();
 
-async function tribunaLocal25(id,tam){
- if(!id.neutral&&!id.base&&casa25(id)){
+async function tribunaLocal25(id,tam,exterior,pasto){
+ if(!id.neutral&&!id.base&&!id.fotoUY&&casa25(id)){
    try{
      const im=await capaCampo25(arte25(casa25(id),'grande'));
-     const c=lienzoCampo25(1000,562);
-     fotoCasa25(im,5,c.getContext('2d'),0,0,1000,562);return c
+     return await gradaLocal25(id,exterior,pasto,im)
    }catch{}
  }
- if(!id.carbonero&&!id.fotoUY)return null;
+ if(!id.carbonero&&!id.fotoUY)return gradaLocal25(id,exterior,pasto);
  const img=new Image();img.src=id.fotoUY?'assets/escenario/uruguay/'+id.fotoUY+'.webp':arte25('cataldi',tam);
  try{await img.decode();return img}catch{return null}
 }
@@ -7869,6 +7870,65 @@ function sonidoFecha25(signal,local){
  for(const root of [mercado,club])observar.observe(root,{childList:true,attributes:true,attributeFilter:['class']});
  revisar()
 })();
+
+// Conservar el techo y la perspectiva de la sede. Público de las láminas
+// del juego, compuesto una sola vez en la franja baja, sin figuras dibujadas.
+async function gradaLocal25(id,exterior,pasto,casa){
+ const c=componerBanda25(id,exterior,pasto),g=c.getContext('2d');
+ const [gente,escudo]=await Promise.all([
+   casa?null:capaCampo25('assets/v31/estadio-medio.jpg',true).catch(()=>null),
+   id.neutral?null:capaCampo25(id.escudo).catch(()=>null)
+ ]);
+ g.save();g.setTransform(c.width/1600,0,0,c.height/900,0,0);g.globalAlpha=1;
+ if(casa){
+   fotoCasa25(casa,5,g,0,-90,1600,516);
+   const sombra=g.createLinearGradient(0,275,0,440);
+   sombra.addColorStop(0,'#080c1433');sombra.addColorStop(1,'#080a10bc');
+   g.fillStyle=sombra;g.fillRect(0,0,1600,439)
+ }
+ if(gente){
+   const h=id.base?58:[0,86,118,149][id.nivel],w=id.base?670:1600;
+   const franja=lienzoCampo25(w,h),p=franja.getContext('2d');
+   p.drawImage(gente,gente.width*.08,gente.height*.31,gente.width*.85,gente.height*.19,0,0,w,h);
+   p.globalCompositeOperation='destination-in';
+   const fundido=p.createLinearGradient(0,0,0,h);
+   fundido.addColorStop(0,'transparent');fundido.addColorStop(.45,'#000b');fundido.addColorStop(1,'#000');
+   p.fillStyle=fundido;p.fillRect(0,0,w,h);
+   g.globalAlpha=id.base?.56:.78;
+   g.drawImage(franja,id.base?130+id.variante%660:0,426-h)
+ }
+ if(!id.neutral){
+   g.globalAlpha=.89;
+   const ancho=id.base?245:370,alto=id.base?26:38;
+   g.translate(800-ancho/2,444-alto);
+   g.fillStyle=id.primario;g.fillRect(0,0,ancho,alto);
+   g.fillStyle=id.secundario;
+   for(const y of [2,alto-5])g.fillRect(0,y,ancho,3);
+   const l=alto*.75;
+   if(escudo)for(const x of [10,ancho-l-10])g.drawImage(escudo,x,(alto-l)/2,l,l);
+   g.textAlign='center';g.textBaseline='middle';g.font='900 '+Math.round(alto*.62)+'px Archivo, sans-serif';
+   const nombre=id.nombre.toUpperCase();
+   g.lineWidth=3;g.strokeStyle='#10131ac9';g.strokeText(nombre,ancho/2,alto*.53,ancho-l*3);
+   g.fillStyle='#fff9e8';g.fillText(nombre,ancho/2,alto*.53,ancho-l*3);
+   const pliegue=g.createLinearGradient(0,0,ancho,0);
+   for(let i=0;i<=75;i++)pliegue.addColorStop(i/75,'rgba(8,10,14,'+(.22+.11*Math.cos(i*2)+.09*Math.sin(i*.55))+')');
+   g.fillStyle=pliegue;g.fillRect(0,0,ancho,alto)
+ }
+ g.restore();return c
+}
+function alientoLocal25(g,id,t,estado){
+ if(estado==='silencio'||id.base)return;
+ const gol=estado==='gol',sube=estado==='alentando'||estado==='puteando';
+ g.save();g.globalCompositeOperation='screen';
+ for(let i=0;i<4;i++){
+   const x=210+i*390,y=id.fotoUY?420:360;
+   const luz=g.createRadialGradient(x,y,0,x,y,248);
+   luz.addColorStop(0,i%2?id.primario:id.secundario);luz.addColorStop(1,'transparent');
+   g.globalAlpha=(gol?.32:sube?.15:.075)*(.56+.44*Math.sin(t*(gol?3:1.4)-i));
+   g.fillStyle=luz;g.fillRect(x-250,y-250,500,500)
+ }
+ g.restore()
+}
 
 // Cada lámina contiene cuatro respuestas de la directiva, el vestuario y la popular.
 function casa25(id){
