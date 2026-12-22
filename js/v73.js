@@ -40,7 +40,7 @@
     <p>${sabido?L(`Juega de ${escapeHTML(posTxt(entra))}.`,`Joga de ${escapeHTML(posTxt(entra))}.`,`Plays as ${escapeHTML(posTxt(entra))}.`):L(`Juega de ${escapeHTML(posTxt(entra))}. En principio rinde ${n} menos: de ${antes} a ${despues}.`,
       `Joga de ${escapeHTML(posTxt(entra))}. Nessa posição rende ${n} a menos: de ${antes} para ${despues}.`,
       `Plays as ${escapeHTML(posTxt(entra))}. In this role he loses ${n}: from ${antes} to ${despues}.`)}</p>
-    <p class="v73-nota">${W.textoFueraV73?.(entra,slot.rol)||((ROL[slot.rol]?.g==='POR')!==(entra.g==='POR')?L('El arco no se improvisa: acá no hay sorpresa.','O gol não se improvisa: aqui não há surpresa.','You can’t improvise in goal: no surprise here.'):null)||L('Nadie sabe cómo rinde ahí hasta que juega. Puede costar… o podés descubrir un puesto nuevo.','Ninguém sabe como rende ali até jogar. Pode custar… ou você descobre uma posição nova.','Nobody knows how he does there until he plays. It may cost… or you may discover a new role.')}</p>
+    <p class="v73-nota">${W.textoFueraV73?.(entra,slot.rol)||W.corazonadaPuesto?.(entra,slot.rol)||((ROL[slot.rol]?.g==='POR')!==(entra.g==='POR')?L('El arco no se improvisa: acá no hay sorpresa.','O gol não se improvisa: aqui não há surpresa.','You can’t improvise in goal: no surprise here.'):null)||L('Nadie sabe cómo rinde ahí hasta que juega. Puede costar… o podés descubrir un puesto nuevo.','Ninguém sabe como rende ali até jogar. Pode custar… ou você descobre uma posição nova.','Nobody knows how he does there until he plays. It may cost… or you may discover a new role.')}</p>
     <div class="v73-acciones"><button class="btn sec" data-v73="volver">${L('Volver','Voltar','Back')}</button>
     <button class="btn" data-v73="probar">${L('Probar igual','Testar assim','Try anyway')}</button></div>`;
    d.addEventListener('click',e=>{
@@ -209,15 +209,79 @@
      return r;
    };
  }
- if(typeof cerrarVivo==='function'){
-   const _cerrar=cerrarVivo;
-   cerrarVivo=function(){const avisos=asentar();if(tmp.feed)avisos.forEach(a=>tmp.feed.unshift({...a,les:[]}));return _cerrar.apply(this,arguments);};
- }
+ // Los partidos grandes (en vivo) también pasan por registrarFeed al cerrar: un solo registro.
  // Texto del aviso: si ya se sabe, el número real; si no, la duda.
  W.textoFueraV73=function(j,rol){
    if(!W.puestoConocido(j,rol))return null;
    const a=ajuste(j,rol);
    return a>0?L(`Ya lo probaste ahí: rinde +${a}.`,`Você já testou: rende +${a}.`,`You tried him there: +${a}.`)
      :L(`Ya lo probaste ahí: rinde ${a}.`,`Você já testou: rende ${a}.`,`You tried him there: ${a}.`);
+ };
+})();
+
+// v73.2: NIVEL DEL DT (juntada 20/12, punto 7). La carrera deja experiencia:
+//   ganar 3, empatar 1 (en copa +1); principio del cuaderno dominado +6;
+//   descubrir un talento +5; charla o arenga que prendió +2; título +20 (copa media +8).
+// Diez niveles. Desde el nivel 3, «ojo para los puestos»: al probar a alguien fuera de
+// puesto, a veces tenés una corazonada si ahí hay talento (acierta 7 de 10 y a veces
+// se equivoca); desde el 6, la corazonada no falla. Solo informa: no cambia el motor.
+// API para la interfaz: window.nivelDT() → {nivel,nombre,xp,base,sig,progreso}.
+(function(){
+ if(typeof registrarFeed!=='function')return;
+ const W=typeof window!=='undefined'?window:globalThis;
+ const L=(es,pt,en)=>t3(es,pt,en);
+ const UMBRAL=[0,15,40,80,130,200,290,400,540,720];
+ const NOMBRES=[['Debutante','Estreante','Rookie'],['Aprendiz de banco','Aprendiz de banco','Bench apprentice'],['Con oficio','Com ofício','Seasoned'],
+  ['Lector de partidos','Leitor de jogo','Game reader'],['Estratega','Estrategista','Strategist'],['De vestuario','De vestiário','Dressing-room man'],
+  ['Referente','Referência','Reference'],['Maestro de la pizarra','Mestre da prancheta','Master of the board'],['Leyenda del banco','Lenda do banco','Bench legend'],['Prócer','Prócer','Icon']];
+ const st=()=>{S.dtNivel=S.dtNivel||{xp:0,dom:null,dia:null,tit:null,des:0};return S.dtNivel;};
+ function nivelDe(xp){let n=0;while(n+1<UMBRAL.length&&xp>=UMBRAL[n+1])n++;return n;}
+ W.nivelDT=globalThis.nivelDT=function(){
+   const x=st().xp,n=nivelDe(x),base=UMBRAL[n],sig=UMBRAL[n+1]??null;
+   return {nivel:n+1,nombre:L(...NOMBRES[n]),xp:x,base,sig,progreso:sig?Math.min(1,(x-base)/(sig-base)):1};
+ };
+ const dominadosYa=()=>typeof dominados==='function'?dominados():0;
+ const charlasBuenas=()=>(S.diarioDT||[]).filter(e=>(e.tipo==='charla'||e.tipo==='arenga')&&(Number(e.efecto)>0||Number(e.delta)>0)).length;
+ const titulos=()=>(S.titulos||[]).reduce((s,t)=>s+(t.tipo==='media'?8:20),0);
+ function sumar(n,avisos){
+   if(!n)return;const d=st(),antes=nivelDe(d.xp);d.xp+=n;const ahora=nivelDe(d.xp);
+   if(ahora>antes&&avisos)avisos.push({c:'g',txt:L(`Nivel ${ahora+1}: ${NOMBRES[ahora][0]}.`,`Nível ${ahora+1}: ${NOMBRES[ahora][1]}.`,`Level ${ahora+1}: ${NOMBRES[ahora][2]}.`)});
+ }
+ // Lo acumulado antes de esta versión no se regala: se toma como punto de partida.
+ function base(){const d=st();if(d.dom==null)d.dom=dominadosYa();if(d.dia==null)d.dia=charlasBuenas();if(d.tit==null)d.tit=titulos();}
+ function revisar(avisos){
+   base();const d=st();
+   const dom=dominadosYa(),dia=charlasBuenas(),tit=titulos();
+   if(dom>d.dom)sumar(6*(dom-d.dom),avisos);d.dom=Math.max(d.dom,dom);
+   if(dia>d.dia)sumar(2*(dia-d.dia),avisos);d.dia=Math.max(d.dia,dia);
+   if(tit>d.tit)sumar(tit-d.tit,avisos);d.tit=Math.max(d.tit,tit);
+   const des=Object.keys(S.puestosV73||{}).filter(k=>{const[nom,rol]=k.split('|');const j=S.plantel?.find(x=>x.nom===nom);return j&&W.ajustePuesto?.(j,rol)>0;}).length;
+   if(des>d.des)sumar(5*(des-d.des),avisos);d.des=Math.max(d.des,des);
+ }
+ W.__revisarNivelDT=globalThis.__revisarNivelDT=revisar;
+ const _feed=registrarFeed;
+ registrarFeed=function(jor){
+   const r=_feed.apply(this,arguments);
+   try{
+     const p=jor?.res?.find?.(x=>x.yo);if(!p)return r;
+     const soyA=p.A?.yo,gf=soyA?p.ga:p.gb,gc=soyA?p.gb:p.ga;
+     const gano=p.pen?(p.gana==='a')===soyA:gf>gc,emp=!p.pen&&gf===gc;
+     const avisos=[];sumar((gano?3:emp?1:0)+(jor.t==='copa'&&(gano||emp)?1:0),avisos);revisar(avisos);
+     if(tmp.feed)avisos.forEach(a=>tmp.feed.unshift({...a,les:[]}));
+   }catch(_){}
+   return r;
+ };
+ if(typeof finTemporada==='function'){
+   const _fin=finTemporada;
+   finTemporada=function(){const r=_fin.apply(this,arguments);try{revisar(null);}catch(_){}return r;};
+ }
+ // Corazonada (nivel 3+): determinística por jugador y puesto, no se puede «volver a tirar».
+ const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0)/4294967296;};
+ W.corazonadaPuesto=globalThis.corazonadaPuesto=function(j,rol){
+   const n=W.nivelDT().nivel;if(n<3||W.puestoConocido?.(j,rol))return null;
+   if(encaje(j,rol)<2||(typeof ROL!=='undefined'&&(ROL[rol]?.g==='POR')!==(j.g==='POR')))return null;
+   const hay=(W.ajustePuesto?.(j,rol)||0)>0,u=hash(j.nom+'|'+rol+'|c');
+   const dice=n>=6?hay:(hay?u<0.7:u<0.1);
+   return dice?L('Tenés una corazonada: ahí hay algo.','Você tem um palpite: ali tem algo.','You have a hunch: there’s something there.'):null;
  };
 })();

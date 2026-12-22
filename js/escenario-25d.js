@@ -2344,7 +2344,7 @@ function mesaBernabeu25(sala,arte,g){
    }
    function dibujar(){
      const t=quieto?0:tiempo,edad=t-desde;
-     if(palcoVoz?.(g,canvas.width,canvas.height,t,mx,my,espera||d.n===3,sala.dataset.escucha||sala.dataset.fase))return;
+     if(palcoVoz?.(g,canvas.width,canvas.height,t,mx,my,espera||d.n===3,sala.dataset.escucha||sala.dataset.fase,sala.dataset.senalVoz))return;
      if(mesaReal){
        mesaReal.pintar(t,quieto,espera,edad,accion,reaccion,mx,my);
        return;
@@ -5569,7 +5569,7 @@ function charlaAromos25(raiz,foto,arte,cantidad,audio,signal){
    const coef=1-exp(-delta*4.4);
    px+=(ex-px)*coef;py+=(ey-py)*coef;
    const cerca=fase==='capitan'||fase==='cierre'||!!acto?.habla||!!raiz.querySelector('.voz25:not([hidden])');
-   if(grupo?.(c,w,h,reloj,px,py,cerca,acto?.tipo||fase)){
+   if(grupo?.(c,w,h,reloj,px,py,cerca,acto?.tipo||fase,raiz.dataset.senalVoz||(acto?.habla?'ensayo':null))){
      lienzo.dataset.encuadre=cerca?'capitan':'semicirculo';return
    }
    encuadre(t,quieto)
@@ -6443,8 +6443,15 @@ function montar(g){
    });
    const cantidad=sup.filter(n=>!n.hidden).length;
    q('.cp-cab').textContent=(a?tr('Disponibles','Disponíveis','Available'):reserva)+'  ·  '+cantidad;
+   if(!a)insigniaDT25(q('.cp-cab'));
    const par=(j,et,v)=>`<div><small>${et}</small>${j?shirt(id,a.rol==='POR'):'<strong>?</strong>'}<b>${j?nombre(j)+' · '+v:'—'}</b></div>`;
    q('.cp-dupla').innerHTML=a?`<p>${txt(tRol(a.rol))}</p><div>${par(a.jug,tr('↓ Sale','↓ Sai','↓ Off'),a.rt)}${par(b,tr('↑ Entra','↑ Entra','↑ On'),b&&Math.max(28,efectivo(b)-costo(b,a.rol)))}</div>`:'';
+   const pistaPuesto=listo&&window.corazonadaPuesto?.(b,a.rol);
+   if(pistaPuesto){
+     const mensaje=document.createElement('small');mensaje.className='dt25-pista';
+     mensaje.setAttribute('role','status');mensaje.textContent=pistaPuesto;
+     q('.cp-dupla').append(mensaje)
+   }
    volver.textContent=a||b?tr('← Cancelar','← Cancelar','← Cancel'):tr('Fichas y detalles','Fichas e detalhes','Player details');
    ok.hidden=!listo;
    const fuera=listo&&costo(b,a.rol);
@@ -7826,6 +7833,66 @@ function sonidoFecha25(signal,local){
  revisar()
 })();
 
+// Primeros planos de Peñarol. Cuatro dibujos íntegros por escena.
+// El corte entre grupos pasa por la espalda quieta del DT. No se articulan rostros.
+function gestosVoz25(nombre,repintar){
+ const sala=nombre==='entrevista',campo=nombre==='presentacion';
+ const atlas=new Image();
+ let listo=false,ultimo='',inicio=0,clave='',plano,frente;
+ atlas.onload=()=>{listo=true;repintar()};
+ atlas.src='assets/escenario/grande/gestos-'+nombre+'.webp';
+ const silueta=new Path2D(sala?
+   'M73 468 L102 327 Q121 215 209 194 L321 159 Q285 -5 427 2 Q543 12 513 164 L639 226 756 468Z':
+   campo?'M189 468 L229 325 Q239 250 326 239 L345 202 361 191 Q298 70 408 60 Q504 53 454 189 L479 234 522 258 535 232 559 239 591 208 610 242 585 287 628 393 626 468Z':
+   'M110 468 Q123 245 202 224 L255 194 282 166 Q219 10 364 7 Q474 18 426 168 L431 216 Q536 263 543 468Z');
+ function componer(a,b){
+   if(!plano){
+     plano=document.createElement('canvas');frente=document.createElement('canvas');
+     plano.width=frente.width=832;plano.height=frente.height=466
+   }
+   const ctx=plano.getContext('2d'),capa=frente.getContext('2d');
+   const imagen=i=>ctx.drawImage(atlas,2+i%2*836,2+floor(i/2)*471,832,466,0,0,832,466);
+   imagen(a);
+   if(!sala&&a!==b){
+     ctx.save();ctx.beginPath();
+     if(campo)ctx.rect(415,0,417,466);else ctx.rect(0,0,351,466);
+     ctx.clip();imagen(b);ctx.restore()
+   }
+   capa.clearRect(0,0,832,466);capa.save();capa.clip(silueta);capa.drawImage(plano,0,0);capa.restore()
+ }
+ return function dibujar(g,t,dx,dy,estado,voz){
+   if(!listo)return false;
+   const turno=voz||'';
+   if(turno!==ultimo){ultimo=turno;inicio=t}
+   const edad=t-inicio;
+   let a=0,b=0;
+   if(turno&&!reducido.matches){
+     // Una sola actuación por intención estable, con una pausa para los compañeros.
+     if(estado==='tension'){
+       a=edad<.19?0:edad<.53?1:edad<3.6?3:0;
+       b=edad<.79?0:edad<3.19?3:0
+     }else if(estado==='grupo'||estado==='tarea'){
+       a=edad<.13?0:edad<.43?1:edad<(estado==='grupo'?2.44:1.39)?2:0;
+       b=edad<.72?0:edad<2.02?2:0
+     }else if(sala){
+       a=edad>.26&&edad<1.12?1:0
+     }else if(estado==='escucha'&&campo){
+       a=edad>.32&&edad<1.15?2:0
+     }
+   }
+   if(sala)b=0;
+   const par=a+':'+b;
+   if(par!==clave){
+     clave=par;componer(a,b);
+     g.canvas.dataset.gestoVoz=par
+   }
+   g.drawImage(plano,0,0,1182,665);
+   g.save();g.translate(550-4*dx,343-2*dy);g.scale(1.026,1.026);
+   g.drawImage(frente,-550,-343,1182,665);g.restore();
+   return true
+ }
+}
+
 // Dos tomas por escena. Coordenadas de las siluetas en el original de 1182 x 665.
 // El primer plano crece desde su base para cubrir el margen de paralaje.
 function planosVoz25(nombre,alCargar){
@@ -7840,7 +7907,7 @@ function planosVoz25(nombre,alCargar){
  'M422 665 L391 499 Q388 343 510 319 L522 301 Q481 183 578 189 Q657 192 629 298 L678 326 754 357 781 472 825 471 791 530 740 560 731 665Z',
  'M44 665 Q96 466 315 414 L362 364 Q309 165 413 92 Q635 -2 619 243 L586 332 618 380 Q751 436 754 665Z'
  ];
- const img=new Image(),capas=[];
+ const img=new Image(),capas=[],gestos=gestosVoz25(nombre,alCargar);
  const nivel=innerWidth*(devicePixelRatio||1)>860?'grande':'chica';
  img.onload=()=>{
    for(let k=0;k<2;k++){
@@ -7859,7 +7926,7 @@ function planosVoz25(nombre,alCargar){
  img.onerror=()=>{if(nivel==='grande'){img.onerror=null;img.src='assets/escenario/chica/voz-'+nombre+'.webp'}};
  img.src='assets/escenario/'+nivel+'/voz-'+nombre+'.webp';
  let mezcla=0,antes=0,inicio,latido=0,previa='';
- return function pintar(g,w,h,t,x,y,cerca,estado){
+ return function pintar(g,w,h,t,x,y,cerca,estado,voz){
    if(capas.length!==2)return false;
    const fijo=reducido.matches;
    if(inicio===undefined)inicio=t;
@@ -7872,18 +7939,22 @@ function planosVoz25(nombre,alCargar){
    g.save();g.setTransform(1,0,0,1,0,0);g.fillStyle='#060b0d';g.fillRect(0,0,w,h);
    const alto=sala?h*.75:campo?h*.98:h;
    function toma(k){
-     const escala=max(w/1182,alto/665)*(fijo?1:1.034+.036*curva((t-inicio)/6)+.009*pulso);
+     const retrato=sala&&k;
+     const escala=(retrato?max(w*.715/1182,h*.531/665):max(w/1182,alto/665))*(fijo?1:1.034+.036*curva((t-inicio)/6)+.009*pulso);
      const ancho=1182*escala,hh=665*escala;
      const fx=sala?(k?.427:.81):campo?.5:k?.61:.5;
      const fy=sala?(k?.08:.43):campo?.32:.19;
-     const margen=sala&&k?min(.22*w,.16*ancho):0;
-     const ox=(w-ancho)*fx-dx*escala*10+margen,oy=(alto-hh)*fy-dy*escala*6+(sala&&k?.113*h:0);
+     const centro=lim((w/h-.65)/.55);
+     const margen=retrato?.5*w+.156*w*centro-.5*ancho-(w-ancho)*fx:0;
+     const ox=(w-ancho)*fx-dx*escala*10+margen,oy=(retrato?h*(.15-.101*centro): (alto-hh)*fy)-dy*escala*6;
      g.save();g.translate(ox,oy);g.scale(escala,escala);
+     if(!k||!gestos(g,t,dx,dy,estado,voz)){
      g.drawImage(img,0,(sala?1-k:k)*img.height/2+1,img.width,img.height/2-2,0,0,1182,665);
      const ax=sala&&!k?0:550,ay=sala&&k?264:425;
      g.save();g.translate(ax-dx*5,ay-dy*3);g.scale(1.037,1.037);g.drawImage(capas[k],-ax,-ay,1182,665);g.restore();
+     }
      if(sala&&k){
-       for(const [x1,y1,x2,y2] of [[0,0,285,0],[0,0,0,101]]){
+       for(const [x1,y1,x2,y2] of [[0,0,285,0],[0,0,0,76],[0,665,0,570],[1182,0,1084,0]]){
          const fundir=g.createLinearGradient(x1,y1,x2,y2);
          fundir.addColorStop(0,'#060b0d');fundir.addColorStop(1,'#060b0d00');g.fillStyle=fundir;g.fillRect(0,0,1182,665)
        }
@@ -7956,7 +8027,7 @@ function cineArenga25(raiz){
  });
  function cuadro(){
    const cerca=!!raiz.querySelector('.voz25:not([hidden]),.gd-charla-respuesta,#discurso-revision:not(:empty)');
-   pintar(g,lienzo.width,lienzo.height,reloj,x,y,cerca,raiz.dataset.escucha)
+   pintar(g,lienzo.width,lienzo.height,reloj,x,y,cerca,raiz.dataset.escucha,raiz.dataset.senalVoz)
  }
  function ciclo(ms){
    raf=0;if(!raiz.isConnected||document.hidden||signal.aborted)return;
@@ -8037,6 +8108,7 @@ function voz25(texto,club,modo,ev=null){
      i=j;advertencia=nombre
    }
  }
+ if(modo==='directiva'&&!ev&&advertencia&&(!directiva||i>=directiva.indice))return {tipo:'tension',tono:advertencia,cita:cita(i),gesto:tr('El presidente cruza los brazos','O presidente cruza os braços','The chair folds his arms')};
  const nombre=advertencia||(tono?nomTono(tono):tr('Sin intención clara','Sem intenção clara','No clear intent'));
  if(directiva){
    if(ev||directiva.indice>=i)return directiva;
@@ -8062,6 +8134,7 @@ function voz25(texto,club,modo,ev=null){
 }
 function oirVoz25(campo,modo,club,reaccion){
  let reloj,componiendo=false;
+ const oyente=campo.closest('.e25-sala,.pe-aromos,.gd-charla');
  const caja=document.createElement('div');
  caja.className='voz25';caja.hidden=true;caja.setAttribute('role','status');caja.setAttribute('aria-atomic','true');
  if(modo==='arenga')campo.before(caja);else (campo.closest('.v14-campo')||campo).after(caja);
@@ -8072,7 +8145,7 @@ function oirVoz25(campo,modo,club,reaccion){
      const anterior=campo.closest('.voz-editor')?.querySelector('#discurso-revision');
      if(anterior?.childElementCount)anterior.replaceChildren()
    }
-   if(!texto){caja.hidden=true;caja.replaceChildren();reaccion?.('escucha');return}
+   if(!texto){if(oyente)delete oyente.dataset.senalVoz;caja.hidden=true;caja.replaceChildren();reaccion?.('escucha');return}
    if(componiendo)return;
    reloj=setTimeout(()=>{
      if(!campo.isConnected||!caja.isConnected||!encendido||texto!==campo.value.trim())return;
@@ -8082,6 +8155,7 @@ function oirVoz25(campo,modo,club,reaccion){
      pie.textContent=tr('Por ahora','Por enquanto','For now')+' · '+dato.gesto;
      if(caja.textContent===linea.textContent+pie.textContent)return;
      caja.dataset.tipo=dato.tipo;caja.replaceChildren(linea,pie);caja.hidden=false;
+     if(oyente)oyente.dataset.senalVoz=dato.tipo+'|'+dato.tono;
      reaccion?.(dato.tipo)
    },650)
  }
@@ -8089,7 +8163,7 @@ function oirVoz25(campo,modo,club,reaccion){
  const fin=()=>{componiendo=false;refrescar()};
  campo.addEventListener('compositionstart',inicio);campo.addEventListener('compositionend',fin);
  campo.addEventListener('input',refrescar);refrescar();
- return ()=>{clearTimeout(reloj);caja.remove();campo.removeEventListener('input',refrescar);campo.removeEventListener('compositionstart',inicio);campo.removeEventListener('compositionend',fin)}
+ return ()=>{clearTimeout(reloj);if(oyente)delete oyente.dataset.senalVoz;caja.remove();campo.removeEventListener('input',refrescar);campo.removeEventListener('compositionstart',inicio);campo.removeEventListener('compositionend',fin)}
 }
 function balanceVoz25(padre,frase,razon){
  const box=document.createElement('div');box.className='voz25 balance25';
@@ -8255,5 +8329,45 @@ function ritmoLocal25(nombre){
    a.s.connect(retardo);retardo.connect(filtro);filtro.connect(eco);eco.connect(a.g);
    a.s.addEventListener('ended',()=>{retardo.disconnect();filtro.disconnect();eco.disconnect()},{once:true})
  }
+})();
+
+// Vista del nivel. El motor de v73 decide cuándo se gana experiencia.
+function insigniaDT25(padre){
+ const n=window.nivelDT?.();if(!n)return;
+ const marca=document.createElement('span'),barra=document.createElement('progress');
+ marca.className='dt25-marca';
+ const rotulo=tr('Nivel','Nível','Level')+' '+n.nivel+' · '+n.nombre;
+ marca.textContent=rotulo;
+ barra.max=1;barra.value=n.progreso;
+ barra.setAttribute('aria-label',rotulo);
+ marca.title=n.xp+(n.sig?' / '+n.sig:'')+' XP';
+ barra.setAttribute('aria-valuetext',marca.title);
+ marca.append(barra);padre.append(marca)
+}
+(function ascensoDT25(){
+ const temporada=document.getElementById('s-temporada');if(!temporada)return;
+ const vistos=new WeakSet();
+ let cartel,timer;
+ function quitar(){clearTimeout(timer);cartel?.remove();cartel=null}
+ function mostrar(){
+   if(!encendido||!temporada.matches('.on')||document.hidden){quitar();return}
+   const primero=tmp?.feed?.[0];
+   if(!primero||vistos.has(primero)||!/^((N[ií]vel)|Level) \d+: /.test(primero.txt))return;
+   if(!temporada.querySelector('#tkFeed .fd')?.textContent.startsWith(primero.txt))return;
+   vistos.add(primero);
+   const n=window.nivelDT?.();if(!n)return;
+   quitar();
+   cartel=document.createElement('div');cartel.className='dt25-ascenso';cartel.setAttribute('role','status');
+   const cifra=document.createElement('strong'),cuerpo=document.createElement('div'),etiqueta=document.createElement('small');
+   cifra.textContent=n.nivel;
+   etiqueta.textContent=tr('Subiste de nivel','Você subiu de nível','Level up')+' · '+n.xp+' XP';
+   cuerpo.append(etiqueta,document.createTextNode(n.nombre));cartel.append(cifra,cuerpo);
+   document.body.append(cartel);timer=setTimeout(quitar,3050)
+ }
+ // El resumen puede redibujarse sin que haya otro ascenso.
+ new MutationObserver(ms=>{
+   if(ms.some(m=>m.target===temporada||m.target.id==='tkFeed'))mostrar()
+ }).observe(temporada,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)quitar()})
 })();
 })();

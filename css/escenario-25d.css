@@ -3389,3 +3389,22 @@ body #s-partido #vvPanel .d25-final .vf-caja .acciones button.btn,body #s-partid
 
 #vvPanel .d25-campo header{display:flex;justify-content:flex-end;gap:10px}#vvPanel .d25-campo header>*{flex:none;width:auto}#vvPanel .d25-campo header span{margin-right:auto}
 @media(max-width:760px){#vvPanel .d25 .entretiempo>.acciones{position:relative}#vvPanel .d25-campo svg{max-height:23dvh}}
+
+.cp-escena .cp-cab:has(.dt25-marca){display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:5px 12px}
+.dt25-marca{display:grid;gap:5px;letter-spacing:.015em;text-transform:none;color:#efe2c4;font:500 14px/1.2 Barlow,sans-serif}
+.dt25-marca progress{border:none;height:3px;width:100%;background:#e7bb6d33;accent-color:#ebc372;appearance:none}
+.dt25-marca progress::-webkit-progress-bar{background:#ffffff09}
+.dt25-marca progress::-webkit-progress-value{background:#e7c77e}
+.dt25-marca progress::-moz-progress-bar{background:#e7c77e}
+.cp-escena .cp-dupla .dt25-pista{display:block;color:#efd198;margin:9px auto 2px;letter-spacing:0;text-transform:none;text-align:center;font:500 15px/1.25 Barlow,sans-serif}
+.dt25-ascenso{position:fixed;z-index:1200;top:max(20px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);pointer-events:none;display:flex;gap:16px;align-items:center;padding:14px 26px;color:#f9edcf;background:linear-gradient(105deg,#0e1718fa,#18201ffa);border-block:1px solid #dcbf796e;box-shadow:0 12px 30px #0006;font:500 clamp(19px,2.4vw,26px)/1.15 Georgia,serif;width:max-content;max-width:94vw;overflow:hidden}
+.dt25-ascenso strong{border:1px solid #dfba76;display:grid;place-items:center;color:#f2d18f;height:52px;min-width:52px;border-radius:50%;font:28px Georgia}
+.dt25-ascenso small{display:block;color:#dfbd7b;text-transform:uppercase;letter-spacing:.13em;margin-bottom:5px;font:500 12px Barlow,sans-serif}
+@media(prefers-reduced-motion:no-preference){
+.dt25-ascenso{animation:dt25-aparece 3s ease both}
+.dt25-ascenso strong{animation:dt25-sello .57s ease-out both}
+.dt25-ascenso:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 33%,#ffdb8d27,transparent 65%);animation:dt25-reflejo 1.25s .18s both}
+@keyframes dt25-aparece{0%,100%{opacity:0;transform:translate(-50%,-12px)}12%,84%{opacity:1;transform:translate(-50%,0)}}
+@keyframes dt25-sello{from{transform:scale(1.45);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes dt25-reflejo{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+}

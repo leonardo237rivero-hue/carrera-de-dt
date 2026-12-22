@@ -564,3 +564,11 @@ Pruebas locales con escritura en 1024×768 y 390×844, corrección del dictado s
 - Pruebas de apertura del plantel en 89 clubes de Primera y formativas. Cambio fuera de puesto, volver y probar igual en PSG Sub-19, Peñarol y Rampla. Nueve verificadores OK. Pendiente iPad y dictado físicos.
 - Integrar en la v73.0.0 compartida. Incluir los seis WebP de chica y grande en el commit. Ya están en sw.js. Mantener el script v73 en el índice y el |73 del lector de partidas. Sin commit ni push de esta tanda.
 - Portada en assets/escenario/propuestas/portada-debut.png. Arriba pelota en primer plano, abajo sombra del DT con carpeta. Pendiente elección de Leo. Material de propuestas fuera del precache.
+
+## 73.2.0 · Lista para revisión
+
+- Peñarol, punto 1. Entrevista con encuadre abierto, presentación y arenga con reacciones por cuadros según la lectura provisional. El grupo responde por sectores con un pequeño desfase. Probar «Vamos todos juntos», «Vamos a ganar seguro» y corregir a «No quiero presión».
+- Incluir los tres archivos nuevos assets/escenario/grande/gestos-{entrevista,presentacion,arenga}.webp. Todas las pantallas usan grande. Ya están en el precaché.
+- Nivel del DT al lado del banco de suplentes, aviso breve de ascenso en la fecha y corazonada durante la comparación si la API la devuelve. Sin cambios en la lógica de v73.
+- Nueve verificadores OK. Reacciones probadas a 1024×768 y 768×1024 y corrección de dictado simulada. Nivel y corazonada probados con Peñarol, Rampla y PSG Sub-19. El aviso no se repite al redibujar la fecha. Pendiente probar voz real y dispositivo físico con Escenario 2.5D activo.
+- Se mantiene 73.2.0. Sin commit ni push. Quedan para después de la prueba el descubrimiento, la ampliación a otros clubes y el resto del brief.
