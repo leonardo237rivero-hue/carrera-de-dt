@@ -587,3 +587,6 @@ Pruebas locales con escritura en 1024×768 y 390×844, corrección del dictado s
 - 73.7.0 seis despachos y vestuarios propios. Primeros planos del grupo compartidos. 73.8.0 entretiempo y resumen de llegadas.
 - 73.9.0 se conservan las localías uruguayas y se integran las nuevas tribunas de Boca, River, Madrid y Barcelona sobre el campo. El resto reutiliza planos de público y arquitectura disponible con trapos del local. No se incorporó la prueba celeste y fucsia.
 - 178 composiciones cargadas en navegador. Revisión visual de Boca, Rampla y PSG. Falta revisión individual del resto y prueba en iPad físico. Commits locales, publicación a cargo de Claude.
+
+## 73.9.1 · Lista para revisión
+Se retiraron los carteles generados en la baranda para todos. Boca en Primera usa una vista nocturna continua desde el banco con cancha, alambrado y tres bandejas. Recreación artística, pendiente de aprobación visual. Se conservan los gestos y la cámara. Probadas 178 cargas y revisado el encuadre de Boca a 1024 × 768.

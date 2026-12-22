@@ -125,7 +125,7 @@ function sedeBanda25(local,visita,neutral){
  // El color del cielo, la humedad y la hora de la lámina se mantienen al
  // pasar al banco. La elección de encuadre no consume azar del partido.
  const variante=[...cancha.nombre].reduce((v,c)=>(v*31+c.charCodeAt(0))>>>0,13);
- const clima=base?'predio':({penarol:'lluvia',boca:'tarde',river:'noche',nacional:'tarde',barcelona:'noche',madrid:'cubierta'})[cancha.especial]||
+ const clima=base?'predio':({penarol:'lluvia',boca:'noche',river:'noche',nacional:'tarde',barcelona:'noche',madrid:'cubierta'})[cancha.especial]||
    (/flamengo|al-hilal|marsella|corinthians|la-galaxy|inter-miami|liverpool-fc/.test(fondo)?'tarde':
      /milan|bayern-munchen|al-nassr/.test(fondo)?'cubierta':['noche','lluvia','noche','noche'][variante%4]);
  return {...cancha,local,visita,neutral:!!neutral,lugar:nombre,base,nivel,fondo,escala,clima,variante,
@@ -7187,6 +7187,9 @@ function posicionesFecha25(j,fila,signal,agenda){
 })();
 
 async function tribunaLocal25(id,tam,exterior,pasto){
+ if(!id.neutral&&!id.base&&id.especial==='boca'){
+   try{return await capaCampo25(arte25('bombonera-banco','grande'))}catch{}
+ }
  if(!id.neutral&&!id.base&&!id.fotoUY&&casa25(id)){
    try{
      const im=await capaCampo25(arte25(casa25(id),'grande'));
@@ -7875,10 +7878,7 @@ function sonidoFecha25(signal,local){
 // del juego, compuesto una sola vez en la franja baja, sin figuras dibujadas.
 async function gradaLocal25(id,exterior,pasto,casa){
  const c=componerBanda25(id,exterior,pasto),g=c.getContext('2d');
- const [gente,escudo]=await Promise.all([
-   casa?null:capaCampo25('assets/v31/estadio-medio.jpg',true).catch(()=>null),
-   id.neutral?null:capaCampo25(id.escudo).catch(()=>null)
- ]);
+ const gente=casa?null:await capaCampo25('assets/v31/estadio-medio.jpg',true).catch(()=>null);
  g.save();g.setTransform(c.width/1600,0,0,c.height/900,0,0);g.globalAlpha=1;
  if(casa){
    fotoCasa25(casa,5,g,0,-90,1600,516);
@@ -7896,23 +7896,6 @@ async function gradaLocal25(id,exterior,pasto,casa){
    p.fillStyle=fundido;p.fillRect(0,0,w,h);
    g.globalAlpha=id.base?.56:.78;
    g.drawImage(franja,id.base?130+id.variante%660:0,426-h)
- }
- if(!id.neutral){
-   g.globalAlpha=.89;
-   const ancho=id.base?245:370,alto=id.base?26:38;
-   g.translate(800-ancho/2,444-alto);
-   g.fillStyle=id.primario;g.fillRect(0,0,ancho,alto);
-   g.fillStyle=id.secundario;
-   for(const y of [2,alto-5])g.fillRect(0,y,ancho,3);
-   const l=alto*.75;
-   if(escudo)for(const x of [10,ancho-l-10])g.drawImage(escudo,x,(alto-l)/2,l,l);
-   g.textAlign='center';g.textBaseline='middle';g.font='900 '+Math.round(alto*.62)+'px Archivo, sans-serif';
-   const nombre=id.nombre.toUpperCase();
-   g.lineWidth=3;g.strokeStyle='#10131ac9';g.strokeText(nombre,ancho/2,alto*.53,ancho-l*3);
-   g.fillStyle='#fff9e8';g.fillText(nombre,ancho/2,alto*.53,ancho-l*3);
-   const pliegue=g.createLinearGradient(0,0,ancho,0);
-   for(let i=0;i<=75;i++)pliegue.addColorStop(i/75,'rgba(8,10,14,'+(.22+.11*Math.cos(i*2)+.09*Math.sin(i*.55))+')');
-   g.fillStyle=pliegue;g.fillRect(0,0,ancho,alto)
  }
  g.restore();return c
 }
