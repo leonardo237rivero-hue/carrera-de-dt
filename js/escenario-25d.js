@@ -2071,14 +2071,18 @@ function mesaBernabeu25(sala,arte,g){
    const entrada=reducido.matches?null:root.animate?.([{opacity:0},{offset:.52,opacity:0},{opacity:1}],450);
    try{
      const id=oficina25(d.o),arte={},tam=tamano25();
-     const recursos=id.madrid?['mesa-bernabeu','mesa-vertical','mesa-dt','mesa-respuesta']:
+     const casa=casa25(id);
+     if(casa){
+       try{arte.propia=await capaCampo25(arte25(casa,'grande'));id.madrid=false}catch{}
+     }
+     const recursos=arte.propia?id.props:id.madrid?['mesa-bernabeu','mesa-vertical','mesa-dt','mesa-respuesta']:
        ['mesa',id.presidente,'contraplano',...id.props];
      async function leer(nombre,url=arte25(nombre,tam)){
        const img=new Image();img.decoding='async';img.src=url;
        await img.decode();arte[nombre]=img;
      }
      const capas=[hoja(),...recursos.map(n=>leer(n))];
-     if(!id.madrid){
+     if(!id.madrid&&!arte.propia){
        if(id.asesor)capas.push(leer('dirigente'));
        // Las ventanas y los despachos ocupan planos separados. Las vistas
        // exteriores son opcionales, también con el juego sin conexión.
@@ -2205,9 +2209,12 @@ function mesaBernabeu25(sala,arte,g){
    if(!g)throw Error('Canvas no disponible');
    sala.className='e25-sala e25-frente';
    marcarClub25(sala,id);
+   if(arte.propia){
+     sala.dataset.casa=casa25(id);sala.classList.add('voz-despacho')
+   }
    Object.assign(sala.dataset,{equipo:id.nombre,region:id.region,
      exterior:id.madrid?arte['mesa-bernabeu'].src:arte.exterior?.src||'',
-     directivo:id.madrid?'mesa-respuesta':id.presidente,division:id.division});
+     directivo:arte.propia?casa25(id):id.madrid?'mesa-respuesta':id.presidente,division:id.division});
    sala.setAttribute('role','dialog');sala.setAttribute('aria-modal','true');
    sala.setAttribute('aria-labelledby','e25-pregunta');sala.tabIndex=-1;
    canvas.setAttribute('aria-hidden','true');sala.append(canvas);
@@ -2353,6 +2360,10 @@ function mesaBernabeu25(sala,arte,g){
      const lapso=t-inicioVoz;
      const gesto=voz&&lapso>.18&&lapso<3.1?(lapso<.54?2:sala.dataset.escucha==='tension'?3:sala.dataset.escucha==='grupo'?1:2):0;
      if(!palcoVoz&&canvas.dataset.gestoVoz!==String(gesto))canvas.dataset.gestoVoz=String(gesto);
+     if(arte.propia){
+       const m=quieto?0:voz?curva(lapso/1.28)*(1-curva((lapso-2)/1.3)):espera?curva(edad/1.12):0;
+       despachoCasa25(g,arte.propia,id,w,h,dpr,t,mx,my,voz?gesto:pres,m,d.n===3);return
+     }
      if(palcoVoz?.(g,canvas.width,canvas.height,t,mx,my,espera||d.n===3,sala.dataset.escucha||sala.dataset.fase,sala.dataset.senalVoz))return;
      if(mesaReal){
        mesaReal.pintar(t,quieto,espera||!!gesto,gesto?1.5:edad,accion,gesto?['','ok','duda','corte'][gesto]:reaccion,mx,my);
@@ -7174,6 +7185,13 @@ function posicionesFecha25(j,fila,signal,agenda){
 })();
 
 async function tribunaLocal25(id,tam){
+ if(!id.neutral&&!id.base&&casa25(id)){
+   try{
+     const im=await capaCampo25(arte25(casa25(id),'grande'));
+     const c=lienzoCampo25(1000,562);
+     fotoCasa25(im,5,c.getContext('2d'),0,0,1000,562);return c
+   }catch{}
+ }
  if(!id.carbonero&&!id.fotoUY)return null;
  const img=new Image();img.src=id.fotoUY?'assets/escenario/uruguay/'+id.fotoUY+'.webp':arte25('cataldi',tam);
  try{await img.decode();return img}catch{return null}
@@ -7852,6 +7870,34 @@ function sonidoFecha25(signal,local){
  revisar()
 })();
 
+// Cada lámina contiene cuatro respuestas de la directiva, el vestuario y la popular.
+function casa25(id){
+ const casa=id.nombre==='Rampla Juniors'?'rampla':id.especial;
+ return ['boca','river','madrid','barcelona','nacional','rampla'].includes(casa)?'casa-'+casa:''
+}
+function fotoCasa25(im,i,g,x,y,w,h){
+ const a=im.width/2,b=im.height/3;
+ g.drawImage(im,(i%2)*a+5,floor(i/2)*b+6,a-10,b-12,x,y,w,h)
+}
+function despachoCasa25(g,im,id,w,h,dpr,t,x,y,pose,foco,final){
+ const vertical=w<h,cara=({boca:.584,river:.516,madrid:.56,barcelona:.59,nacional:.57,rampla:.608})[casa25(id).slice(5)];
+ const alto=min(h*(vertical?.49:.59),w*.69);
+ const ancho=max(w*1.04,alto*2.28),altoReal=ancho/2.28;
+ const px=w*(vertical?.54:.697),py=h*(vertical?.32:.282);
+ const izq=min(0,max(w-ancho,px-ancho*cara))+x*5,arriba=max(0,py-altoReal*.238)+y*3;
+ g.save();g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#060b0d';g.fillRect(0,0,w,h);
+ const z=1+.075*foco;
+ g.translate(px,py);g.scale(z,z);g.translate(-px,-py);
+ fotoCasa25(im,pose,g,izq,arriba,ancho,altoReal);
+ const luz=g.createLinearGradient(0,arriba,0,arriba+altoReal);
+ for(const [u,v] of [[0,1],[.09,.11],[.32,0],[.67,.05],[1,1]])luz.addColorStop(u,'rgba(6,11,13,'+v+')');
+ g.fillStyle=luz;g.fillRect(0,arriba-1,w,altoReal+3);
+ const borde=g.createLinearGradient(0,0,w,0);
+ borde.addColorStop(0,'#03090ce8');borde.addColorStop(vertical?.36:.49,'#03090c22');borde.addColorStop(1,'#03090c22');
+ g.fillStyle=borde;g.fillRect(0,0,w,h);
+ g.restore()
+}
+
 // La cancha, los vivos de entrenamiento y el escudo pertenecen al club de la charla.
 // El mismo negativo de tela se usa para todos los colores y tamaños.
 function vistaClub25(id){
@@ -8005,6 +8051,8 @@ function planosVoz25(nombre,alCargar,id=identidad25(S.club,S.division)){
  'M422 665 L391 499 Q388 343 510 319 L522 301 Q481 183 578 189 Q657 192 629 298 L678 326 754 357 781 472 825 471 791 530 740 560 731 665Z',
  'M44 665 Q96 466 315 414 L362 364 Q309 165 413 92 Q635 -2 619 243 L586 332 618 380 Q751 436 754 665Z'
  ];
+ let salaClub;
+ if(!campo&&!sala&&casa25(id))capaCampo25(arte25(casa25(id),'grande')).then(im=>{salaClub=im;alCargar()}).catch(()=>{});
  let img;const capas=[],gestos=gestosVoz25(nombre,alCargar,id);
  const nivel=innerWidth*(devicePixelRatio||1)>860?'grande':'chica';
  laminaVoz25(nombre,'voz',id,nivel).then(im=>{img=im;
@@ -8046,7 +8094,9 @@ function planosVoz25(nombre,alCargar,id=identidad25(S.club,S.division)){
      const margen=retrato?.5*w+.156*w*centro-.5*ancho-(w-ancho)*fx:0;
      const ox=(w-ancho)*fx-dx*escala*10+margen,oy=(abierto?(h>hh?(h-hh)*(campo?.28:.5):(h-hh)*.32):retrato?h*(.15-.101*centro): (alto-hh)*fy)-dy*escala*6;
      g.save();g.translate(ox,oy);g.scale(escala,escala);
-     if(!k||!gestos(g,t,dx,dy,estado,voz)){
+     if(!k&&salaClub){
+       fotoCasa25(salaClub,4,g,0,0,1182,665);
+     }else if(!k||!gestos(g,t,dx,dy,estado,voz)){
      g.drawImage(img,0,(sala?1-k:k)*img.height/2+1,img.width,img.height/2-2,0,0,1182,665);
      const ax=sala&&!k?0:550,ay=sala&&k?264:425;
      g.save();g.translate(ax-dx*5,ay-dy*3);g.scale(1.037,1.037);g.drawImage(capas[k],-ax,-ay,1182,665);g.restore();
