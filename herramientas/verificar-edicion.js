@@ -15,6 +15,8 @@ test('acciones reales: banco a titular, titular a banco y once automático',()=>
 });
 test('incompatible o lesionado no altera el once; sistema visible vence al cambio anterior',()=>{
  fixture();render();const antes=window.__once.map(o=>o.jug.nom);tmp.selBanco=window.__banco.find(j=>j.g!=='POR');assert.equal(reemplazar(0),false);assert.deepEqual(window.__once.map(o=>o.jug.nom),antes);
+ // v73: fuera de puesto pide confirmación; confirmado, entra con su penalidad.
+ if(typeof reemplazarFueraDePuesto==='function'){const campo=window.__banco.find(j=>j.g!=='POR'&&disponible(j));tmp.selBanco=campo;assert(reemplazarFueraDePuesto(0));assert.equal(S.onceFijado.puestos[0],campo.nom);render();assert.equal(window.__once[0].jug.nom,campo.nom);assert(window.__once[0].fuera||window.__once[0].adapta);onceAutomatico();render();}
  const por=window.__banco.find(j=>j.g==='POR');por.les=2;tmp.selBanco=por;assert.equal(reemplazar(0),false);por.les=0;
  tmp.cambio='4-4-2';tmp.selBanco=por;assert(reemplazar(0));assert.equal(S.onceFijado.f,'4-3-3');
 });

@@ -3316,3 +3316,76 @@ body #s-partido .gd-charla:has(.voz25) .escena-vestuario{height:clamp(72px,16vh,
 .gd-charla .voz-editor:has(.voz25:not([hidden])) label[for=discurso-libre]{display:none}
 .gd-charla .voz25 strong::first-letter,.pe-editor .voz25 strong::first-letter{text-transform:uppercase}
 @media(max-width:540px){.voz25{font-size:14px}.voz25 span{font-size:13px}.e25-idea .balance25{top:auto;bottom:21%}}
+
+/* La arenga conserva el editor nativo y la evaluación al pie del plano. */
+body #s-partido .arenga.gd-charla.voz-vestuario{width:100%;max-width:1220px;padding-top:0;margin-inline:auto}
+body #s-partido .arenga.gd-charla.voz-vestuario .escena-vestuario{display:block;position:relative;height:clamp(180px,min(45dvh,49vw),560px);min-height:0;max-height:none;padding:0;overflow:hidden;background:#060b0d;border:none;margin:0 0 10px}
+.voz-vestuario .escena-vestuario>:not(canvas),.voz-vestuario .escena-vestuario::before,.voz-vestuario .escena-vestuario::after{display:none!important}
+.voz-vestuario .escena-vestuario canvas{display:block;width:100%;height:100%}
+body #s-partido .voz-vestuario .huella-idea{background:none;border:none;padding:0;color:#d4bc87;font-size:14px;margin:6px 0}
+body #s-partido .voz-vestuario h2.disp{font-size:clamp(21px,2vw,30px);margin:0}
+body #s-partido .voz-vestuario>p{margin:6px 0;line-height:1.35}
+body #s-partido .voz-vestuario .voz-editor{margin-block:10px;background:linear-gradient(125deg,#09100ff5,#111914b0);border-color:#af965847;padding:12px}
+@media(min-width:900px){
+ body #s-partido .arenga.gd-charla.voz-vestuario{display:grid;grid-template-columns: minmax(0,36fr) minmax(0,64fr);column-gap:3%;align-content:start}
+ body #s-partido .voz-vestuario>.escena-vestuario{grid-column:1/-1;grid-row:1}
+ body #s-partido .voz-vestuario>:not(.escena-vestuario){grid-column:1}
+ body #s-partido .voz-vestuario>:is(.voz-editor,.gd-charla-respuesta){grid-column:2;grid-row:2/span 7;margin-top:0;align-self:start}
+}
+body>.e25-sala.voz-despacho .e25-pregunta h2{text-shadow:0 2px 12px black}
+body>.e25-sala.voz-despacho[data-fase=reaccion] .e25-opciones{visibility:hidden}
+body>.e25-sala.voz-despacho .e25-util img{filter:drop-shadow(0 7px 10px #000a)}
+
+
+body>.e25-sala.voz-despacho::before{background:linear-gradient(180deg,#03070c8a,transparent 22%,transparent 75%,#03070c82)}
+
+.cp-escena .cp-res em.cp-costo{color:#ffbc90;font-variant-numeric:tabular-nums}
+
+#vvPanel .d25{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:4vw;align-items:start}
+.d25 .cuaderno-cancha{grid-column:2;grid-row:1;position:sticky;top:12px}
+.d25 .cuaderno-ordenes{grid-column:1;grid-row:1}
+.d25 .cuaderno-ordenes .v31-banner,.d25 #gd-charla-descanso>h3{display:none}
+.d25-campo{margin:0;color:#e7d8b4}
+.d25-campo header{display:flex;gap:12px;align-items:center;padding:10px 0 18px;font-size:22px}
+.d25-campo header span{margin-right:auto;font:italic 27px Georgia}
+.d25-campo svg{display:block;width:100%;background:repeating-linear-gradient(87deg,#efe3ca03 0 1px,transparent 1px 6px),radial-gradient(ellipse at top,#263836,#0b1918);padding:12px;box-shadow:0 15px 40px #0005}
+.d25-campo figcaption{font-size:15px;padding:14px 0}
+#vvPanel .d25 .pv-ops button.card{padding:14px 12px 14px 36px;background:linear-gradient(90deg,#101717aa,transparent);border:none;border-radius:0;border-left:2px solid #c3a26948}
+#vvPanel .d25 .pv-ops .card[data-ver]{background:linear-gradient(90deg,#b7863438,transparent);border-color:#e5bb69}
+#vvPanel .d25 .pv-ops .card:not([data-ver]):not(.sel) :is(.sub,.costo){display:none}
+#vvPanel .d25 .pv-ops .card.sel b{color:#ffda83}
+#vvPanel .d25 .pv-ops .card.sel b::before{content:'✓  '}
+#vvPanel .d25 .pv-ops .letra-orden{font-size:16px;left:9px}
+.d25 summary{cursor:pointer;color:#e5cc99;padding:12px 0}
+#vvPanel .d25-final{background:#070d0e;isolation:isolate;justify-content:flex-start;padding:5vw;overflow:hidden}
+#vvPanel .d25-final::before{content:'';position:absolute;inset:-3%;background:linear-gradient(90deg,#050a0c 2%,#050a0cd9 35%,transparent 85%),linear-gradient(transparent 52%,#040a0bba),var(--fondo-final) center 35%/cover;z-index:-1;transform:translateX(var(--pan,0));transition:transform .65s ease-out}
+#vvPanel .d25-final .vf-caja{width:min(510px,96%);background:transparent;border:0;box-shadow:none;text-align:left;padding:12px;max-height:90dvh}
+.d25-final .vf-caja>.v31-banner{display:none}
+#vvPanel .d25-final .vf-tit{font:500 clamp(40px,6vw,84px)/1.15 Georgia;color:#f4e1b9;letter-spacing:-.045em}
+#vvPanel .d25-final :is(.vf-marc,.acciones){justify-content:flex-start!important}
+#vvPanel .d25-final .v35-claves,.d25-final .v35-detalle{border:none;background:#06101299}
+body #vvPanel :is(.d25,.d25-final) .acciones>.btn:not(.sec),body .cp-escena .cp-ok,body .m25-parada [onclick="seguirSegunda()"],body .m25-parada [onclick="abrirMercadoMitad()"],body .voz-vestuario .acciones>.btn:not(.sec),body #v73-fuera [data-v73="probar"]{background:linear-gradient(105deg,#f5d89c,#dab164);color:#141715;border:1px solid #ffe2a3;min-height:46px;padding:10px 18px;font-weight:700;box-shadow:0 5px 18px #0004}
+body .m25-parada [onclick="abrirMercadoMitad()"] small{color:#39311c}
+@media(prefers-reduced-motion:no-preference){
+.d25-tiza circle,.d25-tiza rect{transition:cx .65s,cy .65s,x .65s,y .65s}
+.d25-tiza path{animation:d25-trazo 2s linear infinite}
+@keyframes d25-trazo{to{stroke-dashoffset:-64}}
+}
+@media(max-width:760px){
+ #vvPanel .d25{display:flex;flex-direction:column;gap:12px}
+ #vvPanel .d25>*{position:static;width:100%}
+ .d25-campo svg{max-height:31dvh}
+ #vvPanel .d25-final{align-items:flex-end}
+ #vvPanel .d25-final::before{background:linear-gradient(transparent,#050a0ce8 46%,#050a0c),var(--fondo-final) center top/auto 56% no-repeat}
+ #vvPanel .d25-final .vf-caja{width:100%;max-height:77dvh}
+}
+
+#vvPanel .d25-campo header{position:static;background:transparent;border:0;box-shadow:none;color:#f6d797}
+#vvPanel :is(.d25-final,.entretiempo) .acciones>button.btn{background:#ebc67e;color:#101917;border:0;padding:12px 22px;font-weight:600}
+
+body #s-partido #vvPanel .d25-final .vf-caja .acciones button.btn,body #s-partido #vvPanel .d25 .entretiempo .acciones button.btn,body #s-club.m25-parada .acciones button[onclick="seguirSegunda()"],body #s-club.m25-parada .acciones button[onclick="abrirMercadoMitad()"]{background:#eaca8b!important;color:#101617!important;box-shadow:0 6px 22px #0005!important;border:1px solid #ffdc94!important;padding:12px 20px!important}
+#vvPanel .d25-campo header img{margin:0;width:30px;height:30px}
+#vvPanel .d25 .entretiempo>.acciones{position:sticky;bottom:0;background:linear-gradient(transparent,#080e0eee 30%);padding:16px 0 6px;z-index:3}
+
+#vvPanel .d25-campo header{display:flex;justify-content:flex-end;gap:10px}#vvPanel .d25-campo header>*{flex:none;width:auto}#vvPanel .d25-campo header span{margin-right:auto}
+@media(max-width:760px){#vvPanel .d25 .entretiempo>.acciones{position:relative}#vvPanel .d25-campo svg{max-height:23dvh}}
