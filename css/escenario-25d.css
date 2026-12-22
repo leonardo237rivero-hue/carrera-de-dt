@@ -3294,3 +3294,25 @@ body #s-club.m25-parada :is(.cp-escena,.cp-espacio,.cp-j,.cp-res,.gestion-editor
 .m25-parada .cp-escena .cp-j>span{animation:m25-camiseta .38s ease-out both}
 @keyframes m25-camiseta{from{opacity:0;translate:-6px 6px}}
 }
+
+.voz25{display:grid;gap:4px;border-left:2px solid #deb970;padding:7px 12px;margin:8px 0;color:#f7e7c6;background:linear-gradient(90deg,#111913ea,transparent);font:500 15px/1.32 Barlow,sans-serif;text-align:left;overflow-wrap:anywhere}
+.voz25 strong{font:inherit;color:#ffe1a2}
+.voz25 span{font-size:14px;color:#dddcd3}
+.voz25[hidden],.e25-sala #v30-eval,.gd-charla .voz-editor:has(#discurso-revision:not(:empty)) .voz25{display:none}
+.voz25[data-tipo=tension]{border-color:#e28d68}
+.voz25[data-tipo=tension] strong{color:#ffbb95}
+.e25-idea .balance25{position:absolute;z-index:9;top:15%;left:4%;width:min(355px,89%);background:#080f10f5;padding:12px 43px 12px 14px}
+.e25-idea .balance25 button{position:absolute;right:0;top:0;width:42px;height:100%;color:#eed399;font:22px Barlow;background:transparent;border:0;cursor:pointer}
+.gd-charla-respuesta details{margin-block:12px}
+.gd-charla-respuesta details summary{cursor:pointer;color:#ecd290;padding:10px}
+@media(prefers-reduced-motion:no-preference){
+ .voz25 strong,.voz25 span{animation:escucha25 .36s ease-out both}
+ .voz25 span{animation-delay:.09s}
+ @keyframes escucha25{from{opacity:0;transform:translateY(4px)}}
+}
+
+body #s-partido .gd-charla:has(.voz25) #discurso-libre{height:clamp(84px,13vh,120px);min-height:0}
+body #s-partido .gd-charla:has(.voz25) .escena-vestuario{height:clamp(72px,16vh,160px);min-height:0}
+.gd-charla .voz-editor:has(.voz25:not([hidden])) label[for=discurso-libre]{display:none}
+.gd-charla .voz25 strong::first-letter,.pe-editor .voz25 strong::first-letter{text-transform:uppercase}
+@media(max-width:540px){.voz25{font-size:14px}.voz25 span{font-size:13px}.e25-idea .balance25{top:auto;bottom:21%}}

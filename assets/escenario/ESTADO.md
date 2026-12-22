@@ -545,3 +545,11 @@ En el escenario 2.5D, desde el 80 y con empate o un gol de diferencia, la reprod
 Doble pulso grave con el volumen de efectos, por separado de los cantos. El audio de tribuna alterna pasajes de ambiente de los dos MP3 existentes, sin añadir grabaciones externas ni cánticos específicos. Prueba local aislada en revision/latido.html con gol preparado al 89. En Chrome se probaron el cierre ajustado, la goleada y la velocidad rápida, las señales de gol, la segunda fecha y el clásico. Nueve verificadores OK. Pendiente escuchar mezcla en parlantes de TV y celular.
 
 Propuestas independientes en propuestas/descanso.html para comparar vestuario y pizarra. Caso ilustrativo fijo. El partido real conserva por ahora su entretiempo y resultado. No incluir la maqueta en la caché.
+
+## Voz del DT · Punto 1 · Lista para revisión
+
+Entrevista, presentación y arenga en Escenario 2.5D. Tras 650 ms en pausa se muestra la última intención con un fragmento literal y una reacción provisional. Al cerrar se destaca una sola devolución con el contexto del club o del grupo. La arenga conserva la nota original y permite desplegar el detalle. Sin cambios de puntaje, dificultad ni puestos.
+
+Para Claude — integrar junto con la v73.0.0 en preparación, con sus referencias y caché actualizadas. Si ya salió, incrementar la versión antes de publicar. No hay recursos nuevos para precargar. El evaluador lecturaPorQue compara palabras incluso en «no quiero presión». La interfaz marca la coincidencia como ambigua ante una negación cercana y evita el asentimiento. Si se desea cambiar el resultado hace falta ajustar ese evaluador en la lógica.
+
+Pruebas locales con escritura en 1024×768 y 390×844, corrección del dictado simulado en 768×1024, borrado, micrófono denegado y nueve verificadores OK. Pendiente dictado en dispositivo físico. Acceso local de prueba en assets/escenario/revision/voz.html (fuera de Git). Esperar prueba de Leo antes del punto 2.

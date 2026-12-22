@@ -2022,7 +2022,12 @@ function mesaBernabeu25(sala,arte,g){
    if(!a)return;
    g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#080a0c';g.fillRect(0,0,w,h);
    if(espera)conversacion(quieto,edad,j,r,mx);
-   else interior(t,quieto,mx,my);
+   else{
+     g.save();
+     if(!quieto&&sala.dataset.escucha==='grupo'){g.translate(-w*.006,-h*.005);g.scale(1.014,1.014)}
+     interior(t,quieto,mx,my);
+     g.restore()
+   }
  }
  return {encuadre,pintar,marcar};
 }
@@ -2238,7 +2243,9 @@ function mesaBernabeu25(sala,arte,g){
    }
    const mesaReal=id.madrid?mesaBernabeu25(sala,arte,g):null;
    const originales=[];
+   let cerrarVoz;
    function devolver(){
+     cerrarVoz?.();cerrarVoz=null;
      for(const [n,ancla] of originales.splice(0))if(ancla.isConnected)ancla.replaceWith(n);
    }
    function trasladar(n,padre){
@@ -2491,6 +2498,11 @@ function mesaBernabeu25(sala,arte,g){
      const rotulo=nodo('label',form,'e25-rotulo',tr('Tu respuesta · opcional','Sua resposta · opcional','Your answer · optional'));
      rotulo.htmlFor=entrada.id;
      trasladar(campo,form);
+     cerrarVoz=oirVoz25(entrada,'directiva',S.ofertas[S.candidatura.i].club,tipo=>{
+       pres=tipo==='grupo'?1:tipo==='tension'?2:0;
+       sala.dataset.escucha=tipo;
+       if(!quieto)dibujar()
+     });
      trasladar(consulta('.v14-mic'),form);
      for(const [sel,titulo] of [['.v30-guia',tr('Pistas y ejemplos','Exemplos','Hints and examples')],['.v14-perfil',tr('Tu perfil y compromiso','Seu perfil e compromisso','Your profile and pledge')]]){
        const n=consulta(sel);if(!n)continue;
@@ -4262,6 +4274,15 @@ const ensayosBanco25=new WeakMap();
      if(txt)n.textContent=txt;if(tag==='button')n.type='button';p.append(n);return n;
    }
    const plano=crear(escena,'canvas','e25-aula');
+   const porque=S.candidatura?.porque?.trim();
+   if(porque){
+     const dato=voz25(porque,d.o.club,'directiva',{});
+     const nota=balanceVoz25(escena,dato.cita||tr('La directiva','A diretoria','The board'),dato.final);
+     const cerrar=crear(nota,'button','', '×');cerrar.setAttribute('aria-label',tr('Cerrar','Fechar','Close'));
+     al(cerrar,'click',()=>nota.remove());
+     const timer=setTimeout(()=>nota.remove(),7800);signal.addEventListener('abort',()=>clearTimeout(timer),{once:true});
+     al(escena,'pointerdown',e=>{if(!nota.contains(e.target))nota.remove()});
+   }
    plano.dataset.camiseta=identidad.primario;
    plano.dataset.vivo=identidad.secundario;
    plano.setAttribute('role','button');plano.tabIndex=0;
@@ -5455,13 +5476,8 @@ function charlaAromos25(raiz,foto,arte,cantidad,audio,signal){
    pintar(0)
  }
  const pasos=new MutationObserver(cambio);pasos.observe(raiz,{attributes:true,attributeFilter:['data-paso']});
- al(raiz,'input',ev=>{
-   if(ev.target!==editor||acto?.habla||reducido.matches)return;
-   clearTimeout(espera);
-   const texto=editor.value.trim(),tipo=intencion(texto);
-   if(texto.length<3){previa='';return}
-   if(tipo===previa&&reloj-aviso<2.4)return;
-   espera=setTimeout(()=>{if(estado()==='libre'&&!acto?.habla){previa=tipo;aviso=reloj;reaccionar(tipo)}},110)
+ al(raiz,'intencion25',ev=>{
+   if(estado()==='libre'&&!acto?.habla&&!reducido.matches)reaccionar(ev.detail)
  });
  al(raiz,'click',e=>{
    if(estado()!=='express'||!e.target.closest('.pe-guion .pe-eleccion')||reducido.matches)return;
@@ -5808,6 +5824,7 @@ function charlaAromos25(raiz,foto,arte,cantidad,audio,signal){
      const etiqueta=d.texto.getAttribute('aria-label');
      d.texto.setAttribute('aria-label',tr('Tu presentación','Sua apresentação','Your introduction'));
      prestar(d.texto,editor);
+     const cerrarVoz=oirVoz25(d.texto,'presentacion',S.club,tipo=>raiz.dispatchEvent(new CustomEvent('intencion25',{detail:tipo})));
      const pieVoz=poner(editor,'div','dictado');
      if(d.micro)prestar(d.micro,pieVoz);
      const contador=poner(pieVoz,'span','contador');
@@ -5822,7 +5839,7 @@ function charlaAromos25(raiz,foto,arte,cantidad,audio,signal){
        poner(interior,'p','explica',tr('En iPad también podés tocar el campo y dictar con el micrófono del teclado.','No iPad, você pode usar o microfone do teclado.','On iPad you can also use the keyboard microphone.'))
      });
      liberar=()=>{
-       d.texto.removeEventListener('input',contar);d.texto.removeEventListener('input',vacio);
+       cerrarVoz();d.texto.removeEventListener('input',contar);d.texto.removeEventListener('input',vacio);
        if(etiqueta===null)d.texto.removeAttribute('aria-label');else d.texto.setAttribute('aria-label',etiqueta);
        for(const [el,sitio] of anclas)if(sitio.isConnected)sitio.replaceWith(el);
        const estado=pieVoz.querySelector('.v30-voz');if(estado&&d.micro?.isConnected)d.micro.after(estado)
@@ -5851,6 +5868,12 @@ function charlaAromos25(raiz,foto,arte,cantidad,audio,signal){
      const palabrasClave=boton(resumen,'reconoce','',detalle);
      linea(palabrasClave,'M2 10v4m4-7v10m4-14v18m4-14v10m4-12v14m4-9v4');
      palabrasClave.setAttribute('aria-label',tr('Revisar lo que escucharon','Revisar o que ouviram','Review what they heard'));
+     if(palabras){
+       const foco=leido.agresion?null:leido.concreta?'tactica':leido.grupo?'grupo':null;
+       const dato=voz25(palabras,S.club,'presentacion',{dom:foco,lectura:leido});
+       const impacto=[leido.concreta&&tr('Tarea clara','Tarefa clara','Clear task'),leido.grupo&&tr('Más confianza','Mais confiança','More trust'),leido.agresion&&tr('Menos confianza','Menos confiança','Less trust')].filter(Boolean);
+       lectura.splice(0,lectura.length,dato.cita||dato.tono,S.club.n+' · '+(impacto.join(' · ')||tr('Sin efecto directo','Sem efeito direto','No direct effect')))
+     }
      lectura.forEach((v,i)=>{const b=poner(palabrasClave,'span','clave',v);b.style.animationDelay=(.18+i*.36)+'s'});
      cabecera((cap?.nom?cap.nom+'  ·  ':'')+cargo,d.pregunta.textContent.trim());
      const zona=poner(cuerpo,'div','menu');
@@ -7777,5 +7800,163 @@ function sonidoFecha25(signal,local){
  const observar=new MutationObserver(revisar);
  for(const root of [mercado,club])observar.observe(root,{childList:true,attributes:true,attributeFilter:['class']});
  revisar()
+})();
+
+// La vista preliminar sólo lee. La nota y los efectos pertenecen al juego.
+function voz25(texto,club,modo,ev=null){
+ const t=texto.trim(),l=ev?.lectura||lecturaDiscurso(t);
+ const palabras=[...t.matchAll(/\S+/g)];
+ const hasta=i=>t.slice(0,palabras[i].index+palabras[i][0].length);
+ // Encontrar la palabra que completó el último reconocimiento, conservando
+ // todo el prefijo para las negaciones y las expresiones de varias palabras.
+ function ultimo(prueba){
+   if(!palabras.length||!prueba(l))return -1;
+   let a=0,b=palabras.length-1;
+   while(a<b){
+     const i=(a+b)>>1;
+     if(prueba(lecturaDiscurso(hasta(i))))b=i;else a=i+1
+   }
+   return a
+ }
+ const cita=i=>{
+   if(i<0)return '';
+   let inicio=i,fin=i;
+   while(fin<i+3&&fin+1<palabras.length&&!/[.!?;,:]$/.test(palabras[fin][0]))fin++;
+   while(inicio>0&&i-inicio<4&&!/[.!?;,:]$/.test(palabras[inicio-1][0]))inicio--;
+   return '«'+hasta(fin).slice(palabras[inicio].index).replace(/\s+/g,' ').replace(/[,;:.!?]+$/,'').replace(/^(.{106}).{4,}$/u,'$1…')+'»'
+ };
+ const adn=adnClub(club).id,identidad=tr(...ADN_TIPOS[adn].n);
+ const neutral=tr('Siguen escuchando','Continuam ouvindo','Still listening');
+ let tono='',i=-1,tipo='escucha',gesto=neutral;
+ let directiva=null;
+ if(modo==='directiva'){
+   const claves=lecturaPorQue(t,adn);
+   if(t.length>12&&claves.length){
+     for(let k=palabras.length-1;k>=0;k--){
+       const termino=normalizarCharla(palabras[k][0]).replace(/^[^a-z]+|[^a-z]+$/g,'');
+       if(claves.includes(termino)){i=k;break}
+     }
+     // El evaluador de directiva coteja raíces, no entiende una negación.
+     const duda=i<0||/\b(no|ni|nunca|never|not|nao)\b/.test(normalizarCharla(hasta(i)).split(/\s+/).slice(-4).join(' '));
+     if(!duda)directiva={indice:i,tipo:'grupo',tono:identidad,cita:cita(i),gesto:tr('El presidente asiente','O presidente concorda','The chair nods'),final:club.n+' · '+tr('Encaja con su identidad','Combina com a identidade','Matches the club identity')+' · '+identidad};
+     else directiva={indice:i,tipo,tono:tr('Por aclarar','A esclarecer','Unclear'),cita:i<0?'':cita(i),gesto:tr('El presidente escucha','O presidente escuta','The chair listens'),final:club.n+' · '+tr('Coincidencia de palabras, sin interpretar el sentido','Coincidência de palavras, sem interpretar o sentido','Word match only, not meaning')};
+   }
+
+ }
+ i=-1;
+ const objetivo=ev?.dom;
+ const tope=objetivo?l.conteo[objetivo]:l.total;
+ if(tope){
+   i=ultimo(x=>(objetivo?x.conteo[objetivo]:x.total)>=tope);
+   const previo=i>0?lecturaDiscurso(hasta(i-1)):null;
+   tono=objetivo||l.ranking.find(k=>l.conteo[k]>(previo?.conteo[k]||0))
+ }
+ let advertencia='';
+ for(const [clave,nombre] of [['garantia',tr('Promesa de resultado','Promessa de resultado','Guarantee')],['agresion',tr('Agresión','Agressão','Aggression')]]){
+   if(!l[clave])continue;
+   const j=ultimo(x=>x[clave]);
+   if(!ev&&j>=0&&/\b(no|ni|nunca|never|not|nao)\b/.test(normalizarCharla(hasta(j)).split(/\s+/).slice(-4).join(' ')))continue;
+   if((j>=i||ev)&&!(ev&&modo==='presentacion'&&clave==='garantia')){
+     i=j;advertencia=nombre
+   }
+ }
+ const nombre=advertencia||(tono?nomTono(tono):tr('Sin intención clara','Sem intenção clara','No clear intent'));
+ if(directiva){
+   if(ev||directiva.indice>=i)return directiva;
+   return {...directiva,tono:nombre,cita:cita(i),tipo:'escucha',gesto:tr('El presidente escucha','O presidente escuta','The chair listens')}
+ }
+ const base={tono:nombre,cita:cita(i)};
+ if(modo==='directiva')return {...base,tipo,gesto:tr('El presidente escucha','O presidente escuta','The chair listens'),final:club.n+' · '+(t.length<=12?tr('Respuesta demasiado breve para evaluarla','Resposta curta demais','Too short to assess'):tr('Faltó conectar con el perfil','Faltou conectar com o perfil','Missing a link to the club profile')+' · '+identidad)};
+ if(advertencia){tipo='tension';gesto=tr('Se tensan las miradas','Olhares tensos','Tense looks')}
+ else if(tono==='grupo'){tipo='grupo';gesto=tr('El grupo asiente','O grupo concorda','Players nod')}
+ else if(tono==='tactica'){tipo='tarea';gesto=tr('Siguen la consigna','Seguem a instrução','Following the instruction')}
+ else if(tono)gesto=tr('El capitán levanta la vista','O capitão levanta o olhar','The captain looks up');
+ if(modo==='arenga'&&!ev&&!advertencia&&tono){
+   const once=tmp.vivo.arenga.once;
+   const referente=once.find(o=>o.jug===capitanDe())||once[0];
+   if(referente){
+     const jugador=referente.jug;
+     const respuesta=REACCION[caracter({...jugador})][tono];
+     gesto=(/\d/.test(jugador.nom)?jugador.nom:apellido(jugador.nom))+' '+(respuesta>0?tr('asiente','concorda','nods'):respuesta<0?tr('frunce el ceño','franze a testa','frowns'):tr('escucha','escuta','listens'));
+     tipo=respuesta>0?'grupo':respuesta<0?'tension':'escucha'
+   }
+ }
+ return {...base,tipo,gesto}
+}
+function oirVoz25(campo,modo,club,reaccion){
+ let reloj,componiendo=false;
+ const caja=document.createElement('div');
+ caja.className='voz25';caja.hidden=true;caja.setAttribute('role','status');caja.setAttribute('aria-atomic','true');
+ if(modo==='arenga')campo.before(caja);else (campo.closest('.v14-campo')||campo).after(caja);
+ function refrescar(){
+   clearTimeout(reloj);
+   const texto=campo.value.trim();
+   if(modo==='arenga'&&texto!==tmp.vivo.arenga.textoRevisado){
+     const anterior=campo.closest('.voz-editor')?.querySelector('#discurso-revision');
+     if(anterior?.childElementCount)anterior.replaceChildren()
+   }
+   if(!texto){caja.hidden=true;caja.replaceChildren();reaccion?.('escucha');return}
+   if(componiendo)return;
+   reloj=setTimeout(()=>{
+     if(!campo.isConnected||!caja.isConnected||!encendido||texto!==campo.value.trim())return;
+     const dato=voz25(texto,club,modo);
+     const linea=document.createElement('strong'),pie=document.createElement('span');
+     linea.textContent=dato.tono+(dato.cita?'  '+dato.cita:'');
+     pie.textContent=tr('Por ahora','Por enquanto','For now')+' · '+dato.gesto;
+     if(caja.textContent===linea.textContent+pie.textContent)return;
+     caja.dataset.tipo=dato.tipo;caja.replaceChildren(linea,pie);caja.hidden=false;
+     reaccion?.(dato.tipo)
+   },650)
+ }
+ const inicio=()=>{componiendo=true;clearTimeout(reloj)};
+ const fin=()=>{componiendo=false;refrescar()};
+ campo.addEventListener('compositionstart',inicio);campo.addEventListener('compositionend',fin);
+ campo.addEventListener('input',refrescar);refrescar();
+ return ()=>{clearTimeout(reloj);caja.remove();campo.removeEventListener('input',refrescar);campo.removeEventListener('compositionstart',inicio);campo.removeEventListener('compositionend',fin)}
+}
+function balanceVoz25(padre,frase,razon){
+ const box=document.createElement('div');box.className='voz25 balance25';
+ const linea=document.createElement('strong'),pie=document.createElement('span');
+ linea.textContent=frase;pie.textContent=razon;box.append(linea,pie);padre.prepend(box);return box
+}
+
+(function arengaVoz25(){
+ let entrada,quitar;
+ function actualizar(){
+   const campo=encendido&&pista.querySelector('.gd-charla #discurso-libre');
+   if(entrada!==campo){
+     quitar?.();entrada=campo;
+     if(campo){
+       const grupo=campo.closest('.gd-charla');
+       quitar=oirVoz25(campo,'arenga',S.club,tipo=>{
+         grupo.dataset.escucha=tipo;
+         const foto=grupo.querySelector('.escena-vestuario');
+         if(foto&&!reducido.matches)foto.animate([{filter:'brightness(.9)'},{filter:'brightness(1.18)'},{filter:'brightness(1)'}],{duration:800})
+       });
+     }
+   }
+   if(!encendido)return;
+   const caja=pista.querySelector('.gd-charla-respuesta'),A=typeof tmp!=='undefined'&&tmp?.vivo?.arenga;
+   if(!caja||!A?.eval||caja.querySelector('.balance25'))return;
+   const ev=A.eval,nota=caja.querySelector('.lec-nota'),detalle=caja.querySelector('.lec-devolucion');
+   if(!nota||!detalle)return;
+   const dato=voz25(A.borrador,S.club,'arenga',ev);
+   const pide=Object.keys(A.ctx.c).sort((a,b)=>A.ctx.c[b]-A.ctx.c[a]).slice(0,2);
+   const encaja=pide.includes(ev.dom);
+   const motivo=ev.repetida?tr('Ya escucharon este mensaje','Já ouviram essa mensagem','They heard this before'):
+     ev.amenaza?tr('La amenaza restó confianza','A ameaça reduziu a confiança','The threat hurt trust'):
+     ev.garantia?tr('Prometer el resultado sumó presión','Prometer o resultado criou pressão','A guarantee added pressure'):
+     encaja?tr('El grupo pedía','O grupo pedia','The team needed')+' '+nomTono(ev.dom):
+     tr('El grupo necesitaba','O grupo precisava de','The team needed')+' '+pide.map(nomTono).join(' + ');
+   const plegar=document.createElement('details'),titulo=document.createElement('summary');
+   titulo.textContent=tr('Ver la lectura completa','Ver a leitura completa','Full breakdown');
+   plegar.append(titulo);caja.before(plegar);caja.prepend(nota);
+   plegar.append(...Array.from(caja.children).filter(n=>n!==nota));
+   caja.append(plegar);
+   const resumen=balanceVoz25(caja,dato.cita?dato.tono+' · '+dato.cita:nomTono(ev.dom),S.club.n+' · '+motivo);
+   resumen.after(nota)
+ }
+ new MutationObserver(actualizar).observe(pista,{subtree:true,childList:true});
+ actualizar()
 })();
 })();
