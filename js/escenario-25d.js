@@ -8393,12 +8393,56 @@ function balanceVoz25(padre,frase,razon){
  actualizar()
 })();
 
+// Ambas mitades se muestran desde el banco del DT, atacando hacia la derecha.
+function llegadas25(padre,eventos,soyA,nombre){
+ if(!padre||padre.querySelector('.zc25'))return;
+ const sectores=[new Uint16Array(18),new Uint16Array(18)];
+ for(const e of eventos||[]){
+   if(!Number.isInteger(e.zona)||e.zona<1||e.zona>18||!['a','b'].includes(e.l))continue;
+   const mio=(e.l==='a')===!!soyA;
+   sectores[mio?0:1][mio?e.zona-1:18-e.zona]++
+ }
+ const tope=max(...sectores[0],...sectores[1]);if(!tope)return;
+ const d=document.createElement('details'),s=document.createElement('summary');
+ d.className='zc25';s.textContent=tr('Llegadas por zona','Chegadas por zona','Attacks by zone')+(nombre?' · '+nombre:'');d.append(s);
+ const n=sectores.map(a=>a.reduce((x,y)=>x+y,0));
+ const txt=document.createElement('p');txt.textContent=tr('Tu equipo','Seu time','Your team')+' '+n[0]+' →    ·    ← '+n[1]+' '+tr('Rival','Rival','Opponent');d.append(txt);
+ const campo=document.createElement('div');d.append(campo);
+ for(let i=0;i<18;i++){
+   const a=sectores[0][i],b=sectores[1][i],cel=document.createElement('span');
+   cel.style.background='linear-gradient(105deg,rgba(234,180,69,'+a/tope*.66+'),rgba(82,163,210,'+b/tope*.68+'))';
+   cel.textContent=a&&b?a+' / '+b:a||b||'';cel.title=tr('Zona','Zona','Zone')+' '+(i+1)+' · '+a+' / '+b;
+   cel.style.color=a?'#fff2c6':'#bbe5ff';campo.append(cel)
+ }
+ padre.append(d)
+}
+(function resumenLiga25(){
+ const temp=document.getElementById('s-temporada');if(!temp)return;
+ new MutationObserver(ms=>{
+   if(!encendido||!temp.matches('.on')||!ms.some(m=>m.target.id==='tkFeed'||m.target===temp))return;
+   const j=S.temp?.jornadas?.[S.temp.j-1],p=j?.res?.find(r=>r.yo);
+   if(!p)return;
+   llegadas25(temp.querySelector('#tkFeed'),(p.mapa||window.mapaPartido?.(p))?.llegadas,p.A.yo,(p.A.yo?p.B:p.A).club.n)
+ }).observe(temp,{childList:true,subtree:true})
+})();
+function profundidadDescanso25(panel){
+ const control=new AbortController();
+ const mover=(x,y)=>{
+   if(reducido.matches||!panel.isConnected)return;
+   panel.style.setProperty('--d25-x',x*8+'px');panel.style.setProperty('--d25-y',y*5+'px')
+ };
+ balanceo25(control.signal,mover);
+ panel.addEventListener('pointermove',e=>mover(e.clientX/innerWidth*2-1,e.clientY/innerHeight*2-1),{signal:control.signal});
+ const observador=new MutationObserver(()=>{if(!panel.isConnected){control.abort();observador.disconnect()}});
+ observador.observe(pista,{childList:true,subtree:true})
+}
+
 // La orden siempre se confirma en los botones de vivo.js. La tiza es ilustrativa.
 (function descanso25(){
  function pizarra(panel,V){
    const hoja=panel.querySelector('.cuaderno-cancha'),dec=panel.querySelector('.entretiempo'),ops=dec?.querySelector('.pv-ops');
    if(!hoja||!ops||!V?.ops2)return;
-   panel.classList.add('d25');requestAnimationFrame(()=>{if(panel.isConnected)panel.scrollIntoView({behavior:'instant',block:'start'})});
+   panel.classList.add('d25');profundidadDescanso25(panel);requestAnimationFrame(()=>{if(panel.isConnected)panel.scrollIntoView({behavior:'instant',block:'start'})});
    const mas=document.createElement('details'),titulo=document.createElement('summary');
    titulo.textContent=tr('Mapa y principios','Mapa e princípios','Map and principles');
    mas.append(titulo,...hoja.childNodes);hoja.append(mas);
@@ -8419,6 +8463,7 @@ function balanceVoz25(padre,frase,razon){
    const pelota=trazo('circle',{r:6,fill:'white'});
    function ver(i){
      const o=V.ops2[i];if(!o)return;
+     for(const el of [pase,zona,pelota])el.removeAttribute('visibility');
      const [tipo,id]=o.k.split(':'),cierra=tipo==='x'||tipo==='k',costado=id==='bandaI'?-1:id==='bandaD'?1:0;
      const y=190+costado*(cierra?-115:115),x=cierra?65:370;
      svg.style.transformOrigin=(x+88)+'px '+y+'px';
@@ -8445,7 +8490,13 @@ function balanceVoz25(padre,frase,razon){
      fig.querySelector('figcaption').textContent=tr('Esquema','Esquema','Diagram')+' · '+o.t;
      ops.querySelectorAll('button').forEach((b,j)=>b.toggleAttribute('data-ver',i===j))
    }
-   const volver=()=>ver(V.sel2??0);
+   const volver=()=>{
+     if(V.sel2!=null){ver(V.sel2);return}
+     fichas.forEach((c,i)=>{c.setAttribute('cx',base[i][0]);c.setAttribute('cy',base[i][1])});
+     for(const el of [pase,zona,pelota])el.setAttribute('visibility','hidden');
+     ops.querySelectorAll('button').forEach(b=>b.removeAttribute('data-ver'));
+     fig.querySelector('figcaption').textContent=tr('Tu once · Elegí un ajuste','Seu time · Escolha um ajuste','Your XI · Choose an adjustment')
+   };
    ops.querySelectorAll('button').forEach((b,i)=>{
      b.addEventListener('pointerenter',()=>ver(i));b.addEventListener('focus',()=>ver(i));
      b.addEventListener('blur',volver)
@@ -8463,9 +8514,13 @@ function balanceVoz25(padre,frase,razon){
    if(p)pizarra(p,tmp.vivo);
    const fin=pista.querySelector('#vvPanel .vivo-final:not(.d25-final)');
    const foto=fin?.querySelector('.v31-banner');
-   if(foto){
-     fin.classList.add('d25-final');fin.style.setProperty('--fondo-final','url("'+new URL(foto.dataset.url,document.baseURI).href+'")');
-     fin.addEventListener('pointermove',e=>{if(!reducido.matches)fin.style.setProperty('--pan',((e.clientX/innerWidth-.5)*24)+'px')})
+   if(fin){
+     fin.classList.add('d25-final');const imagen=foto?.dataset.url||identidad25(S.club,S.division).fondoEstadio;
+     fin.style.setProperty('--fondo-final','url("'+new URL(imagen,document.baseURI).href+'")');
+     profundidadDescanso25(fin);
+     const V=tmp.vivo;
+     llegadas25(fin.querySelector('.v35-detalle,.vf-analisis'),V.ev.filter(e=>e.t==='gol'||e.t==='llegada'),V.info.soyA)
+
    }
  }
  new MutationObserver(revisar).observe(pista,{childList:true,subtree:true})
