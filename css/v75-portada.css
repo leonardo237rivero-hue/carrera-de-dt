@@ -1,0 +1,74 @@
+/* v75: portada "Centro de la cancha". Misma tipografía (Barlow) y mismos tonos que Noche de copa. */
+.noche-portada.c75.c75{--oro:#f0c67c;background:#070b18;min-height:100dvh;overflow:clip;display:block}
+.noche-portada.c75.c75::before{z-index:-1;background:
+ linear-gradient(90deg,#030610c4,#03061080 24%,transparent 42%),
+ linear-gradient(0deg,#020703b8,transparent 17%)}
+.c75-capa{position:absolute;inset:0;z-index:-2;overflow:hidden;pointer-events:none;background:#070b18}
+.c75-marco{position:absolute;inset:0}
+.c75-marco video,.c75-marco img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:50% 72%;display:block}
+.c75-marco .c75-intro{transition:opacity .3s linear}.c75-marco .c75-intro.fuera{opacity:0}
+body>.c75-capa{position:fixed;z-index:2147483000}
+body>.c75-capa.saliendo{opacity:0;transition:opacity .85s ease-in-out}
+
+.noche-portada.c75.c75 .noche-contenido{position:static;padding:0;transition:none}
+.noche-portada.c75.c75 .noche-marca{position:absolute;left:30%;right:30%;top:clamp(20px,6.4dvh,70px);width:auto;max-width:none;text-align:center}
+.noche-portada.c75.c75 .noche-marca h1{font-size:clamp(26px,min(3.5vw,6.6dvh),64px);letter-spacing:.09em;margin-right:-.09em;white-space:nowrap;text-shadow:0 2px 18px #050817}
+.noche-portada.c75.c75 .noche-marca p{justify-content:center;gap:0;width:auto;max-width:none;margin-top:clamp(6px,1.4dvh,14px);letter-spacing:.24em;margin-inline:0 -.24em;white-space:nowrap}
+.noche-portada.c75.c75 .noche-marca p::before{display:none}
+
+.c75-menu{position:absolute;left:var(--pared);top:42%;width:min(29vw,440px);display:flex;flex-direction:column;align-items:flex-start;gap:clamp(2px,.9dvh,12px)}
+.c75-menu button{position:relative;font:400 clamp(20px,min(2.02vw,3.86dvh),32px)/1.24 Barlow,system-ui,sans-serif;letter-spacing:.008em;
+ color:#f1eadd;background:none;border:0;border-radius:0;box-shadow:none;text-transform:none;text-align:left;cursor:pointer;
+ min-height:48px;max-width:100%;padding:9px 12px 9px clamp(16px,1.6vw,27px);text-shadow:0 1px 3px #03060f,0 2px 12px #03060f;
+ transition:color .3s,transform .5s cubic-bezier(.19,.91,.22,1)}
+.c75-menu button::before{content:'';position:absolute;left:0;top:8px;bottom:8px;width:3px;background:linear-gradient(#f4c576ae,#ffe3a5 54%,#d9a962cf);
+ box-shadow:0 0 14px #ffb04666;transform:scaleY(0);opacity:0;transition:transform .35s,opacity .35s}
+.c75-menu button.elegido{color:var(--oro);transform:translateX(4px)}
+.c75-menu button.elegido::before{transform:none;opacity:1}
+.c75-menu button:disabled{color:#b9b8b6;opacity:.75;cursor:default}
+.c75-menu button:focus-visible{outline:none;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:8px}
+.c75-menu small{display:block;font:400 clamp(12px,1.06vw,17px)/1.45 Barlow,system-ui,sans-serif;color:#dfd2bb;margin-top:3px}
+.noche-portada.c75.c75 .noche-pie{position:absolute;left:0;right:0;bottom:0;padding-top:0}
+
+/* El título está desde el arranque; el menú entra cuando ya prendieron todas las torres. */
+.c75-menu button,.noche-portada.c75.c75 .noche-pie{animation:none}
+.noche-portada.c75.c75:not([data-c75=listo]) .c75-menu,.noche-portada.c75.c75:not([data-c75=listo]) .noche-pie{opacity:0;pointer-events:none}
+.noche-portada.c75.c75 .c75-menu,.noche-portada.c75.c75 .noche-pie{transition:opacity .7s ease-out}
+@media(prefers-reduced-motion:no-preference){
+ .noche-portada.c75.c75:not(.c75-directo) .noche-marca{animation:c75-titulo 1.6s .5s ease-out both}
+ .noche-portada.c75.c75[data-c75=listo]:not(.c75-directo) .c75-menu button{animation:c75-sube .6s ease-out backwards}
+ .noche-portada.c75.c75[data-c75=listo] .c75-menu button:nth-child(2){animation-delay:.09s!important}
+ .noche-portada.c75.c75[data-c75=listo] .c75-menu button:nth-child(3){animation-delay:.18s!important}
+}
+@keyframes c75-titulo{from{opacity:0}}
+@keyframes c75-sube{from{opacity:0;transform:translateY(12px)}}
+
+/* Celular vertical: la escena va entera al medio, con las dos torres de adentro.
+   El cielo sigue hacia arriba con el título y el césped hacia abajo con el menú. */
+@media(orientation:portrait) and (max-aspect-ratio:9/10){
+ .noche-portada.c75.c75,.c75-capa{background:linear-gradient(#050917,#0c1537 34%,#0a1330 45%,#0c1a08 62%,#0a1807 74%,#030702)}
+ .noche-portada.c75.c75::before{background:linear-gradient(0deg,#020602a6,transparent 34%)}
+ .c75-marco{inset:auto;left:50%;top:min(50dvh - 61vw,100dvh - 270px - 88vw);width:176vw;aspect-ratio:1888/1072;transform:translateX(-50%);
+  -webkit-mask-image:linear-gradient(transparent,#000 24%,#000 82%,transparent);mask-image:linear-gradient(transparent,#000 24%,#000 82%,transparent)}
+ .c75-marco video,.c75-marco img{object-position:50% 50%}
+ .noche-portada.c75.c75 .noche-marca{left:20px;right:20px;top:max(5.6dvh,calc(env(safe-area-inset-top) + 18px))}
+ .noche-portada.c75.c75 .noche-marca h1{font-size:clamp(26px,8.3vw,58px)}
+ .noche-portada.c75.c75 .noche-marca p{font-size:clamp(9px,2.5vw,15px)}
+ .c75-menu{left:20px;right:20px;width:auto;top:auto;bottom:calc(max(10dvh,84px) + env(safe-area-inset-bottom));align-items:center;gap:clamp(2px,.8dvh,12px)}
+ .c75-menu button{font-size:clamp(21px,6vw,34px);text-align:center;padding:8px 22px}
+ .c75-menu button.elegido{transform:none}
+ .c75-menu button::before{left:50%;top:auto;bottom:3px;width:44px;height:2px;margin-left:-22px;transform:scaleX(0)}
+ .c75-menu small{max-width:none;font-size:clamp(12px,3.3vw,17px)}
+ .noche-portada.c75.c75 .noche-pie{justify-content:center;flex-wrap:nowrap;gap:22px}
+ .noche-portada.c75.c75 .noche-capitulo{display:none}
+ .noche-portada.c75.c75 .noche-ajustes{position:static}
+ .noche-portada.c75.c75 .noche-panel{left:max(20px,50vw - 210px);right:max(20px,50vw - 210px);width:auto;bottom:calc(100% - 12px)}
+}
+/* Celular acostado */
+@media(max-height:520px) and (orientation:landscape){
+ .noche-portada.c75.c75 .noche-marca{top:12px}
+ .c75-menu{top:30%;gap:0}
+ .c75-menu button{font-size:19px;min-height:44px;padding-block:7px}
+ .c75-menu small{font-size:12px}
+ .noche-portada.c75.c75 .noche-pie{padding-bottom:max(6px,env(safe-area-inset-bottom))}
+}
