@@ -1,0 +1,10 @@
+/* v75: vuelo de cámara al empezar el partido. */
+.n75-tapa{position:absolute;inset:0;overflow:hidden;background:#060a14;opacity:0;pointer-events:none}
+.n75-tapa.on{opacity:1}
+.n75-tapa.chau{opacity:0;transition:opacity .6s ease-in-out}
+.n75-tapa video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;display:block;transform:scale(1.05)}
+.n75-tapa::after{content:'';position:absolute;inset:auto 0 0;height:45%;background:linear-gradient(transparent,#03060dc7)}
+.n75 .cds-llegada{z-index:1;animation:n75-cartel 3.75s both}
+.n75 .cds-llegada strong{font-family:Barlow,system-ui,sans-serif;font-style:normal;font-weight:600;letter-spacing:.03em;text-transform:uppercase}
+.n75 .cds-llegada span{color:#f0c67c}
+@keyframes n75-cartel{0%,40%{opacity:0;transform:translateY(16px)}58%,90%{opacity:1;transform:none}100%{opacity:0}}

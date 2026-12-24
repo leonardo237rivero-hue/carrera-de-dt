@@ -1,0 +1,27 @@
+/* v75: el DT en los goles que pesan. Mismo encuadre y letra que la presentación por edad. */
+.g75{position:fixed;inset:0;z-index:99999;background:#050812;overflow:hidden;cursor:pointer;opacity:0}
+.g75.on{opacity:1;transition:opacity .1s}
+.g75.chau{opacity:0;transition:opacity .36s ease-in;pointer-events:none}
+.g75-marco{--ancho:max(100vw,177.8dvh);position:absolute;top:0;left:0;width:var(--ancho);aspect-ratio:16/9;transform:translateX(calc(50vw - .5*var(--ancho)))}
+.g75-marco video{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;display:block;opacity:0;transform-origin:55.6% 3%}
+.g75-marco video.ve{opacity:1}
+.g75.on video.ve{animation:g75-dolly 3.6s cubic-bezier(.2,.7,.3,1) both}
+@keyframes g75-dolly{from{transform:scale(1.02)}to{transform:scale(1.08)}}
+.g75::after{content:'';position:absolute;inset:auto 0 0;height:56%;background:linear-gradient(transparent,#03050ce6)}
+.g75-txt{position:absolute;z-index:1;left:20px;right:20px;bottom:max(4.2dvh,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;text-align:center;
+ color:#f6f0e5;font-family:Barlow,system-ui,sans-serif;text-shadow:0 2px 20px #02040a}
+.g75-txt span{font-size:clamp(14px,1.35vw,22px);letter-spacing:.08em;color:#f0c67c}
+.g75-txt b{font-weight:600;font-size:clamp(50px,min(7vw,13dvh),124px);line-height:.96;letter-spacing:.06em;margin-right:-.06em}
+.g75-txt strong{font-weight:500;font-size:clamp(20px,min(2.3vw,5dvh),38px);line-height:1.15;overflow-wrap:anywhere}
+.g75-fila{display:flex;gap:.8em;justify-content:center;align-items:baseline;flex-wrap:wrap}
+.g75-txt em{font-style:normal;font-weight:600;font-size:clamp(20px,min(2.3vw,5dvh),38px);color:#f0c67c;font-variant-numeric:tabular-nums}
+.g75.on .g75-txt>*{animation:g75-sube .5s cubic-bezier(.2,.8,.2,1) both}
+.g75.on .g75-txt b{animation-name:g75-golpe}
+.g75.on .g75-txt strong{animation-delay:.28s}.g75.on .g75-fila{display:flex;gap:.8em;justify-content:center;align-items:baseline;flex-wrap:wrap}
+.g75-txt em{animation-delay:.4s}
+@keyframes g75-sube{from{opacity:0;transform:translateY(16px)}}
+@keyframes g75-golpe{from{opacity:0;transform:scale(1.35)}}
+@media(max-aspect-ratio:9/10){
+ .g75-marco{--ancho:max(178vw,100dvh);transform:translateX(calc(50vw - .556*var(--ancho)));-webkit-mask-image:linear-gradient(#000 72%,transparent);mask-image:linear-gradient(#000 72%,transparent)}
+ .g75-txt{bottom:17dvh}.g75-txt b{font-size:clamp(76px,25vw,170px)}
+}

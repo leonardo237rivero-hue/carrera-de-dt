@@ -267,7 +267,7 @@ async function laminas(id){
  const capas=fotos.filter(k=>!(id.base&&['tablero','fuego','humo','flash','papeles','cielo'].includes(k))&&
    (id.clima==='lluvia'||!['lluvia','vidrio'].includes(k)));
  const [fondo]=await Promise.all([fondoBanda25(id),hoja(),...capas.map(async k=>{
-   const img=new Image();img.decoding='async';img.src='assets/escenario/'+carpeta+'/'+k+'.webp';
+   const img=new Image();img.decoding='async';img.src=arte25(k,carpeta);
    await img.decode();arte[k]=img;
  })]);
  arte.cataldi=await tribunaLocal25(id,carpeta,fondo,arte.pasto);
@@ -695,7 +695,8 @@ function montar(V,arte,carpeta,id,continuar){
      if(!quieto)alientoLocal25(g,id,reloj,estado);
      const fuerza=gol?1:estado==='silencio'?.11:estado==='alentando'?.72:.4;
      g.globalCompositeOperation='screen';
-     if(id.carbonero)for(const [cx,cy,k] of [[528,390,0],[1006,467,1],[1378,413,2]]){
+     if(id.carbonero&&typeof bengalas75==='function')bengalas75(reloj,fuerza+intro*.4,halo,(n,x,y,w,h,o)=>{g.globalAlpha=o;celda(arte.humo,n,4,2,x,y,w,h);g.globalAlpha=1},quieto);
+     else if(id.carbonero)for(const [cx,cy,k] of [[528,390,0],[1006,467,1],[1378,413,2]]){
        const pulsoLuz=.77+.14*sin(reloj*5+k)+.09*sin(reloj*13+k);
        halo(cx,cy,108,'255,130,34',(.16+intro*.37+fuerza*.29)*pulsoLuz);
        halo(cx,cy,24,'255,194,91',.86*pulsoLuz);
@@ -1655,7 +1656,7 @@ function oficina25(o){
    division:typeof DIVISIONES!=='undefined'&&DIVISIONES[o.div]?tDiv(DIVISIONES[o.div].n):''};
 }
 function tamano25(){return innerWidth<=720||max(innerWidth,innerHeight)<=860?'chica':'grande'}
-function arte25(k,tam=tamano25()){return 'assets/escenario/'+tam+'/'+k+'.webp'}
+function arte25(k,tam=tamano25()){return typeof laminaDT75==='function'&&laminaDT75(k,tam)||'assets/escenario/'+tam+'/'+k+'.webp'}
 
 // Un banderín de sobremesa. El escudo conserva su proporción y sus colores.
 // El relieve depende de la luz y se compone una sola vez por reunión.
