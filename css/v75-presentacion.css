@@ -1,0 +1,20 @@
+/* v75: presentación ante el plantel. La capa tapa el dibujo anterior y deja los textos donde estaban. */
+.p75-capa{position:absolute;inset:0;overflow:hidden;background:#1b211b}
+.p75-marco{position:absolute;inset:-1.5%;transform-origin:56% 30%;will-change:transform}
+.p75-marco :is(img,video){position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:46% 24%;display:block}
+.p75-marco video{opacity:0;transition:opacity .4s}
+.p75-marco.ve video{opacity:1}
+.p75-aire{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+/* El lienzo anterior sigue llevando el tiempo de la charla; en chico casi no gasta. */
+body>.p75 .pe-ronda25{position:absolute;left:0;top:0;width:64px!important;height:36px!important;opacity:0}
+body>.p75 .dt25-plano,.dt25-activo body>.p75.pe-aromos button.dt25-plano[type=button]{display:none!important}
+body>.p75 .pe-estampa{transition:height .8s cubic-bezier(.3,.7,.2,1)}
+body>.p75 :is(.pe-guion,.pe-pie,.pe-ensayo,.pe-club){transition:opacity .7s,visibility .7s}
+body>.p75.p75-llega .pe-estampa{height:100%!important;mask-image:none;transition:none}
+body>.p75.p75-llega .p75-marco img{opacity:0}
+body>.p75.p75-llega::before{opacity:.35}
+body>.p75.p75-llega :is(.pe-guion,.pe-pie,.pe-ensayo){opacity:0!important;visibility:hidden}
+body>.p75 .p75-saltar{position:absolute;right:var(--aire);bottom:max(5%,env(safe-area-inset-bottom));min-height:44px;color:#f8ecd2;font-size:.93em;font-weight:500;text-shadow:0 1px 6px #000}
+@media(prefers-reduced-motion:reduce){.p75-aire{display:none}}
+body>.p75.p75-llega :is(.pe-guion,.pe-pie,.pe-ensayo){transition:none}
+@media(max-height:560px) and (orientation:landscape){body>.p75.pe-aromos:not(.p75-llega)::before{background:linear-gradient(0deg,#060c0e 14%,#060c0eee 40%,#060c0e9c 56%,transparent 80%),linear-gradient(180deg,#03080b9c,transparent 24%)!important}}

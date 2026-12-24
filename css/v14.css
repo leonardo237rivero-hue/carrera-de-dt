@@ -167,7 +167,7 @@ html.arte-llamada .v14-callar{background:linear-gradient(90deg,#15191cf2 50%,#15
 .cine-inicio h1{white-space:normal;margin:0 0 clamp(20px,5vh,48px)}
 .cine-portada-pie{position:static}
 @media (max-width:640px) and (orientation:portrait){
- .cine-portada{background-image:linear-gradient(0deg,#090d12 45%,#090d1220 90%),url('../assets/cine/acceso.png');background-size:auto,auto 55%;background-position:center,70% top;background-repeat:no-repeat;background-color:#090d12}
+ .cine-portada{background-image:linear-gradient(0deg,#090d12 45%,#090d1220 90%),url('../assets/cine/acceso.webp');background-size:auto,auto 55%;background-position:center,70% top;background-repeat:no-repeat;background-color:#090d12}
  .cine-inicio{margin:auto 0 0;padding:clamp(155px,37svh,340px) 22px 24px}
 }
 @media (max-height:550px) and (orientation:landscape){

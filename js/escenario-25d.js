@@ -2252,7 +2252,7 @@ function mesaBernabeu25(sala,arte,g){
      }
      return reverso;
    }
-   const palcoVoz=id.nombre==='Peñarol'?planosVoz25('entrevista',agendar):null;
+   const palcoVoz=id.nombre==='Peñarol'?planosVoz25('entrevista',agendar,id):null;
    if(palcoVoz)sala.classList.add('voz-despacho');
    const mesaReal=id.madrid?mesaBernabeu25(sala,arte,g):null;
    const originales=[];
@@ -5429,6 +5429,8 @@ function campoCorto25(im,id){
  return c
 }
 async function arteAromos25(id){
+ // v75-presentacion.js pone su propio video: alcanza con lienzos mínimos que lleven el tiempo de la charla.
+ if(window.presentacion75){const m=()=>lienzoCampo25(6,4);return {fondo:new URL(id.predio,document.baseURI).href,ciudad:m(),dt:m(),grupo:m(),replica:m()}}
  const ruta=n=>'assets/escenario/aromos/charla-'+n+'.webp';
  const [predio,dt,grupo,replica,...telas]=await Promise.all([
    capaCampo25(id.predio).catch(()=>capaCampo25(arte25('encuentro-predio'))),
@@ -6168,7 +6170,7 @@ function charlaAromos25(raiz,foto,arte,cantidad,audio,signal){
      fondo.className='sala25';fondo.setAttribute('aria-hidden','true');marcarClub25(fondo,id);
      const cancha=modo==='once',sala=modo==='micro';
      const imagen=cancha?(typeof LUGARES_CLUB!=='undefined'&&LUGARES_CLUB[id.nombre]&&!id.especial?arteCantera(S.club):id.predio):sala&&id.nivel===3?'assets/v31/sala-prensa-grande.jpg':
-       id.nivel===1?'assets/v14/prensa.jpg':'assets/cine/prensa.png';
+       id.nivel===1?'assets/v14/prensa.jpg':'assets/cine/prensa.webp';
      fondo.style.setProperty('--ambiente','url("'+new URL(imagen,document.baseURI).href+'")');
      fondo.innerHTML='<div class="s25-fondo"></div><div class="s25-luz"></div><div class="s25-cerca"></div>';
      if(sala&&id.nivel===3)fondo.lastElementChild.innerHTML='<i class="s25-monitor"><i></i></i>';
@@ -7512,7 +7514,7 @@ function sonidoFecha25(signal,local){
    if(!serie)return;
    const tomas=[...tira.querySelectorAll('figure')];
    if(tipo==='arbitro'){
-     const camaras=['assets/v27/arbitro.jpg','assets/v31/sala-prensa-grande.jpg','assets/cine/prensa.png'];
+     const camaras=['assets/v27/arbitro.jpg','assets/v31/sala-prensa-grande.jpg','assets/cine/prensa.webp'];
      const toma=tmp.tension;
      if(!revisar.planos)revisar.planos=new WeakMap();
      if(!revisar.planos.has(toma)){
@@ -8083,6 +8085,7 @@ function gestosVoz25(nombre,repintar,id){
 // Dos tomas por escena. Coordenadas de las siluetas en el original de 1182 x 665.
 // El primer plano crece desde su base para cubrir el margen de paralaje.
 function planosVoz25(nombre,alCargar,id=identidad25(S.club,S.division)){
+ if(nombre==='presentacion'&&window.presentacion75)return null;
  const emblema=new Image();emblema.src=id.escudo;
  const sala=nombre==='entrevista',campo=nombre==='presentacion';
  const perfiles=sala?[

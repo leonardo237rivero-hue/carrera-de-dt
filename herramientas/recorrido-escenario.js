@@ -73,8 +73,8 @@ async function recorrer({nombre,pais,div,inicio,fotos}){
  q('#v16-sit')?.remove();
  // La portada y la creación preceden a la elección de categoría. Se abren una vez por club.
  if(inicio){
-   await abrir('portada',()=>{tmp={};portada()},()=>q('.noche-portada[data-tunel] .tunel25'),
-      ()=>plano(q('canvas.tunel25')));
+   await abrir('portada',()=>{tmp={};portada()},()=>q('.noche-portada.c75 .c75-capa'),
+      ()=>asegurar(q('.c75-capa')?.isConnected,'Falta la portada'));
    await abrir('creacion',()=>{
      identidad();S.nombre='Martín';pasoDT32(3);paisDT32(pais);
      const b=todos('#s-identidad .v32-club').find(b=>b.querySelector('span:last-child')?.textContent===nombre);
@@ -280,7 +280,7 @@ async function main(){
    });
    // Reproducir el acceso público sin parámetros ni preferencias previas.
    await p.goto(origen+'/index.html');
-   await p.locator('.noche-portada[data-tunel] canvas.tunel25').waitFor({timeout:10000});
+   await p.locator('.noche-portada.c75 .c75-capa').waitFor({timeout:10000});
    assert.equal(await p.locator('#e25-interruptor').getAttribute('aria-checked'),'true');
    return {p,usar:async d=>{
      caso=d;

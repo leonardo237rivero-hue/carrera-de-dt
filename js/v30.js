@@ -520,7 +520,7 @@ if(typeof datosEdicion==='function'){
  datosEdicion=function(){const d=_de.apply(this,arguments);try{if(d&&d.foto==='revelacion'&&S.club&&S.club.niv>=4)d.foto=ARTE_V30.ok['temporada-grande']?'../v30/temporada-grande':(d.positivo?'festejo':'vestuario-plantel');}catch(e){}return d;};
 }
 const ARTE_V30={ok:{}};window.ARTE_V30=ARTE_V30;
-if(typeof Image!=='undefined')['temporada-grande','clasico','ofertas','entrenamiento'].forEach(n=>{const im=new Image();im.onload=()=>{ARTE_V30.ok[n]=1;};im.src='assets/v30/'+n+'.jpg';});
+['temporada-grande','clasico','ofertas','entrenamiento'].forEach(n=>{ARTE_V30.ok[n]=1;});
 
 /* ---------- 11. banner más fino después de la primera pantalla ---------- */
 if(typeof ir==='function'){

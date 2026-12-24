@@ -15,7 +15,7 @@ for(const nombre of ['Peñarol','River Plate','Boca Juniors','Racing Club','Cori
  assert(!/jugadores\\.png|retrato-compuesto|retrato-jugador/.test(h));
  assert(h.includes('cine-posicion'));assert(h.includes('cine-lista-titulares'));
  assert.equal(S.rng.estado(),cursor);assert(!retratoDT(45).includes('<image'));
- S.mostrarRetratoDT=true;assert(retratoDT(45).includes('entrenador.png'));
+ S.mostrarRetratoDT=true;assert(retratoDT(45).includes('entrenador.webp'));
 }
 console.log('OK v12: planteles sin caras, retrato DT opcional, render sin consumo de azar');
 let d={version:'12.0.0',estado:{club:CLUBES[0],plantel:[]}};global.localStorage={getItem:()=>JSON.stringify(d)};
@@ -34,5 +34,5 @@ const root=path.resolve(__dirname,'..'),sw=fs.readFileSync(path.join(root,'sw.js
 const listado=sw.match(/const NUCLEO=(\[[\s\S]*?\]);/)[1];
 const assets=JSON.parse(listado.replace(/'/g,'"'));
 for(const a of assets)assert(fs.existsSync(path.join(root,a)),a);
-for(const a of ['js/cine.js','css/cine.css','assets/cine/acceso.png','assets/cine/tribuna.png','assets/cine/vestuario.png','assets/cine/prensa.png'])assert(assets.includes(a),a);
+for(const a of ['js/cine.js','css/cine.css','assets/cine/acceso.webp','assets/cine/tribuna.webp','assets/cine/vestuario.webp','assets/cine/prensa.webp'])assert(assets.includes(a),a);
 console.log('OK v12: caché local incluye el diseño y los cuatro fondos');

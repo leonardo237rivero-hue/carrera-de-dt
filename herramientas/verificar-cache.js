@@ -4,7 +4,7 @@ const sandbox={self:{addEventListener(){}}};
 vm.runInNewContext(fs.readFileSync(path.join(root,'sw.js'),'utf8')+'\nglobalThis.precache=PRECACHE;',sandbox);
 const urls=[...html.matchAll(/(?:src|href)="((?:js|css)\/[^\"]+)"/g)].map(m=>m[1]);
 assert(urls.length>25);
-for(const u of urls){assert(u.endsWith('?v=73.11.0'),u);assert(sandbox.precache.includes(u),'No precache: '+u);assert(fs.existsSync(path.join(root,u.split('?')[0])),u);}
+for(const u of urls){assert(u.endsWith('?v=73.12.0'),u);assert(sandbox.precache.includes(u),'No precache: '+u);assert(fs.existsSync(path.join(root,u.split('?')[0])),u);}
 const escenario=sandbox.precache.filter(u=>u.startsWith('assets/escenario/'));
 for(const n of ['ciudad','charla-tecnico','charla-grupo','charla-replica','charla-grupo-tela','charla-replica-tela']){
  const u='assets/escenario/aromos/'+n+'.webp';assert(escenario.includes(u),'No precache: '+u);
@@ -51,4 +51,7 @@ assert.equal(ampliacion.length,34);
 for(const u of ampliacion){const p=path.join(root,u);assert(fs.existsSync(p),'Falta lugar: '+u);assert(fs.statSync(p).size<400000,'Imagen demasiado pesada: '+u);}
 const renders=sandbox.precache.filter(u=>u.startsWith('assets/escudos-3d/'));
 assert.equal(renders.length,0,'Los modelos archivados no se descargan al jugar');
+// Las ilustraciones de v31 ya no se prueban en el navegador: tienen que estar todas.
+const fuente31=fs.readFileSync(path.join(root,'js/v31.js'),'utf8'),lista31=k=>[...new RegExp('const '+k+'=\\[([\\s\\S]*?)\\];').exec(fuente31)[1].matchAll(/'([^']+)'/g)].map(m=>m[1]);
+for(const k of ['V30','V31'])for(const n of lista31(k))assert(fs.existsSync(path.join(root,'assets',k.toLowerCase(),n+'.jpg')),'Falta ilustración: '+n);
 console.log('OK: '+urls.length+' scripts/estilos, '+rostros.length+' retratos, banco, predio, 40 lugares de 20 clubes, escudos 2D y arte/audio anterior disponibles offline.');

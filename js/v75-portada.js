@@ -21,7 +21,7 @@
    capa=document.createElement('div');capa.className='c75-capa';capa.setAttribute('aria-hidden','true');
    const marco=document.createElement('div');marco.className='c75-marco';capa.append(marco);
    if(reducido.matches){marco.innerHTML=`<img src="${RUTA}final.jpg" alt="">`;return;}
-   loop=video('loop','final.jpg');loop.loop=true;
+   loop=video('loop','final.jpg');loop.loop=true;loop.preload='none';
    intro=video('intro','inicio.jpg');marco.append(loop,intro);
    const pasar=()=>{
      if(enLoop)return;enLoop=true;vistaIntro=true;
@@ -35,6 +35,9 @@
      requestAnimationFrame(mirar);
    };
    intro.addEventListener('playing',mirar,{once:true});
+   // Primero la intro entera; el loop recién después, para no repartir la conexión.
+   const pedir=()=>{if(loop.preload==='auto'||!loop.paused)return;loop.preload='auto';loop.load();};
+   intro.addEventListener('canplaythrough',pedir,{once:true});setTimeout(pedir,2500);
    intro.addEventListener('ended',pasar);intro.addEventListener('error',pasar);
    loop.addEventListener('error',menu);
    // Si el video no arranca (ahorro de batería, red lenta), el menú aparece igual.
@@ -104,7 +107,8 @@
  // Al salir, el video sigue vivo por encima de la pantalla nueva y se funde.
  function volver(){clearTimeout(salida);capa.classList.remove('saliendo');capa.style.top='';}
  function salir(){
-   if(!capa||capa.parentNode===document.body)return;
+   // Sólo si la portada está a la vista: el juego toca la clase de esta sección en otros cambios de pantalla.
+   if(!capa||!root||capa.parentNode!==root)return;
    clearTimeout(salida);
    document.body.append(capa);
    if(reducido.matches){capa.remove();return;}

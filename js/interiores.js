@@ -27,7 +27,7 @@ aplicarTema=function(){
 let camisetaSecuencia=0;
 retratoDT=function(tam){
   const edad=edadDT(),i=clamp(Math.floor((edad-25)/15),0,3),id='dt-'+(++camisetaSecuencia),p=paletaInterior(S.club);
-  return `<svg class="retrato-dt" width="${tam||64}" height="${tam||64}" viewBox="0 0 443.5 640" role="img" aria-label="${escapeHTML(S.nombre||'DT')}, ${edad} ${T('anios')}"><defs><clipPath id="${id}"><rect width="443.5" height="640" rx="20"/></clipPath></defs><g clip-path="url(#${id})"><rect width="443.5" height="640" fill="${p.secundario}"/><image href="assets/interiores/entrenador.png" x="${-i*443.5}" y="0" width="1774" height="887"/></g></svg>`;
+  return `<svg class="retrato-dt" width="${tam||64}" height="${tam||64}" viewBox="0 0 443.5 640" role="img" aria-label="${escapeHTML(S.nombre||'DT')}, ${edad} ${T('anios')}"><defs><clipPath id="${id}"><rect width="443.5" height="640" rx="20"/></clipPath></defs><g clip-path="url(#${id})"><rect width="443.5" height="640" fill="${p.secundario}"/><image href="assets/interiores/entrenador.webp" x="${-i*443.5}" y="0" width="1774" height="887"/></g></svg>`;
 };
 function camisetaInterior(club){
   const p=paletaInterior(club),id='camiseta-'+(++camisetaSecuencia);
@@ -42,7 +42,7 @@ function patronUniformeInterior(club){
 function retratoJugadorInterior(j,extra){
   const i=hashTxt(j.nom)%6,id='jugador-'+(++camisetaSecuencia),p=paletaInterior(S.club),tipo=patronUniformeInterior(S.club);
   const mat=c=>{const v=c.slice(1).match(/../g).map(x=>Math.max(.12,parseInt(x,16)/255*1.14));return `${v[0]} 0 0 0 .02 0 ${v[1]} 0 0 .02 0 0 ${v[2]} 0 .02 0 0 0 1 0`;};
-  const img=`<image href="assets/interiores/jugadores.png" x="${-(i%3)*512}" y="${i<3?0:-512}" width="1536" height="1024"/>`;
+  const img=`<image href="assets/interiores/jugadores.webp" x="${-(i%3)*512}" y="${i<3?0:-512}" width="1536" height="1024"/>`;
   const patron=tipo==='banda'?'<path d="M75 512L512 275V363L220 512Z"/>':tipo==='franja'?'<rect y="392" width="512" height="63"/>':tipo==='rayas'?'<path d="M75 270H123V512H75ZM177 270H225V512H177ZM279 270H327V512H279ZM381 270H429V512H381Z"/>':'';
   return `<span class="retrato-jugador ${extra||''}" role="img" aria-label="${escapeHTML(t3('Retrato ilustrado','Retrato ilustrado','Illustrated portrait'))}"><svg class="retrato-compuesto" viewBox="0 0 512 512" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><defs><clipPath id="${id}-celda"><rect width="512" height="512"/></clipPath><clipPath id="${id}-ropa"><path d="M0 512V380L160 303L181 293Q174 337 256 347Q323 340 328 294L350 308L512 380V512Z"/></clipPath><clipPath id="${id}-patron">${patron}</clipPath><filter id="${id}-a" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse" x="0" y="0" width="512" height="512"><feColorMatrix values="${mat(p.principal)}"/></filter><filter id="${id}-b" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse" x="0" y="0" width="512" height="512"><feColorMatrix values="${mat(p.secundario)}"/></filter></defs><g clip-path="url(#${id}-celda)">${img}<g clip-path="url(#${id}-ropa)"><g filter="url(#${id}-a)">${img}</g>${patron?`<g clip-path="url(#${id}-patron)" filter="url(#${id}-b)">${img}</g>`:''}</g></g></svg><span class="retrato-escudo">${escudo(S.club,22)}</span></span>`;
 }

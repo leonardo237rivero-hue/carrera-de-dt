@@ -52,19 +52,22 @@
  const css=document.createElement('style');
  css.textContent=
   'html[data-v72-sit] #v16-sit{visibility:hidden!important}'+
-  'html[data-v72-sec] main>section.on{visibility:hidden!important}'+
+  'html[data-v72-sec] main>section.on,html[data-v72-cab] #cab{visibility:hidden!important}'+
   'html[data-v72-sec] main>section.on .e25-escena,html[data-v72-sec] main>section.on [class*="25"]{visibility:visible!important}';
  document.head.append(css);
  const ESCENA=/(^|\s)(e25-[a-z-]+|[a-z]+25[a-z-]*|bd-[a-z-]+)(\s|$)/;
  const CON_ESCENA=new Set(['s-portada','s-identidad','s-ofertas','s-idea']);
- const espera={sit:0,sec:0};
+ const espera={sit:0,sec:0};let cab=0;
  function cubrir(tipo,ms){
    if(!activo())return;
    raiz.setAttribute('data-v72-'+tipo,'');
+   if(tipo==='sec'){clearTimeout(cab);raiz.setAttribute('data-v72-cab','')}
    clearTimeout(espera[tipo]);espera[tipo]=setTimeout(()=>descubrir(tipo),ms);
  }
  function descubrir(tipo){
    clearTimeout(espera[tipo]);espera[tipo]=0;
+   // El encabezado vuelve cuando la escena ya terminó de aparecer: no se trasluce en el fundido.
+   if(tipo==='sec'){clearTimeout(cab);cab=setTimeout(()=>raiz.removeAttribute('data-v72-cab'),750)}
    requestAnimationFrame(()=>requestAnimationFrame(()=>raiz.removeAttribute('data-v72-'+tipo)));
  }
  const esEscena=n=>n.nodeType===1&&typeof n.className==='string'&&ESCENA.test(n.className);
@@ -77,6 +80,10 @@
        if(m.attributeName==='class'&&s.classList.contains('on')&&!antes.split(' ').includes('on')){
          if(CON_ESCENA.has(s.id))cubrir('sec',1500);
          else if(s.id==='s-partido'&&s.dataset.fase==='vivo')cubrir('sec',1500);
+         // El primer encuentro también tiene escena propia: que no asome la ficha anterior.
+         else if(s.id==='s-club'&&s.querySelector('.v14-escena.practica')&&!document.querySelector('.e25-encuentro'))cubrir('sec',4000);
+         // Otra pantalla, sin escena propia: la cortina no puede quedar de la anterior.
+         else if(raiz.hasAttribute('data-v72-sec')){clearTimeout(espera.sec);raiz.removeAttribute('data-v72-sec');clearTimeout(cab);raiz.removeAttribute('data-v72-cab')}
        }
        if(m.attributeName==='data-fase'&&s.id==='s-partido'&&s.classList.contains('on')&&s.dataset.fase==='vivo'&&antes!=='vivo')cubrir('sec',1500);
        continue;

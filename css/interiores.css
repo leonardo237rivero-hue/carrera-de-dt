@@ -151,7 +151,7 @@ body.con-club .pill.on{background:var(--equipo-acento)!important;color:#fff9ec!i
 
 .charla-club>span:last-child{margin-left:auto;text-align:right;font:500 12px/1.4 'Barlow',sans-serif;max-width:45%}
 
-.escena-vestuario{height:380px;position:relative;isolation:isolate;background:#afaa92 url('../assets/interiores/vestuario.png') center 50%/cover;overflow:hidden;border-bottom:5px solid var(--equipo-acento)}
+.escena-vestuario{height:380px;position:relative;isolation:isolate;background:#afaa92 url('../assets/interiores/vestuario.webp') center 50%/cover;overflow:hidden;border-bottom:5px solid var(--equipo-acento)}
 
 .escena-vestuario:after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 65%,#162e2450);pointer-events:none;z-index:-1}
 
@@ -231,8 +231,8 @@ body.con-club .pill.on{background:var(--equipo-acento)!important;color:#fff9ec!i
 
 .vivo-editorial{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(260px,1fr);border-bottom:1px solid #acb79f}
 
-.banco-escena{position:relative;min-height:570px;background:#7b7c61 url('../assets/interiores/banco.png') center/cover;overflow:hidden}
-.dt-de-espaldas{position:absolute;left:0;bottom:25px;width:52%;height:90%;background:url('../assets/interiores/dt-banco.png') center bottom/contain no-repeat;filter:drop-shadow(4px 5px 3px #171d2438)}
+.banco-escena{position:relative;min-height:570px;background:#7b7c61 url('../assets/interiores/banco.webp') center/cover;overflow:hidden}
+.dt-de-espaldas{position:absolute;left:0;bottom:25px;width:52%;height:90%;background:url('../assets/interiores/dt-banco.webp') center bottom/contain no-repeat;filter:drop-shadow(4px 5px 3px #171d2438)}
 .dt-de-espaldas>span{position:absolute;left:58%;top:26%;width:7%;height:7%}.dt-de-espaldas .escudo,.dt-de-espaldas img,.dt-de-espaldas svg{width:100%!important;height:100%!important;object-fit:contain}
 .banco-lectura .pizarra-partido{max-height:490px}
 

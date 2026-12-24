@@ -1,6 +1,5 @@
 // v31 — Arte y animaciones (playtest 1/12: "que el juego se vea bien y atrape de primeras").
-// Las imágenes viven en assets/v30 y assets/v31. Cada una se prueba al cargar; la que todavía no existe
-// simplemente no se usa, así el juego nunca muestra un hueco mientras ChatGPT sigue generando tandas.
+// Las imágenes viven en assets/v30 y assets/v31. Para sumar una, agregar el archivo y su nombre en la lista.
 (function(){
 const A={ok:{}};window.ARTE_V31=A;
 const V30=['temporada-grande','clasico','ofertas','entrenamiento','entrevista-grande','grito-gol'];
@@ -10,8 +9,8 @@ const V31=['menu-pizarra','creacion-dt','llamada-oferta','sueno-club','firma-con
  'historia-penarol','historia-nacional','historia-boca-juniors','historia-river-plate','historia-flamengo','historia-corinthians','historia-barcelona','historia-real-madrid','historia-liverpool-fc','historia-manchester-united','historia-milan','historia-juventus','historia-bayern-munchen','historia-borussia-dortmund','historia-paris-saint-germain','historia-marsella','historia-inter-miami','historia-la-galaxy','historia-al-hilal','historia-al-nassr',
  'estadio-chico','estadio-medio','oficina-chica','oficina-media','cantera-chica','ciudad-deportiva-media'];
 const ruta=n=>(V30.includes(n)?'assets/v30/':'assets/v31/')+n+'.jpg';
-let reintento=null;
-if(typeof Image!=='undefined')V30.concat(V31).forEach(n=>{const im=new Image();im.onload=()=>{A.ok[n]=ruta(n);clearTimeout(reintento);reintento=setTimeout(()=>{try{decorar();}catch(e){}},120);};im.src=ruta(n);});
+// Todas existen (lo comprueba verificar-cache). Antes se bajaban las 57 al abrir, 13 MB; ahora cada una se pide al mostrarse.
+V30.concat(V31).forEach(n=>{A.ok[n]=ruta(n);});
 const arte=(...ns)=>{for(const n of ns)if(n&&A.ok[n])return A.ok[n];return null;};
 window.arteV31=arte;
 const slug=c=>c?(typeof slugClub==='function'?slugClub(c.n):String(c.n).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-')):'';
@@ -110,7 +109,7 @@ function decorar(){
  // comunicado oficial con la historia del club
  document.querySelectorAll('.v30-comunicado:not([data-v31])').forEach(c=>{const u=S.club&&arte('historia-'+slug(S.club),nivelDe(S.club)>=4?'temporada-grande':'estadio-medio');if(u){c.dataset.v31='1';c.insertAdjacentHTML('afterbegin',`<div class="v31-comunicado-foto" style="--img:url(${u})"></div>`);}});
 }
-window.decorarV31=decorar;
+window.decorarV31=decorar;setTimeout(()=>{try{decorar();}catch(e){}},0);
 
 /* ---------- las ofertas se anuncian de a una, el sueño primero ---------- */
 function presentarOfertas(root){
