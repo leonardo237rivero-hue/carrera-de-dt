@@ -7,7 +7,7 @@
  const RUTA='assets/escenario/kling/portada/';
  const FUNDIDO=.3,MENU=3.3; // s: cruce intro→loop y momento en que ya prendieron todas las torres
  const sec=document.getElementById('s-portada'),reducido=matchMedia('(prefers-reduced-motion:reduce)');
- const chico=Math.min(screen.width,screen.height)*(devicePixelRatio||1)<=1100&&Math.max(innerWidth,innerHeight)<=1000||navigator.connection?.saveData;
+ const chico=navigator.connection?.saveData||/2g|3g/.test(navigator.connection?.effectiveType||'');
  const suf=chico?'-chico':'';
  let capa,intro,loop,viento,vistaIntro=false,enLoop=false,salida=0,root=null;
 

@@ -7,7 +7,7 @@
 (function(){
  if(typeof pintarIdentidad!=='function'||typeof pasoDT32!=='function')return;
  const RUTA='assets/escenario/kling/edades/',PASO=1,CRUCE=500;
- const chico=Math.min(screen.width,screen.height)*(devicePixelRatio||1)<=1100&&Math.max(innerWidth,innerHeight)<=1000||navigator.connection?.saveData;
+ const chico=navigator.connection?.saveData||/2g|3g/.test(navigator.connection?.effectiveType||'');
  const sec=document.getElementById('s-identidad'),reducido=matchMedia('(prefers-reduced-motion:reduce)');
  const calma={};let capa,marco,fondo,luces,atras,delante,actual='',festejo=null,ruido;
 
@@ -94,7 +94,8 @@
    // Acercamiento que nunca frena de golpe ni vuelve a empezar; después queda una deriva muy lenta.
    const z=.155*(1-Math.exp(-t/7.5)),vaiven=1-Math.exp(-t/5);
    const dx=(Math.sin(t*.21)*.42+Math.sin(t*.093+1)*.3)*vaiven,resp=Math.sin(t*1.45)*.11;
-   const hombre=`translate(${(dx+px*.55).toFixed(3)}%,${(resp*vaiven+py*.3).toFixed(3)}%) scale(${(1.012+z).toFixed(5)})`;
+   // La cara se arma al 120 % (CSS) y se achica: así el acercamiento nunca estira píxeles.
+   const hombre=`translate(${((dx+px*.55)/1.2).toFixed(3)}%,${((resp*vaiven+py*.3)/1.2).toFixed(3)}%) scale(${((1.012+z)/1.2).toFixed(5)})`;
    for(const k in calma)calma[k].style.transform=hombre;
    const gol=marco.querySelector('.e75-gol');if(gol)gol.style.transform=hombre;
    const atr=`translate(${(-dx*.55-px*.5).toFixed(3)}%,${(-py*.25).toFixed(3)}%) scale(${(1.03+z*.3).toFixed(5)})`;

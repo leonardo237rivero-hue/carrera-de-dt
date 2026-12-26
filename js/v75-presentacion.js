@@ -9,7 +9,7 @@
 (function(){
  if(typeof presentacionPlantel!=='function')return;
  const RUTA='assets/escenario/kling/presentacion/plantel',CUADRO=1/30,SILENCIO=1100,reducido=matchMedia('(prefers-reduced-motion:reduce)');
- const chico=()=>Math.min(screen.width,screen.height)*(devicePixelRatio||1)<=1100&&Math.max(innerWidth,innerHeight)<=1000||navigator.connection?.saveData;
+ const chico=()=>navigator.connection?.saveData||/2g|3g/.test(navigator.connection?.effectiveType||'');
  // frena: último cuadro antes de que mueva la mano. origen y paso: cuadro del clip original, para seguir al DT en vertical.
  // Entre que frena y que aparece el texto pasan SILENCIO ms: el plantel te mira.
  function edad(){

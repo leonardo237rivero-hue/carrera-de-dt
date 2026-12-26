@@ -7,14 +7,14 @@
 (function(){
  if(typeof celebrarGol!=='function')return;
  const RUTA='assets/escenario/kling/edades/',GENTE='assets/escenario/kling/hinchada/',HINCHADA={'Peñarol':'penarol'},MAXIMO=2,reducido=matchMedia('(prefers-reduced-motion:reduce)');
- const chico=()=>Math.min(screen.width,screen.height)*(devicePixelRatio||1)<=1100&&Math.max(innerWidth,innerHeight)<=1000||navigator.connection?.saveData;
+ const chico=()=>navigator.connection?.saveData||/2g|3g/.test(navigator.connection?.effectiveType||'');
  const tramo=()=>{const e=edadDT();return e<33?'joven':e<43?'medio':e<56?'maduro':'veterano';};
- // El mismo hombre en el banco: láminas 'tecnico' y 'grito' de escenario-25d, con canas desde los 43.
+ // El mismo hombre en el banco: láminas 'tecnico' y 'grito' de escenario-25d, con su cara según la edad.
  window.laminaDT75=(k,tam)=>{
    if(k==='cataldi')return 'assets/escenario/kling/estadio/penarol.webp';
    if(k!=='tecnico'&&k!=='grito')return '';
    const t=S?.club?tramo():'medio';
-   return 'assets/escenario/kling/banco/'+tam+'/'+k+(t==='maduro'||t==='veterano'?'-'+t:'')+'.webp';
+   return 'assets/escenario/kling/banco/'+tam+'/'+k+(t==='medio'?'':'-'+t)+'.webp';
  };
  let listos={},abierta=null;
 

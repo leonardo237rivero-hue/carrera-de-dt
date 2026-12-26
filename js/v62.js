@@ -81,6 +81,7 @@ function frasesPara(ctx){
   [t3('Partido de paciencia: ordenados atrás, sin regalar nada, y cuando haya espacio, a lastimar.','Jogo de paciência: organizados atrás e, com espaço, machucar.','A patient game: organised at the back, give nothing away, and hurt them when space opens.'),t3('Orden','Ordem','Order')],
   [t3('Hoy se gana con carácter: primera pelota, segunda pelota y no dejamos de correr.','Hoje se ganha com caráter: primeira e segunda bola.','Today we win with character: first ball, second ball, and we never stop running.'),t3('Carácter','Caráter','Character')]];
 }
+window.frasesPara62=frasesPara;
 window.fraseExpress62=function(ctx,i){
  const f=frasesPara(ctx)[i];const ta=document.getElementById('discurso-libre');if(!f||!ta)return;
  const d=ta.closest('details');if(d)d.open=true;

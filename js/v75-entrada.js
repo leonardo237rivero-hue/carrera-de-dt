@@ -5,7 +5,7 @@
 (function(){
  const RUTA='assets/escenario/kling/estadio/',ESTADIO={'Peñarol':'penarol'};
  const reducido=matchMedia('(prefers-reduced-motion:reduce)');
- const chico=()=>Math.min(screen.width,screen.height)*(devicePixelRatio||1)<=1100&&Math.max(innerWidth,innerHeight)<=1000||navigator.connection?.saveData;
+ const chico=()=>navigator.connection?.saveData||/2g|3g/.test(navigator.connection?.effectiveType||'');
  let v=null,ruido=null;
  const clave=()=>{const i=tmp?.vivo?.info;if(!i||i.neutral||S.esSeleccion)return '';return ESTADIO[i.soyA?S.club?.n:i.rival?.club?.n]||'';};
  function preparar(){
