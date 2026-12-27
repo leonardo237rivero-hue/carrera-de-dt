@@ -3521,7 +3521,7 @@ function salaIdentidad25(root,signal){
      if(!rotulo)return;
      if(!c){
        rotulo.hidden=true;delete rotulo.dataset.club;audio.tribuna(false);
-       escena.ver({tipo:'cancha',paso,ruta:arte25('inicio-tunel',tamano25())});return;
+       escena.ver({tipo:'cancha',paso,ruta:'assets/escenario/kling/inicio/tunel.webp'});return;
      }
      const {ruta,nombre}=sede(c);
      if(rotulo.dataset.club!==c.n){
