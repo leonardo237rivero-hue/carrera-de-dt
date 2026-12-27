@@ -1,11 +1,11 @@
 // v75: "¿Con qué edad arrancás?" con el DT vivo.
 //   Elegir   → aparece el DT de esa edad esperando en la banda, con la tribuna fuera de foco detrás.
 //   Cambiar  → mismo hombre, mismo lugar: se lo ve envejecer.
-//   Siguiente→ estalla la tribuna, aparece el apellido y recién ahí pasa al paso 3.
+//   Paso 6    → recién al terminar la ficha y tocar "Buscar trabajo" estalla la tribuna y aparece el apellido.
 // No toca v32.js ni escenario-25d.js. Para quitarlo: sacar este script y su CSS.
 (function(){
  if(typeof pintarIdentidad!=='function'||typeof pasoDT32!=='function')return;
- const RUTA='assets/escenario/kling/edades/',PASO=1,CRUCE=600;
+ const RUTA='assets/escenario/kling/edades/',PASO=1,ULTIMO=5,CRUCE=600;
  const chico=navigator.connection?.saveData||/2g|3g/.test(navigator.connection?.effectiveType||'');
  const sec=document.getElementById('s-identidad'),reducido=matchMedia('(prefers-reduced-motion:reduce)');
  const calma={};let capa,marco,sombra,actual='',festejo=null,ruido,relevo=0;
@@ -45,7 +45,7 @@
 
  function sincronizar(){
    if(festejo)return;
-   if(!enPaso()){guardar();return;}
+   if(!enPaso()){guardar();botones();setTimeout(botones,60);return;}
    if(!capa)crear();
    if(capa.parentNode!==sec){sec.prepend(capa);void capa.offsetWidth;}
    mostrar(elegida());botones();setTimeout(botones,60);
@@ -73,7 +73,7 @@
 
  // Chispas del botón: invitan a confirmar sin apurar.
  function botones(){
-   const b=paso()===PASO&&sec.querySelector('.v32-acc .btn:not(.sec)');
+   const b=paso()===ULTIMO&&sec.querySelector('.v32-acc .btn:not(.sec)');
    if(!b||b.disabled||b.querySelector('.e75-chispas'))return;
    b.classList.add('e75-listo');
    const c=document.createElement('span');c.className='e75-chispas';c.setAttribute('aria-hidden','true');
@@ -91,14 +91,17 @@
    ruido=ruido||new Audio(RUTA+'gol.mp3');ruido.currentTime=0;
    ruido.volume=Math.min(1,m.ambiente/100);ruido.play().catch(()=>{});
  }
- const previo=window.pasoDT32;
- window.pasoDT32=pasoDT32=function(n){
+ // El festejo es el cierre de los seis pasos: ya se sabe quién es, de dónde viene y con qué sueña.
+ const previo=window.buscarVacantes;
+ if(typeof previo==='function')window.buscarVacantes=buscarVacantes=function(){
    if(festejo)return;
-   if(n!==PASO+1||paso()!==PASO||!actual||!capa||reducido.matches)return previo.apply(this,arguments);
-   celebrar(()=>previo.call(window,n));
+   if(paso()!==ULTIMO||!sec.classList.contains('on')||reducido.matches)return previo.apply(this,arguments);
+   if(!capa)crear();
+   if(capa.parentNode!==sec){sec.prepend(capa);void capa.offsetWidth;}
+   celebrar(dtPerfil().rango,()=>previo.call(window));
  };
- function celebrar(seguir){
-   const v=nuevo(RUTA+actual+'-gol'+(chico?'-chico':'')+'.mp4','e75-gol'),r=RANGOS_DT.find(x=>x.id===actual);
+ function celebrar(id,seguir){
+   const v=nuevo(RUTA+id+'-gol'+(chico?'-chico':'')+'.mp4','e75-gol'),r=RANGOS_DT.find(x=>x.id===id);
    const nombre=document.createElement('p');nombre.className='e75-nombre';
    const b=document.createElement('b'),s=document.createElement('span');
    b.textContent=(S.nombre||'').trim()||t3('El DT','O treinador','The coach');
@@ -108,7 +111,6 @@
    const fin=()=>{
      if(hecho)return;hecho=true;clearTimeout(plazo);
      removeEventListener('keydown',tecla,true);capa.removeEventListener('pointerdown',fin);
-     // El paso 3 se arma debajo; la cámara vuelve a la derecha y el DT queda en calma.
      sec.classList.remove('e75-festeja');seguir();
      if(!sec.classList.contains('on')){festejo=null;v.remove();nombre.remove();capa.classList.remove('festeja');guardar();return;}
      sec.prepend(capa);void capa.offsetWidth;
@@ -120,7 +122,7 @@
    festejo=performance.now();marco.append(v);capa.append(nombre);
    const arrancar=()=>{
      if(hecho||v.classList.contains('on'))return;
-     v.classList.add('on');capa.classList.add('festeja');sec.classList.add('e75-festeja');sonar();setTimeout(()=>parar(actual),500);
+     v.classList.add('on');capa.classList.add('viva','festeja');sec.classList.add('e75-festeja');sonar();
      setTimeout(()=>capa.addEventListener('pointerdown',fin),250);
    };
    v.addEventListener('playing',arrancar,{once:true});v.addEventListener('ended',()=>setTimeout(fin,350));v.addEventListener('error',fin);
