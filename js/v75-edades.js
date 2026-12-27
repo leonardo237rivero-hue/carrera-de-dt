@@ -21,7 +21,7 @@
    sombra=document.createElement('i');sombra.className='e75-sombra';capa.append(marco,sombra);
    for(const r of RANGOS_DT){
      const c=document.createElement('div'),im=new Image();c.className='e75-cara';
-     im.alt='';im.decoding='async';im.src=RUTA+'espera-'+r.id+'.webp';c.append(im);calma[r.id]=c;marco.append(c);
+     im.alt='';im.decoding='async';im.src=RUTA+'lluvia-'+r.id+'.webp';c.append(im);calma[r.id]=c;marco.append(c);
    }
  }
  // El video empieza y termina en la misma imagen que la foto: arranca encima sin que se note y se repite sin corte.
@@ -30,7 +30,7 @@
    const c=calma[id];let v=c.querySelector('video');
    if(reducido.matches)return;
    if(!v){
-     v=nuevo(RUTA+'espera-'+id+(chico?'-chico':'')+'.mp4','e75-espera');v.loop=true;
+     v=nuevo(RUTA+'lluvia-'+id+(chico?'-chico':'')+'.mp4','e75-espera');v.loop=true;
      v.addEventListener('playing',()=>v.classList.add('on'));v.addEventListener('error',()=>v.remove());
      c.append(v);
    }
