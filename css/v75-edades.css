@@ -1,19 +1,24 @@
 /* v75: el DT vivo en "¿Con qué edad arrancás?". El hombre queda a la derecha; al confirmar pasa a pantalla completa. */
-.e75-capa{position:fixed;inset:0;z-index:-2;overflow:hidden;pointer-events:none;background:#050812;opacity:0;transition:opacity .6s ease}
+.e75-capa{position:fixed;inset:0;z-index:-2;overflow:hidden;pointer-events:none;background:#070302;opacity:0;transition:opacity .6s ease}
 .e75-capa.viva{opacity:1}
-.e75-marco{--ancho:max(100vw,177.8dvh);position:absolute;top:0;left:0;width:var(--ancho);aspect-ratio:16/9;
- transform:translateX(calc(73vw - .556*var(--ancho)));transition:transform .75s cubic-bezier(.2,.8,.2,1);
- -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 34%);mask-image:linear-gradient(90deg,transparent 0,#000 34%)}
-.e75-marco>*{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;display:block;transform-origin:55.6% 3%;will-change:transform}
-.e75-luces{mix-blend-mode:screen;background:radial-gradient(38% 30% at 22% -3%,#9cc4ffb8,transparent),radial-gradient(38% 30% at 52% -4%,#9cc4ff9c,transparent),radial-gradient(34% 28% at 84% -3%,#9cc4ffb8,transparent)}
-.e75-marco>.e75-cara,.e75-marco>.e75-gol{inset:auto;left:-11.12%;top:-.6%;width:120%;height:120%;transform:scale(.8434)}
-.e75-cara,.e75-gol{opacity:0;transition:opacity .5s ease}
+/* 16:9 que siempre tapa la pantalla; --dt es dónde está parado el hombre dentro del cuadro. */
+.e75-marco{--ancho:max(100vw,177.8dvh);--dt:.715;position:absolute;top:0;left:0;width:var(--ancho);aspect-ratio:16/9;
+ transform:translateX(clamp(100vw - var(--ancho),73vw - var(--dt)*var(--ancho),0px))}
+.e75-marco>*,.e75-cara>*{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;display:block}
+/* Bordes que se van a negro de a poco. Del lado del texto, más. */
+.e75-sombra{position:absolute;inset:0;transition:opacity .4s;background:
+ linear-gradient(90deg,#050202e0 0,#0502028f 14%,#0502023d 32%,#05020214 44%,transparent 56%),
+ linear-gradient(270deg,#050202d1 0,#05020261 7%,transparent 18%),
+ linear-gradient(0deg,#050202d1 0,#05020266 11%,transparent 28%),
+ linear-gradient(180deg,#050202b3 0,#0502023d 8%,transparent 18%)}
+.e75-cara,.e75-gol{opacity:0;transition:opacity .6s ease}
 .e75-cara.on{opacity:1;z-index:1}
 .e75-cara.sale{opacity:1;transition:none}
-.e75-gol{z-index:2}.e75-gol.on{opacity:1;transition-duration:.12s}
-.e75-delante{z-index:3}
+.e75-espera{opacity:0}.e75-espera.on{opacity:1}
+.e75-gol{z-index:2}.e75-gol.on{opacity:1;transition-duration:.3s}
 .e75-capa.festeja{z-index:5;pointer-events:auto;cursor:pointer}
-.e75-capa.festeja .e75-marco{transform:translateX(calc(50vw - .5*var(--ancho)));-webkit-mask-image:none;mask-image:none}
+.e75-capa.festeja .e75-marco{transform:translateX(calc(50vw - .5*var(--ancho)))}
+.e75-capa.festeja .e75-sombra{opacity:0}
 .e75-capa.festeja::after{content:'';position:absolute;inset:0;z-index:3;background:linear-gradient(0deg,#03050cd9,transparent 38%)}
 .e75-nombre.e75-nombre{position:absolute;width:auto;max-width:none;z-index:4;left:20px;right:20px;bottom:max(7dvh,env(safe-area-inset-bottom));margin:0;text-align:center;color:#f6f0e5;
  font-family:Barlow,system-ui,sans-serif;opacity:0;text-shadow:0 2px 20px #02040a}
@@ -36,11 +41,19 @@ body #app #s-identidad .v32-acc .btn.e75-listo{position:relative;overflow:visibl
 
 /* Celular vertical: el DT arriba, las opciones abajo. */
 @media(max-aspect-ratio:9/10){
- .e75-marco{--ancho:max(150vw,94dvh);transform:translateX(calc(50vw - .556*var(--ancho)));
-  -webkit-mask-image:linear-gradient(#000 62%,transparent);mask-image:linear-gradient(#000 62%,transparent)}
+ .e75-marco{--ancho:max(205vw,96dvh);transform:translateX(calc(50vw - var(--dt)*var(--ancho)))}
+ .e75-sombra{--alto:max(115.3vw,54dvh);background:
+  linear-gradient(180deg,transparent calc(var(--alto)*.52),#070302 calc(var(--alto)*.985)),
+  linear-gradient(180deg,#050202a8 0,transparent 14%),
+  linear-gradient(90deg,#05020299 0,transparent 24%,transparent 76%,#05020299 100%)}
  .e75-capa.festeja .e75-marco{--ancho:max(178vw,100dvh);transform:translateX(calc(50vw - .556*var(--ancho)));
   -webkit-mask-image:linear-gradient(#000 72%,transparent);mask-image:linear-gradient(#000 72%,transparent)}
  .e75-nombre.e75-nombre{bottom:24dvh}
  .e75-nombre b{font-size:clamp(34px,12vw,84px)}
 }
-@media(prefers-reduced-motion:reduce){.e75-capa,.e75-marco,.e75-marco>*{transition:none}.e75-luces{opacity:.4}}
+/* Tableta parada: las opciones van a la izquierda, así que el DT se corre a la derecha. */
+@media(min-width:600px) and (max-aspect-ratio:9/10){
+ .e75-capa:not(.festeja) .e75-marco{--ancho:max(170vw,96dvh);transform:translateX(calc(72vw - var(--dt)*var(--ancho)))}
+ .e75-sombra{--alto:max(95.6vw,54dvh)}
+}
+@media(prefers-reduced-motion:reduce){.e75-capa,.e75-marco>*{transition:none}}
