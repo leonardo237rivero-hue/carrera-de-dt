@@ -141,11 +141,14 @@
   if(promI)s.riesgos.push('promesa_imposible');
   if(cass)s.riesgos.push('frase_hecha');
   if(ironia)s.riesgos.push('ironia');
+  // frase genérica: corta, sin tarea, sin nombre, sin calidez concreta («Vamos a jugar al fútbol»)
+  const generica=palabras<=7&&s.energia<2&&tac===0&&!s.nombrados.length&&!hay(t,RE.calidez)&&!autoc&&!culpa&&!insulto&&!promI&&!prom&&!amen&&!pregunta&&!miedoNo;
+  if(generica)s.riesgos.push('generica');
   // palabras sueltas: muchas palabras «de charla» y ningún verbo conjugado
   const sueltas=palabras<=8&&!/\b\w+(an|en|amos|emos|imos|as|es|o|a|ar|er|ir)\b/.test(t.replace(/\b(camiseta|orgullo|juntos|hinchada|garra|grupo|equipo|historia|escudo|familia|corazon|todo|nada|vamos)\b/g,''));
   if(sueltas&&(ident||grupo)&&!imper)s.riesgos.push('palabras_sueltas');
   // credibilidad
-  s.credibilidad=cl((promI?-2:0)+(cass?-1:0)+(s.riesgos.includes('palabras_sueltas')?-1:0)+(autoc?1:0)+(s.concrecion===2?1:0),-2,2);
+  s.credibilidad=cl((promI?-2:0)+(cass?-1:0)+(s.riesgos.includes('generica')?-1:0)+(s.riesgos.includes('palabras_sueltas')?-1:0)+(autoc?1:0)+(s.concrecion===2?1:0),-2,2);
   // encaje con el momento
   const min=ctx.minuto||0,fase=ctx.fase||'';
   let e=0;
@@ -173,14 +176,14 @@
  /* ---------- capa 3: oyentes ---------- */
  // pesos por valor: cómo le cae cada rasgo de la frase a cada carácter (de −2 a +2)
  const VALORES={
-  lider:{nosotros:1.5,ustedes:-1,autocritica:2,culpar:-1.5,calidez:1,energia:1,concrecion:0.5,identidad:1.5,credibilidad:1},
-  nervioso:{calmar:2,culpar:-2,energia:-0.6,exigencia:-1,concrecion:1.5,calidez:1.2,amenazar:-2,credibilidad:0.5},
-  agrandado:{elogio:1.5,nombrado:1,culpar:-2,energia:0.8,concrecion:0.5,exigencia:-0.5,amenazar:-1.5},
-  frio:{concrecion:2,energia:-0.3,calidez:0.2,culpar:-0.5,palabras_sueltas:-2,frase_hecha:-1.5,credibilidad:1.2},
-  calenton:{energia:1.5,culpar:-1,calmar:0.5,exigencia:0.5,ironia:-2,insulto:-2},
-  tranquilo:{concrecion:1,calidez:1,credibilidad:1.5,energia:0.3,culpar:-1,promesa_imposible:-2},
-  presidente:{credibilidad:2,promesa_imposible:-2,frase_hecha:-0.5,identidad:1,culpar:-0.5,concrecion:1,calidez:0.3},
-  periodista:{frase_hecha:-2,energia:0.8,culpar:1,ironia:1.5,promesa_imposible:1,autocritica:1,concrecion:0.5},
+  lider:{generica:-0.6,nosotros:1.5,ustedes:-1,autocritica:2,culpar:-1.5,calidez:1,energia:1,concrecion:0.5,identidad:1.5,credibilidad:1},
+  nervioso:{generica:-0.4,calmar:2,culpar:-2,energia:-0.6,exigencia:-1,concrecion:1.5,calidez:1.2,amenazar:-2,credibilidad:0.5},
+  agrandado:{generica:-0.3,elogio:1.5,nombrado:1,culpar:-2,energia:0.8,concrecion:0.5,exigencia:-0.5,amenazar:-1.5},
+  frio:{generica:-1.5,concrecion:2,energia:-0.3,calidez:0.2,culpar:-0.5,palabras_sueltas:-2,frase_hecha:-1.5,credibilidad:1.2},
+  calenton:{generica:-0.2,energia:1.5,culpar:-1,calmar:0.5,exigencia:0.5,ironia:-2,insulto:-2},
+  tranquilo:{generica:-1,concrecion:1,calidez:1,credibilidad:1.5,energia:0.3,culpar:-1,promesa_imposible:-2},
+  presidente:{generica:-1,credibilidad:2,promesa_imposible:-2,frase_hecha:-0.5,identidad:1,culpar:-0.5,concrecion:1,calidez:0.3},
+  periodista:{generica:-1.5,frase_hecha:-2,energia:0.8,culpar:1,ironia:1.5,promesa_imposible:1,autocritica:1,concrecion:0.5},
   hinchada:{identidad:2,energia:1.5,culpar:-0.5,calidez:1,frase_hecha:-1}
  };
  function rasgos(s,oyente){
@@ -355,6 +358,29 @@
    });
    r.valor=r.reacciones.reduce((n,x)=>n+x.valor,0)/Math.max(1,r.reacciones.length);
    r.nota=Math.round(Math.max(0,Math.min(10,5.5+r.valor*9))*10)/10;r.efecto=Math.round(r.valor*60)/1000;
+   // Tres ejes distintos (Astra, 27/12): convencer ≠ motivar ≠ transmitir una idea.
+   const prom=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+   const cap=typeof capitanDe==='function'?capitanDe():null;
+   const esRef=x=>x.j===cap||(x.j.ed||0)>=30||car(x.j)==='lider',esJoven=x=>(x.j.ed||99)<=23;
+   const refs=r.reacciones.filter(esRef),jov=r.reacciones.filter(esJoven);
+   r.ejes={
+    convencer:Math.round(prom(refs.length?refs.map(x=>x.valorSentido):r.reacciones.map(x=>x.valorSentido))*100)/100,
+    motivar:ls.some(s=>s.acto==='culpar'||s.riesgos.includes('insulto'))?-0.5:Math.round(Math.max(...ls.map(s=>s.energia),0)/2*100)/100,
+    idea:Math.round(Math.max(...ls.map(s=>s.acto==='orden_tactica'?s.concrecion:0),0)/2*100)/100
+   };
+   const vc=cap&&r.reacciones.find(x=>x.j===cap),T=(es,pt,en)=>typeof t3==='function'?t3(es,pt,en):es;
+   const todos=prom(r.reacciones.map(x=>x.valor)),pRef=prom(refs.map(x=>x.valor)),pJov=prom(jov.map(x=>x.valor));
+   const prometio=ls.some(s=>s.riesgos.includes('promesa_imposible'));
+   r.veredicto=prometio&&!(vc&&vc.valor<=-0.85)?T('Prometiste de más: no te creen.','Você prometeu demais: não acreditam.','You promised too much: they do not believe you.')
+    :vc&&vc.valor<=-0.3?T('Perdiste al capitán.','Você perdeu o capitão.','You lost the captain.')
+    :todos>=0.25&&r.ejes.idea>=0.5?T('El vestuario está con vos, y sabe qué hacer.','O vestiário está com você, e sabe o que fazer.','The room is with you, and knows what to do.')
+    :todos>=0.25&&r.ejes.idea<0.5?T('El vestuario está con vos. Falta decirles cómo.','O vestiário está com você. Falta dizer como.','The room is with you. Now tell them how.')
+    :jov.length&&refs.length&&pJov>=0.15&&pRef<0?T('Convenciste a los jóvenes. Los referentes todavía dudan.','Você convenceu os jovens. Os líderes ainda duvidam.','You won over the young ones. The leaders still doubt.')
+    :refs.length&&pRef>=0.15&&pJov<0?T('Los referentes te siguen. A los jóvenes no les llegó.','Os líderes seguem você. Aos jovens não chegou.','The leaders follow you. It did not reach the young ones.')
+    :r.ejes.motivar>=0.75&&r.ejes.idea<0.5&&todos>-0.1?T('Los encendiste, pero nadie sabe qué hacer sin la pelota.','Você os acendeu, mas ninguém sabe o que fazer sem a bola.','You fired them up, but nobody knows what to do without the ball.')
+    :ls.every(s=>s.riesgos.includes('generica')||s.acto==='otro')?T('Te escucharon, pero no les dijiste nada.','Escutaram, mas você não disse nada.','They listened, but you said nothing.')
+    :todos<=-0.25?T('Se te fue el vestuario.','O vestiário escapou de você.','You lost the room.')
+    :T('El vestuario quedó dividido.','O vestiário ficou dividido.','The room is split.');
   }catch(_){}
   return r;
  };
