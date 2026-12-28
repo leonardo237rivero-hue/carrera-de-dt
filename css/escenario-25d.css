@@ -3495,3 +3495,9 @@ html.dt25-activo body #s-club.m25-parada>.acciones button[onclick="abrirMercadoM
 
 .sentido25:not([hidden]){display:block;width:100%;height:clamp(132px,24vh,270px);object-fit:cover;object-position:center 30%;margin:0 0 12px}
 @media(prefers-reduced-motion:no-preference){.sentido25{transition:scale .75s ease,transform-origin .7s}.sentido25:not([data-foco="-1"]){scale:1.045}}
+
+
+body :is(.pe-estampa,.escena-vestuario) canvas.sentido25-cerca{position:absolute!important;inset:0!important;z-index:2;width:100%!important;height:100%!important;margin:0;pointer-events:none;object-position:50% 27%}
+body canvas.sentido25[hidden]{display:none!important}
+@media(prefers-reduced-motion:no-preference){.sentido25-cerca:not([hidden]){animation:entradaSentido25 .42s ease-out both}@keyframes entradaSentido25{from{opacity:0}to{opacity:1}}}
+
