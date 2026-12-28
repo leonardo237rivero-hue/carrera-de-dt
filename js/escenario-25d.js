@@ -8426,19 +8426,52 @@ function escucharEscena25(campo,escena,ver){
  return ()=>{ctl.abort();limpiar();if(ses.activa)ses.dejar();if(campo.__sentido===ses)delete campo.__sentido;ver.salir?.()}
 }
 
+const estadosActuacion25=['espera','atento','acuerdo','encendido','duda','incomodo','cerrado','desafiante'];
+function retratoActuacion25(actor){
+ const el=document.createElement('div');
+ el.className='act25-actor';el.dataset.actor=actor;
+ el.style.backgroundImage='url("'+arte25('actuar-'+actor,'grande')+'")';
+ function cuadro(estado){
+   const i=Math.max(0,estadosActuacion25.indexOf(estado));
+   el.dataset.estado=estadosActuacion25[i];
+   el.style.backgroundPosition=(i%4*100/3)+'% '+(i>=4?100:0)+'%';
+ }
+ let ciclo=0;
+ function espera(){ciclo++;cuadro('espera')}
+ function actuar(estado,fuerte,despues){
+   espera();const k=ciclo;
+   despues(()=>{if(ciclo===k)cuadro(estado)},110);
+   despues(()=>{if(ciclo===k)espera()},fuerte?1620:1080)
+ }
+ espera();return {el,cuadro,actuar,espera}
+}
+function reparto25(oyentes){
+ const libres=new Set([0,1,2,3,4]),mapa=new Map();
+ const lista=oyentes.filter(o=>o.rol!=='hinchada').slice(0,5);
+ for(const o of lista){
+   const i=o.rol==='capitan'?0:({lider:1,nervioso:2,agrandado:3,calenton:4,frio:4})[o.perfil];
+   if(libres.delete(i))mapa.set(o.id,i)
+ }
+ for(const o of lista)if(!mapa.has(o.id)){
+   const i=libres.values().next().value;libres.delete(i);mapa.set(o.id,i)
+ }
+ return mapa
+}
 function vestuarioSentido25(campo,escena){
  const exterior=escena==='presentacion',descanso=escena==='entretiempo';
  const raiz=campo.closest('.gd-charla,.e25-encuentro'),c=lienzoCampo25(832,466),g=c.getContext('2d');
  const plano=!descanso&&raiz.querySelector(exterior?'.pe-estampa':'.escena-vestuario');
  const audio=new AbortController(),tribuna=tribunaBanco25(audio.signal);
+ const reparto=reparto25(MotorSentido.oyentesEscena(escena));
+ const caras=Array.from(reparto.values(),i=>retratoActuacion25(i));
+ const tira=document.createElement('div');tira.className='act25-tira';tira.hidden=true;
+ tira.setAttribute('aria-hidden','true');tira.append(...caras.map(a=>a.el));
  let volver;
  function primerPlano(){
-   c.hidden=false;
-   if(plano){
-     clearTimeout(volver);volver=setTimeout(()=>{c.hidden=true},3400)
-   }
+   tira.hidden=false;c.hidden=true;clearTimeout(volver);volver=setTimeout(()=>{tira.hidden=true;c.hidden=!!plano},3250);
  }
  c.className='sentido25';c.hidden=false;c.setAttribute('aria-hidden','true');if(plano){c.classList.add('sentido25-cerca');c.hidden=true;plano.append(c)}else campo.before(c);
+ c.after(tira);if(plano)tira.classList.add('act25-escena');
  // Cinco zonas de actuación y dos grupos del segundo plano, en coordenadas del atlas.
  const zonas=(exterior?[
  'M94 466L126 252 162 158 252 135 323 244 303 466Z',
@@ -8474,9 +8507,9 @@ function vestuarioSentido25(campo,escena){
    const i=lista.findIndex(o=>o.nombre===nomActual);
    if(i<0)return;
    nom=nomActual;foco=i<5?i:4;
-   if(!turnos[foco])poses[foco]=2;
+   if(!turnos[foco])caras[foco]?.cuadro('atento');
    primerPlano();dibujar();clearTimeout(apagar);
-   apagar=setTimeout(()=>{if(!turnos[foco])poses[foco]=0;foco=-1;dibujar()},2650)
+   apagar=setTimeout(()=>{if(!turnos[foco])caras[foco]?.espera();foco=-1;dibujar()},2650)
  }
  function actuar(i,pose,n,despues,fuerte){
    turnos[i]=n;poses[i]=pose;dibujar();
@@ -8502,25 +8535,29 @@ function vestuarioSentido25(campo,escena){
      }
      const i=o.nombre===nom&&+o.id.slice(1)>=5?4:+o.id.slice(1);
      if(i>=5||i===4&&nom&&o.nombre!==nom&&foco===4)return;
-     const orden=s.acto==='orden_tactica'&&s.concrecion===2;
-     const pose=({atento:orden?1:0,acuerdo:1,encendido:2,duda:0,incomodo:1,cerrado:3,desafiante:2})[r.estado]||0;
-     actuar(i,pose,n,despues,r.intensidad===2);
-     if(r.estado==='acuerdo'||r.estado==='duda')despues(()=>{if(turnos[i]===n){poses[i]=r.estado==='acuerdo'?2:1;dibujar()}},420)
+     primerPlano();turnos[i]=n;
+     caras[i]?.actuar(r.estado,r.intensidad===2,despues);
+     despues(()=>{if(turnos[i]===n)turnos[i]=0},r.intensidad===2?1630:1090)
    },
-   reset(){clearTimeout(apagar);foco=-1;nom='';turnos.fill(0);poses.fill(0);clearTimeout(volver);c.hidden=!!plano;delete raiz.dataset.publico;if(exterior)tribuna(.14);dibujar()},
-   salir(){audio.abort();vivo=false;c.remove()}
+   reset(){clearTimeout(apagar);tira.hidden=true;caras.forEach(a=>a.espera());foco=-1;nom='';turnos.fill(0);poses.fill(0);clearTimeout(volver);c.hidden=!!plano;delete raiz.dataset.publico;if(exterior)tribuna(.14);dibujar()},
+   salir(){audio.abort();vivo=false;c.remove();tira.remove()}
  })
 }
 function oirVoz25(campo,modo,club,reaccion){
  if(window.MotorSentido&&modo==='directiva'){
    const sala=campo.closest('.e25-sala');
    if(sala){
+     const silla=retratoActuacion25(5);
+     silla.el.classList.add('act25-directiva');silla.el.setAttribute('aria-hidden','true');
+     sala.append(silla.el);
      function reset(){
+       silla.espera();
        delete sala.dataset.senalVoz;delete sala.dataset.estadoSentido;reaccion('escucha')
      }
-     return escucharEscena25(campo,'presidente',{reset,gesto(r,s,o,n,despues){
+     return escucharEscena25(campo,'presidente',{reset,salir(){silla.el.remove()},gesto(r,s,o,n,despues){
        const estado=s.riesgos?.includes('promesa_imposible')?'cerrado':r.estado;
        const clave='pres:'+estado+':'+n;
+       silla.actuar(estado,r.intensidad===2,despues);
        sala.dataset.estadoSentido=estado;sala.dataset.senalVoz=clave;
        reaccion(MotorSentido.tipoEscena(estado,s));
        despues(()=>{if(sala.dataset.senalVoz===clave)reset()},2800)
@@ -8568,7 +8605,7 @@ function balanceVoz25(padre,frase,razon){
 }
 
 function prensaSentido25(campo){
- const marco=document.createElement('div'),cara=document.createElement('div');
+ const periodista=retratoActuacion25(6),marco=document.createElement('div'),cara=periodista.el;
  marco.className='sentido25-prensa';marco.setAttribute('aria-hidden','true');marco.append(cara);
  campo.before(marco);
  // En televisión el contraplano ocupa la segunda cámara del debate.
@@ -8585,23 +8622,13 @@ function prensaSentido25(campo){
  const ficha=campo.closest('details');ficha?.addEventListener('toggle',ajustar);
  function enfocar(){if(root.querySelector('.deb25:not(.deb25-doble)'))root.querySelector('.deb25-estudio')?.click();ajustar()}
  campo.addEventListener('focus',enfocar);
- let ultimo=0;
- function pose(i){
-   cara.dataset.pose=String(i);
-   cara.style.backgroundPosition=(i%2?'100%':'0%')+' '+(i>=2?'100%':'0%')
- }
- pose(0);
  return escucharEscena25(campo,'prensa',{
    gesto(r,s,o,n,despues){
-     ultimo=n;
      const riesgos=s.riesgos||[];
      const titular=s.acto==='culpar'||riesgos.includes('ironia')||riesgos.includes('promesa_imposible');
-     const i=titular?2:riesgos.includes('frase_hecha')?1:
-       ({atento:0,acuerdo:0,encendido:2,duda:1,incomodo:3,cerrado:3,desafiante:3})[r.estado]||0;
-     pose(i);
-     despues(()=>{if(ultimo===n)pose(0)},r.intensidad===2?1700:1200)
+     periodista.actuar(titular?'encendido':riesgos.includes('frase_hecha')?'duda':r.estado,r.intensidad===2,despues)
    },
-   reset(){ultimo=0;pose(0)},salir(){tam.disconnect();campo.removeEventListener('focus',enfocar);ficha?.removeEventListener('toggle',ajustar);marco.remove()}
+   reset:periodista.espera,salir(){tam.disconnect();campo.removeEventListener('focus',enfocar);ficha?.removeEventListener('toggle',ajustar);marco.remove()}
  })
 }
 (function arengaVoz25(){

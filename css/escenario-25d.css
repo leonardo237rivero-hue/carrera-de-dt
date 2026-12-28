@@ -3510,3 +3510,21 @@ body canvas.sentido25[hidden]{display:none!important}
 
 #s-prensa .deb25-der .sentido25-prensa{position:absolute;inset:0;height:100%;margin:0;background:#120e13}
 #s-prensa .deb25-der .sentido25-prensa>div{width:auto;min-width:100%;height:100%;left:50%;right:auto;transform:translateX(-50%)}
+
+
+.act25-actor{background-size:404% 202%!important;background-repeat:no-repeat;aspect-ratio:1;min-width:0;overflow:hidden}
+.act25-tira:not([hidden]){display:flex;align-items:center;justify-content:center;overflow:hidden;background:#0a0d10;position:relative;margin:0 0 12px;isolation:isolate}
+.act25-tira>.act25-actor{width:20%;flex:0 1 auto}
+body .act25-tira[hidden],body canvas.sentido25[hidden]{display:none!important}
+.act25-tira.act25-escena:not([hidden]){position:absolute;inset:0;margin:auto;z-index:2;pointer-events:none;background:linear-gradient(transparent,#090c0fd9 45%,transparent)}
+body .e25-sala>.act25-directiva{position:absolute;inset:0 0 0 auto;width:66%;height:100%;z-index:1;pointer-events:none;mask-image:linear-gradient(to right,transparent,#000 22%);background-color:#0a0d10}
+@media(max-aspect-ratio:1/1){body .e25-sala>.act25-directiva{height:48%;width:100%;mask-image:linear-gradient(black 76%,transparent)}}
+#s-prensa .sentido25-prensa>.act25-actor,#s-prensa .deb25-der .sentido25-prensa>.act25-actor{aspect-ratio:1;width:auto;height:100%;min-width:0}
+@media(prefers-reduced-motion:no-preference){.act25-actor{transition:scale .55s ease-out}.act25-actor[data-estado=encendido]{scale:1.04}}
+
+
+body #s-partido .escena-vestuario>.act25-tira:not([hidden]){display:flex!important}
+body .act25-tira.act25-escena:not([hidden]){top:auto;bottom:0;margin:0;align-items:flex-end;padding-top:3%;background:linear-gradient(transparent,#080b0d)}
+.act25-tira>.act25-actor{mask-image:linear-gradient(90deg,transparent,#000 13% 87%,transparent);margin-inline:-1%;flex-basis:22%}
+body .e25-sala>.act25-directiva{width:min(66%,100dvh);height:auto;bottom:auto;aspect-ratio:1;mask-image:linear-gradient(to right,transparent,#000 18%),linear-gradient(#000 75%,transparent);mask-composite:intersect}
+@media(max-aspect-ratio:1/1){body .e25-sala>.act25-directiva{width:min(100%,65dvh);left:50%;transform:translateX(-50%);mask-image:linear-gradient(black 66%,transparent)}}
