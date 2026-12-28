@@ -3550,3 +3550,10 @@ body #s-partido .arenga:has(.eco25-cierre)>.huella-idea{display:none}
 @media(max-width:700px){.pe-estampa .corte25{width:100%;margin:0;mask-image:none}}
 
 .pe-estampa .corte25{mask-image:linear-gradient(transparent,#000 10%,#000 78%,transparent),linear-gradient(90deg,transparent,#000 25%);mask-composite:intersect}
+
+body :is(#s-partido .eco25-cierre,.p75d-guion) button.eco25-abrir{display:inline-block!important;text-align:left;background:none!important;border:0!important;box-shadow:none!important;min-height:44px;padding:4px 0!important;font:inherit!important;letter-spacing:inherit;text-transform:none;color:inherit!important;cursor:pointer;white-space:normal}
+body button.eco25-abrir[aria-expanded]::after{content:'＋';position:static;display:inline;color:#e3bd74;font:600 16px/1 system-ui;margin-left:.6em}
+body button.eco25-abrir[aria-expanded=true]::after{content:'−'}
+body button.eco25-abrir:focus-visible{outline:2px solid #e3bd74;outline-offset:3px}
+.eco25-frase[hidden]{display:none!important}
+.eco25-frase:not([hidden]){display:block;border-left:2px solid #cea967;padding:5px 12px;margin:8px 0;font:italic 17px/1.45 Georgia,serif;letter-spacing:normal;text-transform:none;color:#f2dfb8;overflow-wrap:anywhere}

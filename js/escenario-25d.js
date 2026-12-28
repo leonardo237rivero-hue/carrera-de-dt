@@ -8703,6 +8703,26 @@ function sonidoSala25(pose){
    s.start(ctx.currentTime+.18+(i%3)*.061+Math.floor(i/3)*.225)
  }
 }
+function falloTocable25(nodo,ev){
+ const pesos=new Map();
+ for(const r of ev.reacciones)if(r.frasePeso)pesos.set(r.frasePeso,(pesos.get(r.frasePeso)||0)+1);
+ const cap=ev.veredicto===tr('Perdiste al capitán.','Você perdeu o capitão.','You lost the captain.')&&climaFinal25(ev).lider;
+ const frase=cap?.frasePeso||[...pesos].sort((a,b)=>b[1]-a[1])[0]?.[0];
+ nodo.textContent=ev.veredicto;
+ if(!frase)return;
+ const b=document.createElement('button'),cita=document.createElement('span');
+ b.type='button';b.className='eco25-abrir';b.textContent=ev.veredicto;
+ b.setAttribute('aria-expanded','false');
+ cita.className='eco25-frase';cita.hidden=true;cita.textContent='«'+frase+'»';
+ cita.id='eco25-cita-'+(++falloTocable25.secuencia);
+ b.setAttribute('aria-controls',cita.id);
+ b.onclick=()=>{
+   cita.hidden=!cita.hidden;b.setAttribute('aria-expanded',String(!cita.hidden));
+   if(!cita.hidden)cita.scrollIntoView({block:'nearest',behavior:'instant'})
+ };
+ nodo.replaceChildren(b,cita)
+}
+falloTocable25.secuencia=0;
 function cierreCharla25(caja,A){
  const ev=A.eval,{pose}=climaFinal25(ev),detalle=document.createElement('details'),titulo=document.createElement('summary');
  titulo.textContent=tr('Ver la lectura completa','Ver a leitura completa','Full breakdown');
@@ -8713,7 +8733,7 @@ function cierreCharla25(caja,A){
  caja.classList.add('eco25-cierre');caja.append(escena,fallo,detalle);
  const mostrar=()=>{
    if(!caja.isConnected)return;
-   fallo.textContent=ev.veredicto;fallo.hidden=detalle.hidden=false
+   falloTocable25(fallo,ev);fallo.hidden=detalle.hidden=false
  };
  const rapido=document.querySelector('.p75d:not(.p75d-sale)');
  if(rapido&&A.intermedio){
@@ -8722,7 +8742,7 @@ function cierreCharla25(caja,A){
      const h=rapido.querySelector('.p75d-guion h2');
      if(!rapido.isConnected||h){
        vigilar.disconnect();
-       if(h){h.textContent=ev.veredicto;rapido.querySelector('.p75d-guion p')?.remove()}
+       if(h){rapido.querySelector('.p75d-guion p')?.remove();falloTocable25(h,ev)}
      }
    };
    const vigilar=new MutationObserver(sincronizar);vigilar.observe(rapido,{subtree:true,childList:true});
