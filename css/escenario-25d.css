@@ -3528,3 +3528,14 @@ body .act25-tira.act25-escena:not([hidden]){top:auto;bottom:0;margin:0;align-ite
 .act25-tira>.act25-actor{mask-image:linear-gradient(90deg,transparent,#000 13% 87%,transparent);margin-inline:-1%;flex-basis:22%}
 body .e25-sala>.act25-directiva{width:min(66%,100dvh);height:auto;bottom:auto;aspect-ratio:1;mask-image:linear-gradient(to right,transparent,#000 18%),linear-gradient(#000 75%,transparent);mask-composite:intersect}
 @media(max-aspect-ratio:1/1){body .e25-sala>.act25-directiva{width:min(100%,65dvh);left:50%;transform:translateX(-50%);mask-image:linear-gradient(black 66%,transparent)}}
+
+
+.eco25{overflow:hidden;position:relative;width:100%;aspect-ratio:16/9;background:#101112}
+.eco25-plano{position:absolute;inset:0;background:url('../assets/escenario/grande/actuar-7.webp') 0 0/201% 201% no-repeat}
+body #s-partido .eco25-cierre .eco25-fallo{font:500 clamp(18px,2vw,26px)/1.25 Georgia,serif;margin:16px 0;color:#f4eddf;text-wrap:balance}
+body #s-partido .eco25-cierre [hidden]{display:none!important}
+body #s-partido .arenga.gd-charla:has(.eco25-cierre)>.escena-vestuario{display:none!important}
+body #s-partido .arenga.gd-charla:has(.eco25-cierre){display:block!important;max-width:850px;margin:auto}
+body #s-partido .arenga:has(.eco25-cierre) .eco25{max-width:min(100%,82vh);margin:auto}
+body #s-partido .arenga:has(.eco25-cierre)>.huella-idea{display:none}
+
