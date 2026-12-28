@@ -1,0 +1,14 @@
+/* v75: tráiler al entrar. Pantalla completa en negro, por encima de todo; al salir se funde sobre la portada. */
+.t75-capa{position:fixed;inset:0;z-index:2147483100;background:#000;cursor:pointer;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.t75-capa.saliendo{opacity:0;transition:opacity .9s ease-in-out}
+.t75-abierto,.t75-abierto body{overflow:hidden;background:#000}
+.t75-video{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:contain;display:block;pointer-events:none}
+.t75-pista,.t75-sonido{position:absolute;bottom:calc(max(18px,3.4dvh) + env(safe-area-inset-bottom));font:400 clamp(14px,1.05vw,17px)/1.3 Barlow,system-ui,sans-serif;letter-spacing:.04em;color:#f1eadd;text-shadow:0 1px 3px #000,0 0 12px #000;margin:0}
+.t75-pista{left:calc(max(18px,2.4vw) + env(safe-area-inset-left));padding:12px 0;opacity:0;pointer-events:none}
+.t75-capa.andando .t75-pista{animation:t75-pista 9s 1.6s ease-in-out both}
+.t75-sonido{right:calc(max(8px,1.6vw) + env(safe-area-inset-right));min-height:44px;padding:11px 14px;background:none;border:0;border-radius:0;box-shadow:none;text-transform:none;cursor:pointer;opacity:.55;transition:opacity .3s}
+.t75-sonido.mudo,.t75-sonido:hover,.t75-sonido:focus-visible{opacity:1}
+.t75-sonido.mudo{text-decoration:underline;text-decoration-color:#f0c67c;text-decoration-thickness:1px;text-underline-offset:6px}
+.t75-sonido:focus-visible{outline:2px solid #f0c67c;outline-offset:2px}
+.t75-capa.saliendo .t75-pista,.t75-capa.saliendo .t75-sonido{visibility:hidden}
+@keyframes t75-pista{0%,100%{opacity:0}12%,80%{opacity:.85}}
