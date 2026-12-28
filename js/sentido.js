@@ -315,3 +315,59 @@
   try{new MutationObserver(vigilar).observe(document.body,{childList:true,subtree:true});vigilar();}catch(_){}
  }
 })();
+
+// PUNTAJE POR SENTIDO (27/12/2026): la nota y el efecto de la charla ya no salen solo de las
+// palabras. Se lee el discurso entero con el motor, cada jugador del once lo escucha con su
+// carácter y su vínculo, y ese valor se mezcla 60/40 con la cuenta vieja (que sigue sabiendo
+// lo que necesitaba el vestuario ese día). Las señales tarea/apoyo/amenaza/garantía también
+// salen del sentido: «ni se les ocurra regalar la pelota» ya cuenta como tarea concreta.
+(function(){
+ const G=typeof window!=='undefined'?window:globalThis;
+ if(typeof evaluarCharla!=='function'||!G.MotorSentido)return;
+ const M=G.MotorSentido,clamp1=v=>Math.max(-1,Math.min(1,v));
+ G.leerDiscursoSentido=globalThis.leerDiscursoSentido=function(texto,ctx,oyentes){
+  const frases=String(texto||'').split(/(?<=[.!?;])\s+|\n+/).map(s=>s.trim()).filter(Boolean);
+  const lecturas=frases.map(f=>M.leerFrase(f,ctx));
+  const por={};(oyentes||[]).forEach(o=>{o.memoria={actos:{}};por[o.id]=lecturas.map(s=>M.reaccionDe(o,s,ctx));});
+  return {frases,lecturas,por};
+ };
+ const _ev=evaluarCharla;
+ evaluarCharla=function(A,senales,intencion,estado){
+  const r=_ev.apply(this,arguments);
+  try{
+   if(!A||!A.borrador||!Array.isArray(r.reacciones))return r;
+   let dif=0;try{const V=tmp&&tmp.vivo;if(A.intermedio&&V){const k=V.info.soyA?0:1;dif=V.marc[k]-V.marc[1-k];}}catch(_){}
+   const ctx={dif,fase:A.intermedio?'entretiempo':'previa',plantel:(estado||S).plantel};
+   const car=j=>typeof caracter==='function'?caracter(j):'tranquilo';
+   const oy=r.reacciones.map((x,i)=>({id:'o'+i,nombre:x.j.nom,perfil:car(x.j),confianza:typeof vinculoJugador==='function'?vinculoJugador(x.j).confianza:50}));
+   const L=leerDiscursoSentido(A.borrador,ctx,oy);if(!L.lecturas.length)return r;
+   const ls=L.lecturas;
+   r.sentido={frases:L.frases.map((f,i)=>({frase:f,acto:ls[i].acto,resumen:ls[i].resumen,riesgos:ls[i].riesgos}))};
+   r.tarea=r.tarea||ls.some(s=>s.acto==='orden_tactica'&&s.concrecion>=1);
+   r.apoyo=r.apoyo||ls.some(s=>s.calidez>0&&s.postura==='nosotros')||ls.some(s=>s.acto==='autocritica');
+   r.amenaza=r.amenaza||ls.some(s=>s.acto==='amenazar'||s.riesgos.includes('insulto')||s.riesgos.includes('humillacion'));
+   r.garantia=r.garantia||ls.some(s=>s.riesgos.includes('promesa_imposible'));
+   r.reacciones.forEach((x,i)=>{
+    const vs=L.por['o'+i].map(q=>q.valor),prom=vs.reduce((a,b)=>a+b,0)/vs.length;
+    const peso=vs.reduce((b,v,k)=>Math.abs(v)>Math.abs(vs[b])?k:b,0);
+    x.valorSentido=clamp1(prom/4);x.frasePeso=L.frases[peso];x.estadoSentido=L.por['o'+i][peso].estado;
+    x.valor=clamp1(x.valor*0.4+x.valorSentido*0.6);
+   });
+   r.valor=r.reacciones.reduce((n,x)=>n+x.valor,0)/Math.max(1,r.reacciones.length);
+   r.nota=Math.round(Math.max(0,Math.min(10,5.5+r.valor*9))*10)/10;r.efecto=Math.round(r.valor*60)/1000;
+  }catch(_){}
+  return r;
+ };
+ // en la devolución, qué frase pesó más en el grupo (una línea, sin números nuevos)
+ if(typeof devolucionCharla==='function'){
+  const _dev=devolucionCharla;
+  devolucionCharla=function(A){
+   const h=_dev.apply(this,arguments);const r=A&&A.eval;if(!r||!r.reacciones)return h;
+   const cuenta={};r.reacciones.forEach(x=>{if(x.frasePeso)cuenta[x.frasePeso]=(cuenta[x.frasePeso]||0)+1;});
+   const top=Object.entries(cuenta).sort((a,b)=>b[1]-a[1])[0];if(!top)return h;
+   const s=(r.sentido?.frases||[]).find(f=>f.frase===top[0]);
+   const esc=typeof escapeHTML==='function'?escapeHTML:(x=>x);
+   return h+`<p class="mini"><b>${t3('La frase que más pesó','A frase que mais pesou','The line that landed')}:</b> «${esc(top[0])}»${s?' — '+esc(s.resumen):''}</p>`;
+  };
+ }
+})();
