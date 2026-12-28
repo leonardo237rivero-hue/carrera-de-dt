@@ -3492,3 +3492,6 @@ html.dt25-activo body #s-club.m25-parada>.acciones button[onclick="abrirMercadoM
  html.dt25-activo body #s-club.m25-parada>.acciones button:is([onclick="seguirSegunda()"],[onclick="abrirMercadoMitad()"]),.dt25-activo body .cp-pie button.cp-ok{font-size:14px!important;padding:8px!important;white-space:normal}
  .dt25-activo body>.pe-aromos button.dt25-plano[type=button]{font-size:12px;padding:6px 9px}
 }
+
+.sentido25:not([hidden]){display:block;width:100%;height:clamp(132px,24vh,270px);object-fit:cover;object-position:center 30%;margin:0 0 12px}
+@media(prefers-reduced-motion:no-preference){.sentido25{transition:scale .75s ease,transform-origin .7s}.sentido25:not([data-foco="-1"]){scale:1.045}}

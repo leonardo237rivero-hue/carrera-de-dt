@@ -8359,7 +8359,120 @@ function voz25(texto,club,modo,ev=null){
  }
  return {...base,tipo,gesto}
 }
+// Una sesión por editor. El motor ya observa el dictado de #discurso-libre.
+function escucharEscena25(campo,escena,ver){
+ const motor=window.MotorSentido,ctl=new AbortController(),{signal}=ctl;
+ const ses=campo.__sentido?.activa?campo.__sentido:motor.observar(campo,{escena});
+ campo.__sentido=ses;
+ ses.oyentes=motor.oyentesEscena(escena);ses.ctx.fase=escena;
+ const tareas=new Set(),hasta=new Map();
+ let nombre='',previo='',serie=0;
+ function programar(fn,ms){
+   const id=setTimeout(()=>{tareas.delete(id);if(campo.isConnected&&encendido&&!signal.aborted)fn()},ms);
+   tareas.add(id)
+ }
+ function limpiar(){
+   tareas.forEach(clearTimeout);tareas.clear();hasta.clear();nombre='';ver.reset?.()
+ }
+ function micro({detail:d}){
+   if(!campo.isConnected||!encendido)return;
+   if(!campo.value.trim()){limpiar();return}
+   if(!campo.value.includes(d.texto))return;
+   const nom=d.nombrados.at(-1)||'';
+   if(nom&&nombre!==nom)ver.mirar?.(nom,ses.oyentes);
+   nombre=nom
+ }
+ function frase({detail:d}){
+   if(!ses.frases.includes(d)||!campo.isConnected||!encendido||!campo.value.includes(d.frase))return;
+   const n=++serie;
+   ver.grupo?.(d,n,programar);
+   for(const r of d.reacciones){
+     const o=ses.oyentes.find(x=>x.id===r.id);
+     if(!o)continue;
+     const espera=Math.max(r.demora||0,(hasta.get(r.id)||0)-performance.now());
+     hasta.set(r.id,performance.now()+espera+(r.intensidad===2?1750:440));
+     programar(()=>ver.gesto(r,d.sentido,o,n,programar),espera)
+   }
+ }
+ window.addEventListener('sentido:micro',micro,{signal});
+ window.addEventListener('sentido:frase',frase,{signal});
+ function editar(){
+   const texto=campo.value;
+   if(!texto.trim()||!texto.startsWith(previo)&&!texto.startsWith(ses.leido)){
+     clearTimeout(ses.timer);
+     limpiar();ses.leido=''
+   }
+   previo=texto;
+   const revision=campo.closest('.gd-charla')?.querySelector('#discurso-revision');
+   if(revision?.childElementCount&&texto.trim()!==tmp.vivo?.arenga?.textoRevisado)revision.replaceChildren()
+ }
+ campo.addEventListener('input',editar,{signal});
+ return ()=>{ctl.abort();limpiar();if(ses.activa)ses.dejar();if(campo.__sentido===ses)delete campo.__sentido;ver.salir?.()}
+}
+
+function vestuarioSentido25(campo,escena){
+ const raiz=campo.closest('.gd-charla'),c=lienzoCampo25(832,466),g=c.getContext('2d');
+ c.className='sentido25';c.hidden=false;c.setAttribute('aria-hidden','true');campo.before(c);
+ // Cinco zonas de actuación y dos grupos del segundo plano, en coordenadas del atlas.
+ const zonas=[
+ 'M493 0H684L764 174 771 466H516L495 300 536 180Z',
+ 'M0 136L100 85 201 131 229 267 199 466H0Z',
+ 'M411 74L502 32 551 154 492 290 421 214Z',
+ 'M121 0H276L261 188 196 136 120 88Z',
+ 'M0 0H121L111 84 0 148Z',
+ 'M424 0H578L563 73 506 37 430 87Z',
+ 'M622 0H832V466H775L766 163 697 96Z'
+ ].map(p=>new Path2D(p));
+ const puntos=[[626,135],[128,172],[464,158],[217,72],[78,68],[514,42],[695,54]];
+ const poses=zonas.map(()=>0),turnos=zonas.map(()=>0);
+ let atlas,nom='',foco=-1,vivo=true,apagar;
+ function dibujar(){
+   if(!atlas||!vivo)return;
+   const toma=i=>g.drawImage(atlas,2+i%2*836,2+floor(i/2)*471,832,466,0,0,832,466);
+   toma(0);
+   for(const i of [5,6,4,3,2,1,0])if(poses[i]){g.save();g.clip(zonas[i]);toma(poses[i]);g.restore()}
+   c.dataset.poses=poses.join('');c.dataset.foco=String(foco);
+   c.style.transformOrigin='center';
+   if(foco>=0)c.style.transformOrigin=(puntos[foco][0]/8.32)+'% '+(puntos[foco][1]/4.66)+'%';
+ }
+ laminaVoz25('arenga','gestos',identidad25(S.club,S.division),'grande').then(im=>{atlas=im;dibujar()}).catch(()=>c.remove());
+ function mirar(nomActual,lista){
+   const i=lista.findIndex(o=>o.nombre===nomActual);
+   if(i<0)return;
+   nom=nomActual;foco=i<5?i:4;
+   if(!turnos[foco])poses[foco]=2;
+   c.hidden=false;dibujar();clearTimeout(apagar);
+   apagar=setTimeout(()=>{if(!turnos[foco])poses[foco]=0;foco=-1;dibujar()},2650)
+ }
+ function actuar(i,pose,n,despues,fuerte){
+   turnos[i]=n;poses[i]=pose;dibujar();
+   despues(()=>{if(turnos[i]===n){turnos[i]=0;poses[i]=0;dibujar()}},fuerte?1660:1120)
+ }
+ return escucharEscena25(campo,escena,{
+   mirar,
+   grupo(d,n,despues){
+     c.hidden=false;
+     const pose=d.clima>.35?2:d.clima<-.35?1:0;
+     for(const i of [5,6])despues(()=>actuar(i,pose,n,despues,true),550+(i-5)*310);
+     const orden=d.sentido.acto==='orden_tactica'&&d.sentido.concrecion===2;
+     c.dataset.orden=String(orden);
+     const pizarra=raiz.closest('.entretiempo-cuaderno')?.querySelector('.d25-campo');
+     if(orden&&pizarra&&!reducido.matches)pizarra.animate([{opacity:.72},{opacity:1}],{duration:980})
+   },
+   gesto(r,s,o,n,despues){
+     const i=o.nombre===nom&&+o.id.slice(1)>=5?4:+o.id.slice(1);
+     if(i>=5||i===4&&nom&&o.nombre!==nom&&foco===4)return;
+     const orden=s.acto==='orden_tactica'&&s.concrecion===2;
+     const pose=({atento:orden?1:0,acuerdo:1,encendido:2,duda:0,incomodo:1,cerrado:3,desafiante:2})[r.estado]||0;
+     actuar(i,pose,n,despues,r.intensidad===2);
+     if(r.estado==='acuerdo'||r.estado==='duda')despues(()=>{if(turnos[i]===n){poses[i]=r.estado==='acuerdo'?2:1;dibujar()}},420)
+   },
+   reset(){clearTimeout(apagar);foco=-1;nom='';turnos.fill(0);poses.fill(0);dibujar()},
+   salir(){vivo=false;c.remove()}
+ })
+}
 function oirVoz25(campo,modo,club,reaccion){
+ if(window.MotorSentido&&campo.closest('#gd-charla-descanso'))return vestuarioSentido25(campo,'entretiempo');
  let reloj,componiendo=false;
  const oyente=campo.closest('.e25-sala,.pe-aromos,.gd-charla');
  const caja=document.createElement('div');
