@@ -8567,9 +8567,48 @@ function balanceVoz25(padre,frase,razon){
  linea.textContent=frase;pie.textContent=razon;box.append(linea,pie);padre.prepend(box);return box
 }
 
+function prensaSentido25(campo){
+ const marco=document.createElement('div'),cara=document.createElement('div');
+ marco.className='sentido25-prensa';marco.setAttribute('aria-hidden','true');marco.append(cara);
+ campo.before(marco);
+ // En televisión el contraplano ocupa la segunda cámara del debate.
+ const root=campo.closest('#s-prensa');
+ const ajustar=()=>{
+   if(!campo.isConnected)return;
+   const camara=root.querySelector('.deb25-der');
+   const abierta=campo.getClientRects().length>0;
+   if(camara&&abierta&&camara.getBoundingClientRect().bottom>100){
+     if(marco.parentNode!==camara)camara.append(marco)
+   }else if(marco.parentNode!==campo.parentNode)campo.before(marco)
+ };
+ const tam=new ResizeObserver(ajustar);tam.observe(campo);
+ const ficha=campo.closest('details');ficha?.addEventListener('toggle',ajustar);
+ function enfocar(){if(root.querySelector('.deb25:not(.deb25-doble)'))root.querySelector('.deb25-estudio')?.click();ajustar()}
+ campo.addEventListener('focus',enfocar);
+ let ultimo=0;
+ function pose(i){
+   cara.dataset.pose=String(i);
+   cara.style.backgroundPosition=(i%2?'100%':'0%')+' '+(i>=2?'100%':'0%')
+ }
+ pose(0);
+ return escucharEscena25(campo,'prensa',{
+   gesto(r,s,o,n,despues){
+     ultimo=n;
+     const riesgos=s.riesgos||[];
+     const titular=s.acto==='culpar'||riesgos.includes('ironia')||riesgos.includes('promesa_imposible');
+     const i=titular?2:riesgos.includes('frase_hecha')?1:
+       ({atento:0,acuerdo:0,encendido:2,duda:1,incomodo:3,cerrado:3,desafiante:3})[r.estado]||0;
+     pose(i);
+     despues(()=>{if(ultimo===n)pose(0)},r.intensidad===2?1700:1200)
+   },
+   reset(){ultimo=0;pose(0)},salir(){tam.disconnect();campo.removeEventListener('focus',enfocar);ficha?.removeEventListener('toggle',ajustar);marco.remove()}
+ })
+}
 (function arengaVoz25(){
- let entrada,quitar,activo,fin;
+ let entrada,quitar,activo,fin,reportero,cerrarPrensa;
  function actualizar(){
+   const micro=encendido&&window.MotorSentido&&document.querySelector('#s-prensa.on #discurso-libre');
+   if(micro!==reportero){cerrarPrensa?.();reportero=micro;cerrarPrensa=micro?prensaSentido25(micro):null}
    const actual=encendido&&pista.querySelector('.arenga.gd-charla');
    if(activo!==actual){fin?.();activo=actual;fin=actual&&S.club&&!S.esSeleccion?cineArenga25(actual):null}
    const campo=encendido&&pista.querySelector('.gd-charla #discurso-libre');
@@ -8605,7 +8644,10 @@ function balanceVoz25(padre,frase,razon){
    const resumen=balanceVoz25(caja,dato.cita?dato.tono+' · '+dato.cita:nomTono(ev.dom),S.club.n+' · '+motivo);
    resumen.after(nota)
  }
- new MutationObserver(actualizar).observe(pista,{subtree:true,childList:true});
+ const cambios=new MutationObserver(actualizar);
+ cambios.observe(pista,{subtree:true,childList:true});
+ const prensa=document.getElementById('s-prensa');
+ if(prensa)cambios.observe(prensa,{subtree:true,childList:true,attributeFilter:['class']});
  actualizar()
 })();
 
