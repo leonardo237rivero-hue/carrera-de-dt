@@ -2360,7 +2360,9 @@ function mesaBernabeu25(sala,arte,g){
      const voz=!quieto&&!espera&&d.n===3&&sala.dataset.senalVoz||'';
      if(voz!==ultimaVoz){ultimaVoz=voz;inicioVoz=t}
      const lapso=t-inicioVoz;
-     const gesto=voz&&lapso>.18&&lapso<3.1?(lapso<.54?2:sala.dataset.escucha==='tension'?3:sala.dataset.escucha==='grupo'?1:2):0;
+     const cara=sala.dataset.estadoSentido;
+     const gesto=voz&&lapso<2.7?(cara==='atento'?0:lapso<.28?2:
+       ({acuerdo:1,encendido:1,duda:2,incomodo:3,cerrado:3,desafiante:3})[cara]||0):0;
      if(!palcoVoz&&canvas.dataset.gestoVoz!==String(gesto))canvas.dataset.gestoVoz=String(gesto);
      if(arte.propia){
        const m=quieto?0:voz?curva(lapso/1.28)*(1-curva((lapso-2)/1.3)):espera?curva(edad/1.12):0;
@@ -8063,7 +8065,16 @@ function gestosVoz25(nombre,repintar,id){
        a=edad>.32&&edad<1.15?2:0
      }
    }
-   if(sala)b=0;
+   if(sala){
+     b=0;
+     if(turno&&turno.startsWith('pres:')){
+       const cara=turno.split(':')[1];
+       a=reducido.matches||edad>2.65?0:({
+         atento:0,acuerdo:edad<.38?1:2,encendido:2,duda:edad<.85?1:0,
+         incomodo:edad<.58?1:3,cerrado:3,desafiante:3
+       })[cara]||0
+     }
+   }
    const par=a+':'+b;
    if(par!==clave){
      clave=par;componer(a,b);profundidad();
@@ -8472,6 +8483,21 @@ function vestuarioSentido25(campo,escena){
  })
 }
 function oirVoz25(campo,modo,club,reaccion){
+ if(window.MotorSentido&&modo==='directiva'){
+   const sala=campo.closest('.e25-sala');
+   if(sala){
+     function reset(){
+       delete sala.dataset.senalVoz;delete sala.dataset.estadoSentido;reaccion('escucha')
+     }
+     return escucharEscena25(campo,'presidente',{reset,gesto(r,s,o,n,despues){
+       const estado=s.riesgos?.includes('promesa_imposible')?'cerrado':r.estado;
+       const clave='pres:'+estado+':'+n;
+       sala.dataset.estadoSentido=estado;sala.dataset.senalVoz=clave;
+       reaccion(MotorSentido.tipoEscena(estado,s));
+       despues(()=>{if(sala.dataset.senalVoz===clave)reset()},2800)
+     }})
+   }
+ }
  if(window.MotorSentido&&campo.closest('#gd-charla-descanso'))return vestuarioSentido25(campo,'entretiempo');
  let reloj,componiendo=false;
  const oyente=campo.closest('.e25-sala,.pe-aromos,.gd-charla');
