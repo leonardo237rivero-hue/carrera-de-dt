@@ -3539,3 +3539,14 @@ body #s-partido .arenga.gd-charla:has(.eco25-cierre){display:block!important;max
 body #s-partido .arenga:has(.eco25-cierre) .eco25{max-width:min(100%,82vh);margin:auto}
 body #s-partido .arenga:has(.eco25-cierre)>.huella-idea{display:none}
 
+
+.corte25{position:absolute;inset:0;margin:auto;z-index:8;pointer-events:none;overflow:hidden;width:100%;max-height:100%;aspect-ratio:16/9;background:#090c0b}
+.corte25>i{position:absolute;inset:0;background:url('../assets/escenario/grande/actuar-8.webp') no-repeat 0 0/202% 304%}
+.corte25>span{position:absolute;bottom:9%;left:6%;background:#090c0bef;color:ivory;font:italic 18px Georgia,serif;padding:8px 14px}
+.v31-delib:has(.corte25)>div:not(.corte25){display:none}
+.v31-delib .corte25{width:min(98vw,145vh,960px)}
+.pe-estampa .corte25{width:min(72%,110vh);margin-right:0;mask-image:linear-gradient(90deg,transparent,#000 23%)}
+#s-prensa>.corte25{position:fixed;bottom:auto;top:12vh;width:min(92vw,95vh,690px);z-index:55}
+@media(max-width:700px){.pe-estampa .corte25{width:100%;margin:0;mask-image:none}}
+
+.pe-estampa .corte25{mask-image:linear-gradient(transparent,#000 10%,#000 78%,transparent),linear-gradient(90deg,transparent,#000 25%);mask-composite:intersect}

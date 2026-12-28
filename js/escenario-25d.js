@@ -5892,6 +5892,12 @@ function charlaAromos25(raiz,foto,arte,cantidad,audio,signal){
      const cap=typeof capitanDe==='function'?capitanDe():null;
      const cargo=tr('Capitán','Capitão','Captain');
      const palabras=d.pres.texto?.trim()||'',leido=lecturaDiscurso(palabras);
+     const sentir=escuchaFinal25('presentacion',palabras);
+     if(sentir){
+       const distancia=leido.agresion||['cerrado','desafiante'].includes(sentir.cap)||sentir.media<=0;
+       corteRespuesta25(foto,distancia?3:2);
+       if(distancia&&!reducido.matches)sonidoSala25(3)
+     }
      const resumen=poner(cuerpo,'div','escucha');
      const lectura=[];
      if(leido.concreta)lectura.push(tr('Tarea concreta','Tarefa concreta','Clear task'));
@@ -6287,6 +6293,13 @@ function aire25(root,fin){
  cortina.append(programa,rotulo);
  const debate=emisor?.dataset.medio==='f90';
  if(debate)debate25(root,fin,marca);
+ if(fin){
+   const nota=S.diarioDT?.at(-1),sentir=escuchaFinal25('prensa',tmp.borradorPrensa);
+   if(nota?.tipo==='prensa'){
+     const duda=nota.cassette||nota.intencion==='cassette'||sentir?.media<0||sentir?.riesgos.includes('promesa_imposible');
+     corteRespuesta25(root.querySelector('.deb25-estudio')||root,duda?5:4)
+   }
+ }
  if(!reducido.matches){
    if(!debate)root.append(cortina);cortina.onanimationend=e=>{if(e.target===cortina)cortina.remove()};
    setTimeout(()=>cortina.remove(),1600);
@@ -8632,11 +8645,45 @@ function prensaSentido25(campo){
  })
 }
 // La devolución usa la evaluación definitiva, nunca vuelve a puntuar al DT.
+// Insertos de respuesta. El dictamen y los efectos siguen en el motor.
+function corteRespuesta25(base,i){
+ if(!base||!encendido)return;
+ const toma=document.createElement('div'),f=document.createElement('i');
+ toma.className='corte25';toma.dataset.toma=i;
+ f.style.backgroundPosition=(i%2?100:0)+'% '+Math.floor(i/2)*50+'%';
+ toma.append(f);
+ if(i===5){
+   const q=document.createElement('span');
+   q.textContent=tr('¿Y en la cancha, cómo?','E em campo, como?','How, on the pitch?');toma.append(q)
+ }
+ base.append(toma);
+ if(!reducido.matches){
+   const cerca={transform:'scale(1.095)'},lejos={transform:'scale(1.015)'};
+   f.animate(i===3?[cerca,lejos]:[lejos,cerca],{duration:2400,easing:'ease-in-out',fill:'forwards'});
+   toma.animate([{opacity:0},{opacity:1,offset:.12},{opacity:1,offset:.85},{opacity:0}],{duration:2550});
+ }
+ setTimeout(()=>toma.remove(),2550)
+}
+new MutationObserver(lista=>{
+ if(!encendido)return;
+ for(const m of lista)for(const n of m.addedNodes)
+   if(n.classList?.contains('v31-delib'))corteRespuesta25(n,S.candidatura?.aprobada?0:1)
+}).observe(document.body,{childList:true});
+function escuchaFinal25(tipo,texto){
+ if(!texto||!window.leerDiscursoSentido||!window.MotorSentido)return null;
+ const oy=MotorSentido.oyentesEscena(tipo);
+ const l=leerDiscursoSentido(texto,MotorSentido.contextoJuego({fase:tipo}),oy);
+ const r=oy.flatMap(o=>l.por[o.id]);
+ return {media:r.reduce((s,x)=>s+x.valor,0)/Math.max(1,r.length),
+   cap:l.por[oy.find(o=>o.rol==='capitan')?.id]?.at(-1)?.estado,
+   riesgos:l.lecturas.flatMap(x=>x.riesgos||[])}
+}
 function climaFinal25(ev){
  const cap=typeof capitanDe==='function'?capitanDe():null;
  const lider=ev.reacciones.find(r=>r.j===cap);
  const media=ev.reacciones.reduce((s,r)=>s+r.valor,0)/Math.max(1,ev.reacciones.length);
- const rechazo=lider?.valor<=-.3||media<=-.25||ev.garantia;
+ if(ev.veredicto===tr('Te escucharon, pero no les dijiste nada.','Escutaram, mas você não disse nada.','They listened, but you said nothing.'))return {lider,media,pose:0};
+ const rechazo=lider?.valor<=-.3||media<=-.25||ev.garantia||['cerrado','desafiante'].includes(lider?.estadoSentido)&&media<0;
  const positivo=media>=.25||(ev.ejes?.motivar>=.75&&media>-.1);
  return {lider,media,pose:rechazo?2:positivo?1:Math.abs(media)<.08&&!ev.ejes?.idea?0:3}
 }
@@ -8684,13 +8731,25 @@ function cierreCharla25(caja,A){
  const fotograma=i=>{plano.style.backgroundPosition=(i%2?100:0)+'% '+(i>=2?100:0)+'%';plano.dataset.pose=i};
  const empezar=()=>{
    if(!caja.isConnected)return;
-   if(reducido.matches){fotograma(pose);mostrar();return}
-   escena.scrollIntoView({block:'nearest',behavior:'instant'});
+   for(let d=caja.closest('details');d;d=d.parentElement.closest('details'))d.open=true;
+   const ultimo=A.intermedio?(pose===1?2:pose===2?3:null):pose===1?1:null;
+   const giro=i=>{
+     if(!caja.isConnected||!encendido||!imagen.naturalWidth)return;
+     plano.style.backgroundImage='url("'+imagen.src+'")';fotograma(i)
+   };
+   const centrar=()=>{if(caja.isConnected&&encendido)caja.scrollIntoView({block:'center',behavior:'instant'})};
+   centrar();if(A.intermedio)setTimeout(centrar,280);
+   if(reducido.matches){fotograma(pose);if(ultimo!=null)giro(ultimo);mostrar();return}
+   if(ultimo!=null){
+     if(!A.intermedio)setTimeout(()=>giro(0),800);
+     setTimeout(()=>giro(ultimo),A.intermedio?950:1480)
+   }
    fotograma(0);
    plano.animate([{transform:'scale(1.02)',transformOrigin:'48% 52%'},{transform:'scale(1.105)',transformOrigin:pose===2?'44% 63%':'55% 33%'}],{duration:2000,easing:'ease-in-out',fill:'forwards'});
    setTimeout(()=>{if(!caja.isConnected||!encendido)return;fotograma(pose);sonidoSala25(pose)},360);
    setTimeout(mostrar,2000)
  };
+ const imagen=new Image();imagen.src=arte25('actuar-9','grande');
  const img=new Image();img.src=arte25('actuar-7','grande');
  Promise.race([img.decode(),new Promise((_,no)=>setTimeout(no,1800))]).then(empezar,()=>{escena.hidden=true;mostrar()})
 }
