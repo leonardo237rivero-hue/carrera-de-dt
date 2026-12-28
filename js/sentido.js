@@ -232,7 +232,7 @@
   return ctx;
  }
  function nuevaSesion(opc={}){
-  const ses={ctx:contextoJuego(opc.contexto||{}),oyentes:opc.oyentes||oyentesDesdePlantel(opc.cuantos||5),frases:[],leido:'',pendiente:'',timer:null,activa:true};
+  const ses={ctx:contextoJuego(opc.contexto||{}),oyentes:opc.oyentes||(opc.escena?oyentesEscena(opc.escena):oyentesDesdePlantel(opc.cuantos||5)),frases:[],leido:'',pendiente:'',timer:null,activa:true};
   ses.cerrarFrase=async function(frase){
    frase=String(frase||'').trim();if(!frase||!ses.activa)return null;
    let s=leerFrase(frase,ses.ctx);
@@ -280,6 +280,18 @@
   return ses;
  }
 
+ // Escenas: quién escucha en cada situación del juego.
+ //  vestuario / arenga / entretiempo → los 22 (5 en primer plano: capitán + los de más rating),
+ //  presidente / directiva → uno; prensa → periodista; presentacion → hinchada (+ grupo).
+ function oyentesEscena(tipo){
+  if(tipo==='presidente'||tipo==='directiva')return [{id:'pres',nombre:'Presidente',rol:'presidente',perfil:'presidente',confianza:typeof S!=='undefined'&&S&&S.vars?50+((S.vars.dir||50)-50)/2:50,primerPlano:true}];
+  if(tipo==='prensa')return [{id:'prensa',nombre:'Periodista',rol:'periodista',perfil:'periodista',confianza:50,primerPlano:true}];
+  if(tipo==='presentacion'||tipo==='hinchada')return [{id:'hinchada',nombre:'Hinchada',rol:'hinchada',perfil:'hinchada',confianza:50,primerPlano:true},...oyentesDesdePlantel(5)];
+  const todos=oyentesDesdePlantel(22);todos.forEach((o,i)=>o.primerPlano=i<5);return todos;
+ }
+ // Puente con las reacciones 2.5D que ya existen (escenario-25d.js): escucha · grupo · tarea · tension · pregunta.
+ const TIPO_ESCENA={atento:'escucha',acuerdo:'grupo',encendido:'grupo',duda:'pregunta',incomodo:'tension',cerrado:'tension',desafiante:'tension'};
+ function tipoEscena(estado,sentido){return estado==='acuerdo'&&sentido&&sentido.acto==='orden_tactica'?'tarea':(TIPO_ESCENA[estado]||'escucha');}
  // Capa 2: el portero en línea (Vercel). Se enciende con la dirección; si falla o tarda, manda la capa 1.
  const PREF_IA='cdt-ia-profunda';
  function conectarIA(url){
@@ -293,7 +305,7 @@
   };
   return true;
  }
- const API={version:'1.0',conectarIA,leerFrase,reaccionDe,nuevaSesion,observar,oyentesDesdePlantel,contextoJuego,VALORES,
+ const API={version:'1.1',conectarIA,oyentesEscena,tipoEscena,leerFrase,reaccionDe,nuevaSesion,observar,oyentesDesdePlantel,contextoJuego,VALORES,
   usarCapa2(fn){capa2=typeof fn==='function'?fn:null;},normalizar:norm};
  G.MotorSentido=API;
  if(typeof globalThis!=='undefined')globalThis.MotorSentido=API;
