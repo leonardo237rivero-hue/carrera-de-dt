@@ -4737,15 +4737,46 @@ function planoBanco25(campo,X,original,opciones){
      el.style.left=(m[0]+44)/11.38+'%';el.style.top=(m[1]+44)/7.68+'%'
    }
  }
+ // Mantener identidad visual aunque cambie el casillero libre más cercano.
+ let anterior=null,reloj=0;
+ const mundo=([x,y])=>[100-y/6.8,x/10.5];
+ function contexto(pelota,mis,ejecutar,t,mix){
+   if(typeof window.once22!=='function')return secundarios;
+   const claves=mis.map((p,i)=>[...mundo(p),...s.mi[i].slice(2)]);
+   const forma=window.once22({...s,mi:claves},X.c,mundo(pelota));
+   const destinos=['el','mi'].flatMap(k=>forma[k].map(j=>({p:pos([j.x,j.y]),mio:k==='mi',rol:j.r,por:j.por})));
+   const dt=min(.12,max(0,t-reloj));reloj=t;
+   if(!ejecutar||!anterior||reducido.matches)anterior=destinos;
+   else{
+     const libres=new Set(destinos);
+     const siguientes=anterior.map(j=>{
+       let mejor,coste=Infinity;
+       for(const d of libres){
+         if(d.mio!==j.mio)continue;
+         const precio=distancia(j.p,d.p)+(j.por!==d.por?1500:j.rol===d.rol?0:42);
+         if(precio<coste){mejor=d;coste=precio}
+       }
+       if(!mejor)return j;
+       libres.delete(mejor);
+       const u=min(1-Math.exp(-dt*9),dt*385/max(1,distancia(j.p,mejor.p)));
+       return {...mejor,p:mix(j.p,mejor.p,u)}
+     });
+     anterior=siguientes
+   }
+   const ocupados=[...mis,...otros];
+   return anterior.map(j=>{
+     let [x,y]=j.p;
+     for(const [a,b] of ocupados){
+       const dx=x-a,dy=y-b,d=Math.hypot(dx,dy);
+       if(d<32){x=a+32*(d?dx/d:1);y=b+32*(d?dy/d:0)}
+     }
+     const p=[max(15,min(1035,x)),max(15,min(665,y))];ocupados.push(p);return [p,j.mio]
+   })
+ }
  function pintar({indice,elegible,ejecutar,recorrido,t,juzgar}){
    trazar(0,{banco:({ctx,ink,stroke,fill,mark,pitch,haze,rival,ball,arrow,mix,circulo})=>{
      pitch();
      const accion=acciones[indice],mis=propios.slice();
-     for(const [p,mio] of secundarios){
-       if(accion?.pasos.some(([,d])=>distancia(p,d)<38))continue;
-       if(mio){mark(p,12,1);stroke('#e4c993',2.7,.35)}
-       else{ink([p[0]-8,p[1]-8],[p[0]+8,p[1]+8],1);stroke('#a0b3bf',3.2,.39);ink([p[0]+8,p[1]-8],[p[0]-8,p[1]+8],2);stroke('#a0b3bf',3.2,.39)}
-     }
      if(elegible){
        for(const [i,m] of marcas.entries()){
          const des=acciones[i].destino;
@@ -4782,6 +4813,11 @@ function planoBanco25(campo,X,original,opciones){
          }
          a=p
        }
+     }
+     for(const [p,mio] of contexto(pelota,mis,ejecutar,t,mix)){
+       
+       if(mio){mark(p,12,1);stroke('#e4c993',2.7,.35)}
+       else{ink([p[0]-8,p[1]-8],[p[0]+8,p[1]+8],1);stroke('#a0b3bf',3.2,.39);ink([p[0]+8,p[1]-8],[p[0]-8,p[1]+8],2);stroke('#a0b3bf',3.2,.39)}
      }
      for(const [i,p] of mis.entries()){
        const activo=!!accion?.pasos.some(([j])=>j===i);
