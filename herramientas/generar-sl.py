@@ -8,6 +8,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(sys.argv[1]).resolve()))
+import sl_motor as motor
 import sl_pases as pases
 import sl_rival as rival
 
@@ -75,5 +76,32 @@ def casos_pases():
         yield [dict(j, memoria=memoria_json(j['memoria'])), esperado]
 
 
+def casos_motor():
+    # Reutilizar las entradas de pases por índice. Cada fase se prueba incluso
+    # si en una partida la fase anterior habría cortado la secuencia.
+    r = random.Random(SEMILLA + 1)
+    banco = list(jugadas())
+    for n in range(N):
+        partes, evaluaciones = [], []
+        for fase, indice in enumerate(r.sample(range(N), 3), 1):
+            j = banco[indice]
+            tramos = pases.pases_de(j)
+            resultados, _ = pases.analizar_secuencia(j)
+            aciertos = [n % 4 == 0 or r.randrange(100) < prob for prob, _, _ in resultados]
+            for tramo, (prob, factores, _), ok in zip(tramos, resultados, aciertos):
+                tramo.update(prob=prob, factores=factores, ok=ok)
+            partes.append([indice, aciertos])
+            evaluaciones.append(motor.evaluar_jugada(
+                fase, tramos, tramos[0]['desde'], list(j['propios'].values()),
+                [o['pos'] for o in j['rivales']]))
+        dist = r.choice([199, 200, 424, 425, r.randint(0, 1000)])
+        azar = r.random()
+        final = motor.resolver_finalizacion(evaluaciones, dist, lambda: azar)
+        yield [dict(partes=partes, dist=dist, azar=azar),
+               [evaluaciones, list(map(motor.desglose, evaluaciones)), final,
+                motor.puntuacion_secuencia(evaluaciones), motor.puntuacion_secuencia(evaluaciones, final)]]
+
+
 if __name__ == '__main__':
     guardar('pases', casos_pases())
+    guardar('motor', casos_motor())
