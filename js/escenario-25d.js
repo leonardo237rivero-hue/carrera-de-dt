@@ -8516,19 +8516,36 @@ function escucharEscena25(campo,escena,ver){
 }
 
 const estadosActuacion25=['espera','atento','acuerdo','encendido','duda','incomodo','cerrado','desafiante'];
+// Conservar el cuadro saliente durante el primer golpe del gesto.
+function enlaceDibujo25(el,ms){
+ if(reducido.matches||!el.isConnected||!el.offsetWidth)return;
+ el.querySelector('.enlace25')?.remove();
+ const previo=document.createElement('span'),fondo=getComputedStyle(el);
+ previo.className='enlace25';previo.setAttribute('aria-hidden','true');
+ for(const prop of ['backgroundImage','backgroundPosition','backgroundSize'])previo.style[prop]=fondo[prop];
+ const camiseta=el.querySelector('.franjas25');
+ if(camiseta){
+   const copia=camiseta.cloneNode();copia.getContext('2d').drawImage(camiseta,0,0);previo.append(copia)
+ }
+ el.append(previo);
+ const a=previo.animate([{opacity:1},{opacity:0}],{duration:ms,easing:'ease-out',fill:'forwards'});
+ a.onfinish=a.oncancel=()=>previo.remove()
+}
 function retratoActuacion25(actor){
  const el=document.createElement('div');
  el.className='act25-actor';el.dataset.actor=actor;
  el.style.backgroundImage='url("'+arte25('actuar-'+actor,'grande')+'")';
  function cuadro(estado){
    const i=Math.max(0,estadosActuacion25.indexOf(estado));
+   if(el.dataset.estado===estadosActuacion25[i])return;
+   if(el.dataset.estado)enlaceDibujo25(el,145);
    el.dataset.estado=estadosActuacion25[i];
    el.style.backgroundPosition=(i%4*100/3)+'% '+(i>=4?100:0)+'%';
  }
  let ciclo=0;
  function espera(){ciclo++;cuadro('espera')}
  function actuar(estado,fuerte,despues){
-   espera();const k=ciclo;
+   const k=++ciclo;
    despues(()=>{if(ciclo===k)cuadro(estado)},110);
    despues(()=>{if(ciclo===k)espera()},fuerte?1620:1080)
  }
@@ -8742,7 +8759,7 @@ function franjas25(destino,img,i,filas=2){
    const u=lim((tono-.475)*11)*lim((d-28)/38);
    for(let j=0;j<3;j++)a[k+j]+=(color[j]*d/195+b*.75-a[k+j])*u
  }
- g.putImageData(pix,0,0);lienzo.className='franjas25';destino.replaceChildren(lienzo)
+ g.putImageData(pix,0,0);lienzo.className='franjas25';destino.querySelector(':scope > .franjas25')?.remove();destino.append(lienzo)
 }
 function corteRespuesta25(base,i){
  if(!base||!encendido)return;
@@ -8849,14 +8866,17 @@ function cierreCharla25(caja,A){
    const vigilar=new MutationObserver(sincronizar);vigilar.observe(rapido,{subtree:true,childList:true});
    setTimeout(()=>vigilar.disconnect(),15000);sincronizar();return
  }
- const fotograma=i=>{plano.style.backgroundPosition=(i%2?100:0)+'% '+(i>=2?100:0)+'%';plano.dataset.pose=i;franjas25(plano,plano.style.backgroundImage?imagen:img,i)};
+ const fotograma=(i,segunda=false)=>{
+   if(plano.dataset.pose)enlaceDibujo25(plano,220);
+   if(segunda)plano.style.backgroundImage='url("'+imagen.src+'")';
+   plano.style.backgroundPosition=(i%2?100:0)+'% '+(i>=2?100:0)+'%';plano.dataset.pose=i;franjas25(plano,plano.style.backgroundImage?imagen:img,i)};
  const empezar=()=>{
    if(!caja.isConnected)return;
    for(let d=caja.closest('details');d;d=d.parentElement.closest('details'))d.open=true;
    const ultimo=A.intermedio?(pose===1?2:pose===2?3:null):pose===1?1:null;
    const giro=i=>{
      if(!caja.isConnected||!encendido||!imagen.naturalWidth)return;
-     plano.style.backgroundImage='url("'+imagen.src+'")';fotograma(i)
+     fotograma(i,true)
    };
    const centrar=()=>{if(caja.isConnected&&encendido)caja.scrollIntoView({block:'center',behavior:'instant'})};
    centrar();if(A.intermedio)setTimeout(centrar,280);
