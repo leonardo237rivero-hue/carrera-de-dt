@@ -3593,3 +3593,4 @@ body button.eco25-abrir:focus-visible{outline:2px solid #e3bd74;outline-offset:3
  #s-partido.e25-activo #gvGrito{bottom:calc(3% + 169px)}
  #s-partido.e25-activo:has(.tv25-pulso[open]) #gvBloque{display:grid;left:2%;bottom:3%;width:28%}
 }
+.franjas25{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none}

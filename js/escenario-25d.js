@@ -8722,12 +8722,37 @@ function prensaSentido25(campo){
 }
 // La devolución usa la evaluación definitiva, nunca vuelve a puntuar al DT.
 // Insertos de respuesta. El dictamen y los efectos siguen en el motor.
+// La franja ocre de la camiseta recibe el color local. Conservar luz y pliegues.
+function franjas25(destino,img,i,filas=2){
+ const club=S.club;
+ if(!club||club.n==='Peñarol'||!img.naturalWidth)return;
+ const tonos=(club.c||[]).filter(c=>/^#[a-f0-9]{6}$/i.test(c)).map(c=>[1,3,5].map(k=>parseInt(c.slice(k,k+2),16)));
+ const color=tonos.find(c=>Math.max(...c)>95)||[211,214,218];
+ const lienzo=document.createElement('canvas'),g=lienzo.getContext('2d');
+ if(!g)return;
+ const w=lienzo.width=Math.floor(img.naturalWidth/2)-10,h=lienzo.height=Math.floor(img.naturalHeight/filas)-12;
+ g.drawImage(img,i%2*(w+10)+5,Math.floor(i/2)*(h+12)+6,w,h,0,0,w,h);
+ let pix;try{pix=g.getImageData(0,0,w,h)}catch{return}
+ const a=pix.data;
+ for(let k=0;k<a.length;k+=4){
+   const r=a[k],v=a[k+1],b=a[k+2],d=r-b;
+   if(d<28||v<=b||r<=v)continue;
+   const tono=(v-b)/d;
+   if(tono<.475||tono>.86)continue;
+   const u=lim((tono-.475)*11)*lim((d-28)/38);
+   for(let j=0;j<3;j++)a[k+j]+=(color[j]*d/195+b*.75-a[k+j])*u
+ }
+ g.putImageData(pix,0,0);lienzo.className='franjas25';destino.replaceChildren(lienzo)
+}
 function corteRespuesta25(base,i){
  if(!base||!encendido)return;
  const toma=document.createElement('div'),f=document.createElement('i');
  toma.className='corte25';toma.dataset.toma=i;
  f.style.backgroundPosition=(i%2?100:0)+'% '+Math.floor(i/2)*50+'%';
  toma.append(f);
+ if((i===2||i===3)&&S.club?.n!=='Peñarol'){
+   const img=new Image();img.onload=()=>franjas25(f,img,i,3);img.src=arte25('actuar-8','grande')
+ }
  if(i===5){
    const q=document.createElement('span');
    q.textContent=tr('¿Y en la cancha, cómo?','E em campo, como?','How, on the pitch?');toma.append(q)
@@ -8824,7 +8849,7 @@ function cierreCharla25(caja,A){
    const vigilar=new MutationObserver(sincronizar);vigilar.observe(rapido,{subtree:true,childList:true});
    setTimeout(()=>vigilar.disconnect(),15000);sincronizar();return
  }
- const fotograma=i=>{plano.style.backgroundPosition=(i%2?100:0)+'% '+(i>=2?100:0)+'%';plano.dataset.pose=i};
+ const fotograma=i=>{plano.style.backgroundPosition=(i%2?100:0)+'% '+(i>=2?100:0)+'%';plano.dataset.pose=i;franjas25(plano,plano.style.backgroundImage?imagen:img,i)};
  const empezar=()=>{
    if(!caja.isConnected)return;
    for(let d=caja.closest('details');d;d=d.parentElement.closest('details'))d.open=true;
