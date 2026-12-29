@@ -3557,3 +3557,18 @@ body button.eco25-abrir[aria-expanded=true]::after{content:'−'}
 body button.eco25-abrir:focus-visible{outline:2px solid #e3bd74;outline-offset:3px}
 .eco25-frase[hidden]{display:none!important}
 .eco25-frase:not([hidden]){display:block;border-left:2px solid #cea967;padding:5px 12px;margin:8px 0;font:italic 17px/1.45 Georgia,serif;letter-spacing:normal;text-transform:none;color:#f2dfb8;overflow-wrap:anywhere}
+
+.bd-planilla{position:absolute;inset:0;display:grid;place-content:center;pointer-events:none;background:radial-gradient(#071412e6,transparent 73%)}
+.bd-planilla .pl-tachado{display:grid;gap:6px;width:min(40vw,460px);padding:clamp(10px,2vw,24px);margin:0;box-sizing:border-box;background:repeating-linear-gradient(transparent 0 24px,#ece0af0b 24px 25px),#10231ff7;color:#efe9d5;border:1px solid #b7a57570;box-shadow:0 12px 30px #0008;font:500 clamp(13px,1.3vw,17px)/1.25 Barlow,sans-serif}
+.bd-planilla .pl-tachado>b{font:italic 1.24em Georgia,serif;color:#fff5db}
+.bd-planilla .pl-tachado.nuevo>b.tachado{position:relative;width:fit-content;text-decoration:none}
+.bd-planilla .nuevo>b.tachado:after{content:'';position:absolute;inset:50% -3px auto;height:3px;transform:rotate(-2deg);background:#ffdc8b;clip-path:polygon(0 22%,79% 0,100% 44%,99% 92%,12% 80%);transform-origin:left}
+.bd-planilla .pl-regla{margin:0;font-size:.9em}
+.bd-sello{justify-self:end;margin:-5px 12px 0;color:#ffdc8b;border:2px double;padding:3px 12px;transform:rotate(-5deg);background:#10231f;text-transform:uppercase}
+@media(prefers-reduced-motion:no-preference){.bd-planilla .nuevo>b.tachado:after{animation:tacha25 .55s .32s both}.bd-sello{animation:sella25 .38s .9s both}}
+@keyframes tacha25{from{transform:scaleX(0)}}@keyframes sella25{from{opacity:0;transform:scale(1.65) rotate(-11deg)}}
+#v16-cuaderno.lib25 .pl-fase{display:block;padding:8px 0;border-bottom:1px solid #ffffff26}
+#v16-cuaderno.lib25 .pl-fase summary{display:flex;justify-content:space-between;gap:10px;cursor:pointer}
+#v16-cuaderno.lib25 .pl-fase .tachado{text-decoration:line-through;color:#ead298}
+#v16-cuaderno.lib25 .pl-abrir[hidden]{display:none}
+@media(orientation:portrait){.bd-planilla .pl-tachado{width:86vw;max-width:450px}}@media(max-height:475px){.bd-planilla .pl-tachado{width:51vw;padding:7px;gap:3px;font-size:12px}}

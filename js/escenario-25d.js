@@ -5074,6 +5074,15 @@ function gradaBanco25(canvas,arte,signal,id,local){
          crear(aviso,'strong','',falta===1?tr('Un acierto para automatizar','Um acerto para automatizar','One more to master'):tr('Faltan '+falta+' aciertos','Faltam '+falta+' acertos',falta+' more to master'))
        }
        if(domina)crear(aviso,'strong','',tr('La próxima la resuelven solos','Na próxima resolvem sozinhos','Next time they handle it'));
+       if(x.planilla?.despues&&typeof lineaPlanilla==='function'){
+         const hoja=crear(zona,'div','bd-planilla');
+         hoja.setAttribute('role','status');hoja.innerHTML=lineaPlanilla(x);
+         const renglon=hoja.querySelector('.pl-tachado>b');
+         if(renglon){renglon.title=renglon.textContent;renglon.textContent=renglon.title.split(' — ')[0]}
+         const regla=hoja.querySelector('.pl-regla');
+         if(regla)regla.textContent=tr('Cada acierto nuevo tacha una jugada. Cada tercio sube un nivel.','Cada novo acerto risca uma jogada. Cada terço sobe um nível.','Cross off new reads. Each third earns a level.');
+         if(x.planilla.subio)crear(hoja,'strong','bd-sello',tr('Nivel ','Nível ','Level ')+x.planilla.despues.nivel);
+       }
        refrescar=true;decidir.focus({preventScroll:true})
      }
      function cuadro(forzar){
@@ -7231,7 +7240,7 @@ async function tribunaLocal25(id,tam,exterior,pasto){
    const d=document.getElementById('v16-cuaderno');
    if(!d&&volver){volver.focus({preventScroll:true});volver=null}
    if(!encendido||!d||d.classList.contains('lib25'))return;
-   const lista=d.querySelector('.v16-lista'),btn=d.querySelector('.acciones button');
+   const lista=d.querySelector('.v16-lista'),btn=d.querySelector('.acciones button:not(.pl-abrir)');
    if(!lista||!btn||typeof PRINCIPIOS==='undefined')return;
    const ids=Object.keys(PRINCIPIOS),cu=S.cuaderno||{};
    if(ids.length!==lista.children.length)return;
@@ -7271,6 +7280,22 @@ async function tribunaLocal25(id,tam,exterior,pasto){
      vacio.textContent=i?tr('Todavía no hay automatismos.','Ainda sem automatismos.','Nothing mastered yet.'):tr('Acá vas a ver las jugadas que estés entrenando.','Aqui você verá as jogadas em treino.','Plays in training will appear here.');
      lista.replaceChildren(vacio,...grupo.map(p=>p.el));lista.scrollTop=0;
      const primero=grupo[0]?.el.querySelector("details");if(primero){primero.open=false;primero.open=true}
+   }
+   if(typeof verPlanilla==='function'){
+     const pl=d.querySelector('.pl-abrir');
+     if(pl)pl.hidden=true;
+     const fases=texto(nav,'button',pl?.textContent||tr('Planilla','Lista','Sheet'));fases.type='button';
+     fases.onclick=()=>{
+       verPlanilla();
+       const hoja=document.getElementById('pl-planilla');
+       if(!hoja)return;
+       const grupos=[...hoja.querySelectorAll('.pl-fase')];hoja.remove();
+       botones.forEach(b=>b.setAttribute('aria-pressed','false'));fases.setAttribute('aria-pressed','true');
+       nota.textContent=tr('Cada tercio de una fase suma un nivel de automatismo.','Cada terço da fase soma um nível.','Each third of a phase adds a level.');
+       grupos.forEach(g=>g.open=false);lista.replaceChildren(...grupos);lista.scrollTop=0
+     };
+     const original=nota.textContent;
+     botones.forEach(b=>b.addEventListener('click',()=>{nota.textContent=original;fases.setAttribute('aria-pressed','false')}));
    }
    ver(!filtros[0][1].length&&activos.length?1:0);
    botones.find(b=>b.getAttribute('aria-pressed')==='true').focus({preventScroll:true});
