@@ -102,6 +102,36 @@ def casos_motor():
                 motor.puntuacion_secuencia(evaluaciones), motor.puntuacion_secuencia(evaluaciones, final)]]
 
 
+def casos_rival():
+    r = random.Random(SEMILLA + 2)
+    for n in range(N):
+        perfil = rival.ORDEN_PERFILES[n % 3]
+        goles = r.randint(0, 4)
+        p = rival.perfil_con_urgencia(rival.PERFILES[perfil], goles)
+        posiciones = [posicion(r) for _ in range(r.randint(1, 10))]
+        fijos = r.sample(range(len(posiciones)), r.randint(0, min(3, len(posiciones))))
+        tramos = []
+        desde = posicion(r)
+        for _ in range(r.randint(0, 5)):
+            hasta = posicion(r)
+            pase = dict(desde=desde, hasta=hasta, tipo=r.choice(['pie', 'espacio']))
+            if r.random() < .8:
+                pase.update(ticks=r.randint(0, 95), control=r.choice([0, 6, 18, 24, 30]))
+            tramos.append(pase)
+            desde = hasta
+        historia = {}
+        repeticiones = r.randrange(6)
+        for _ in range(repeticiones):
+            rival.registrar(historia, tramos)
+        k = rival.pase_clave(tramos)
+        clave = rival.patron(tramos[k]) if k is not None else None
+        entrada = [perfil, goles, posiciones, fijos, tramos, repeticiones]
+        yield [entrada, [p, rival.reaccion(posiciones, tramos, p, fijos), k, clave,
+                         rival.texto_patron(clave) if clave else None, memoria_json(historia),
+                         rival.castigo_memoria(historia, tramos, p)]]
+
+
 if __name__ == '__main__':
     guardar('pases', casos_pases())
     guardar('motor', casos_motor())
+    guardar('rival', casos_rival())
