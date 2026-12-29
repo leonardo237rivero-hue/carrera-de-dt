@@ -343,9 +343,11 @@ function montar(V,arte,carpeta,id,continuar){
  pulso.append(control,clave,plano,nota);pulso.open=false;
  pulso.addEventListener('toggle',()=>control.textContent=pulso.open?tr('Volver a la tribuna ×','Voltar à torcida ×','Back to stands ×'):tr('Pizarra','Prancheta','Tactics'));
  plano.innerHTML='<svg width="0" height="0" style="position:absolute">'+kitDelCampo25.defs+'</svg>'+kitDelCampo25.lineas;
+ let consigna=null;
+ const alturaBloque=()=>{const n=Number(pista.querySelector('#gvBloque')?.dataset.nivel??1);return (n-1)*6*(propio?1:-1)};
  const jugadores=[];
  function alinear(){
- let k=0;
+ const pasoBloque=alturaBloque();let k=0;
  for(const [equipo,lado] of [[V.A,'a'],[V.B,'b']]){
    const colores=identidad25(lado==='a'?id.local:id.visita,S.division);
    for(const o of equipo.once||[]){
@@ -355,7 +357,8 @@ function montar(V,arte,carpeta,id,continuar){
 
      if(!jugadores[k]||jugadores[k].portero!==(o.rol==='POR')||jugadores[k].lado!==lado)ficha.innerHTML=kitDelCampo25.shirt(colores,o.rol==='POR');
      if(!ficha.parentNode)plano.append(ficha);
-     jugadores[k++]={ficha,lado,x:50+x,y,portero:o.rol==='POR'}
+     const propioDT=(lado==='a')===propio;
+     jugadores[k++]={ficha,lado,x:50+x+(propioDT?pasoBloque*(o.rol==='POR'?.26:1):0),y,portero:o.rol==='POR'}
    }
  }
  while(jugadores.length>k)jugadores.pop().ficha.remove();
@@ -629,6 +632,10 @@ function montar(V,arte,carpeta,id,continuar){
  const alivio=[4,2,2,3,3,3,2,0];
  const indicar=[0,2,3,3,3,3,2,0];
  function poseBanda(){
+   if(consigna&&t-consigna.t<1.5){
+     const sec=consigna.dir>0?[2,3,3,3,3,4]:[4,4,2,2,1,1];
+     return quieto?sec[2]:sec[Math.floor((t-consigna.t)*4)]
+   }
    // Una orden por jugada. Cuando la acción se cierra, el DT espera
    // el marcador real antes de festejar o lamentarse.
    if(jugada){
@@ -666,7 +673,7 @@ function montar(V,arte,carpeta,id,continuar){
    const movil=ratio<.58;
    const h=(arte.cataldi?.86:1)*min(movil?ancho*(festeja?1.02:.97):alto,alto*(movil?.46:vertical?.493:.59)*(1+zoom*(vertical?.255:.265)));
    const px=ancho*((movil?.275:vertical?.225:.214)+zoom*(movil?.226:.074))+x*sx*(movil?.75:1.25);
-   const py=alto*(movil?1.036:1.049)+y*sy*1.04;
+   const py=alto*(movil?1.036:1.049)+y*sy*1.04-(vertical?min(150,alto*.19):0);
    const img=festeja?arte.grito:arte.tecnico;
    const u=img.width/3,v=img.height/2;
    g.drawImage(img,i%3*u+1,floor(i/3)*v+1,u-2,v-2,px-h*ancla,py-h,h,h);
@@ -849,6 +856,14 @@ function montar(V,arte,carpeta,id,continuar){
    oir(escenario,'click',()=>{pulso.open=false;if(lector)abrirPanel('');if(audio)audio.open=false});
    oir(document,'keydown',e=>{if(e.key==='Escape'){pulso.open=false;if(lector)abrirPanel('');else if(audio)audio.open=false}});
    oir(cont,'click',()=>{previo=0;agendar()});
+   oir(document,'vivo:bloque',({detail})=>{
+     if(!detail||encuentro()!==V)return;
+     consigna={dir:detail.dir,t};
+     alinear();
+     if(balon.hidden)ubicar(jugadores.map(({x,y})=>({x,y})));
+     dibujar();agendar()
+   });
+   oir(pulso,'toggle',()=>{if(pulso.open&&balon.hidden){alinear();ubicar(jugadores.map(({x,y})=>({x,y})))}});
    oir(pulso,'toggle',()=>{if(pulso.open){entrada.remove();continuar?.()}dibujar()});
    oir(pista,'pointermove',puntero,{passive:true});
    oir(pista,'pointerdown',puntero,{passive:true});

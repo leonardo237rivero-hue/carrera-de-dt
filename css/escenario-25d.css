@@ -3572,3 +3572,24 @@ body button.eco25-abrir:focus-visible{outline:2px solid #e3bd74;outline-offset:3
 #v16-cuaderno.lib25 .pl-fase .tachado{text-decoration:line-through;color:#ead298}
 #v16-cuaderno.lib25 .pl-abrir[hidden]{display:none}
 @media(orientation:portrait){.bd-planilla .pl-tachado{width:86vw;max-width:450px}}@media(max-height:475px){.bd-planilla .pl-tachado{width:51vw;padding:7px;gap:3px;font-size:12px}}
+
+#s-partido.e25-activo :is(#gvBloque,#gvGrito){position:absolute;right:3%;bottom:calc(3% + 114px);z-index:12;display:flex;align-items:center;flex-wrap:nowrap;width:min(94%,440px);box-sizing:border-box;margin:0;gap:4px;padding:4px 6px;color:#f5eddb;background:#091317ec;border-top:1px solid #b7a15e88;border-radius:0;pointer-events:auto}
+#s-partido.e25-activo #gvBloque button{flex:0 0 44px;min-height:44px;border-radius:3px;font-size:17px;padding:0}
+#s-partido.e25-activo .gv-txt{min-width:0;line-height:1.1;font-size:14px}
+#s-partido.e25-activo .gv-txt span{font-size:11px}
+#s-partido.e25-activo #gvGrito{bottom:calc(3% + 181px)}
+#s-partido.e25-activo #gvFrase{min-width:0;font-size:16px}
+#s-partido.e25-activo #gvGrito[hidden],#s-partido.e25-activo[data-e25-panel] :is(#gvBloque,#gvGrito){display:none}
+@media(max-width:375px){#s-partido.e25-activo .gv-escala{display:none}#s-partido.e25-activo .gv-txt b{font-size:12px}}
+@media(max-height:560px) and (orientation:landscape){
+ #s-partido.e25-activo #gvBloque{left:2%;bottom:3%;width:28%;display:grid;grid-template-columns:repeat(2,1fr)}
+ #s-partido.e25-activo #gvBloque .gv-txt{grid-area:1/1/2/3;text-align:center}
+ #s-partido.e25-activo #gvBloque :is(.gv-escala,.gv-txt span:empty){display:none}
+ #s-partido.e25-activo #gvGrito{bottom:calc(3% + 114px)}
+}
+
+@media(max-height:560px) and (orientation:landscape){
+ #s-partido.e25-activo #gvBloque{display:flex;left:auto;right:3%;bottom:calc(3% + 112px);width:min(66%,440px)}
+ #s-partido.e25-activo #gvGrito{bottom:calc(3% + 169px)}
+ #s-partido.e25-activo:has(.tv25-pulso[open]) #gvBloque{display:grid;left:2%;bottom:3%;width:28%}
+}
