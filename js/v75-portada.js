@@ -7,7 +7,7 @@
  const RUTA='assets/escenario/kling/portada/';
  const FUNDIDO=.3,MENU=3.3; // s: cruce intro→loop y momento en que ya prendieron todas las torres
  const sec=document.getElementById('s-portada'),reducido=matchMedia('(prefers-reduced-motion:reduce)');
- const chico=navigator.connection?.saveData||/2g|3g/.test(navigator.connection?.effectiveType||'');
+ const chico=innerWidth<=720||navigator.connection?.saveData||/2g|3g/.test(navigator.connection?.effectiveType||'');
  const suf=chico?'-chico':'';
  let capa,intro,loop,viento,vistaIntro=false,enLoop=false,salida=0,root=null;
 
@@ -15,7 +15,7 @@
    const v=document.createElement('video');
    v.muted=v.defaultMuted=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');
    v.preload='auto';v.disablePictureInPicture=true;v.tabIndex=-1;v.className='c75-'+n;
-   v.poster=RUTA+poster;v.src=RUTA+n+suf+'.mp4';return v;
+   v.poster=RUTA+(chico?poster.replace('.jpg','.webp'):poster);v.src=RUTA+n+suf+'.mp4';return v;
  }
  function crear(){
    capa=document.createElement('div');capa.className='c75-capa';capa.setAttribute('aria-hidden','true');
@@ -77,7 +77,7 @@
    if(!capa)crear();
    volver();root.prepend(capa);correr();
    const partes=[root.querySelector('.noche-marca'),nav,root.querySelector('.noche-pie')];
-   if(vistaIntro||reducido.matches){root.dataset.c75='listo';root.classList.add('c75-directo');}
+   if(chico||vistaIntro||reducido.matches){root.dataset.c75='listo';root.classList.add('c75-directo');}
    else partes.forEach(x=>{if(x&&!x.matches('.noche-marca')){x.inert=true;x.setAttribute('data-c75-espera','');}});
    root.addEventListener('pointerdown',()=>{menu();correr();sonar();});
    teclado(root,nav);niveles(root);sonar();

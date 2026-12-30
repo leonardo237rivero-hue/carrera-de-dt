@@ -96,9 +96,8 @@ abrirSituacion=function(jor,rival,sit,c,clave){
 };
 
 /* ---------- arte opcional (ver assets/v27/PEDIDO_ARTE.md): si el archivo existe, se usa; si no, queda el fondo liso ---------- */
-const ARTE_V27={};
-if(typeof Image!=='undefined')['noche-mercado','arbitro','grito','periodista','criticas','contratista','amistoso'].forEach(n=>{const i=new Image();i.onload=()=>{ARTE_V27[n]=true;};i.src='assets/v27/'+n+'.jpg';});
-function fondoV27(el,n){if(!el||!ARTE_V27[n]||el.querySelector(':scope > .v27-arte'))return;el.insertAdjacentHTML('afterbegin',`<div class="v27-arte" role="img" aria-label="" style="height:clamp(120px,24vw,200px);margin:0 0 12px;border-radius:10px;background:linear-gradient(180deg,rgba(10,14,13,0) 55%,rgba(10,14,13,.65)),url(assets/v27/${n}.jpg) center 28%/cover"></div>`);}
+// El fondo se pide al montar su escena.
+function fondoV27(el,n){if(!el||el.querySelector(':scope > .v27-arte'))return;el.insertAdjacentHTML('afterbegin',`<div class="v27-arte" role="img" aria-label="" style="height:clamp(120px,24vw,200px);margin:0 0 12px;border-radius:10px;background:linear-gradient(180deg,rgba(10,14,13,0) 55%,rgba(10,14,13,.65)),url(assets/v27/${n}.jpg) center 28%/cover"></div>`);}
 const _pintarCierreArte=pintarCierre;
 pintarCierre=function(){_pintarCierreArte();fondoV27($('#s-ruleta'),'noche-mercado');};
 const _abrirTensionArte=abrirTension;

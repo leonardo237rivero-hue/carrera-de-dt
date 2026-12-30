@@ -9,6 +9,20 @@
  const red=navigator.connection,chico=red?.saveData||/2g|3g/.test(red?.effectiveType||''),suf=chico?'-chico':'';
  const vertical=matchMedia('(max-aspect-ratio:1/1)');
  const anterior=portada;
+ // En celular, reservar el tráiler completo para una elección explícita.
+ if((chico||innerWidth<=720)&&!new URLSearchParams(location.search).has('trailer')){
+   portada=function(){
+     const r=anterior.apply(this,arguments);
+     const panel=document.querySelector('.noche-ajustes .noche-panel');
+     if(panel&&!panel.querySelector('.ver-trailer')){
+       const a=document.createElement('a'),url=new URL(location.href);
+       url.searchParams.set('trailer','1');a.href=url.href;a.className='ver-trailer';
+       a.textContent=t3('Ver tráiler','Ver trailer','Watch trailer');a.style.color='#e6ca88';panel.append(a)
+     }
+     return r
+   };
+   return;
+ }
  let visto=false,capa,v,boton,saliendo=false,quieto=0,reloj=0,previa;
 
  portada=function(){

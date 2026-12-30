@@ -29,10 +29,7 @@
  }
 
  // 2) Precarga de pinturas compartidas (mismos nombres en chica/ y grande/).
- const PINTURAS=('pasto tecnico banco lluvia ayudante-banco ayudante-cuaderno ayudante-lapiz grito fuego humo flash papeles vidrio cielo radio tablero '+
-   'inicio-tunel inicio-tunel-vertical inicio-vestuario inicio-edades inicio-memorias idea-mirada idea-cuaderno '+
-   'sala mesa ventana presidente carpeta pizarrita taza contraplano contrato folio magnetica cafe despacho-grande despacho-barrio '+
-   'dt-compite dt-explica bernabeu mesa-bernabeu mesa-dt mesa-respuesta mesa-vertical encuentro-predio encuentro-ronda').split(' ');
+ const PINTURAS=['inicio-vestuario'];
  const tam=()=>innerWidth<=720||Math.max(innerWidth,innerHeight)<=860?'chica':'grande';
  async function precargar(){
    const ahorro=navigator.connection&&(navigator.connection.saveData||/2g/.test(navigator.connection.effectiveType||''));
