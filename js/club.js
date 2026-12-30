@@ -224,7 +224,7 @@ function aplicarTema(){
   r.style.setProperty("--clubtxt",luz(vis)>150?"#0A0F0C":"#FFFFFF");
   r.style.setProperty("--clubv-osc",alfa(vis,0.55));
   r.style.setProperty("--clubv-sombra",alfa(luz(c1)<60?c1:c2,0.9));
-  r.style.setProperty("--escudo",`url("escudos/${S.club.sel?"seleccion-":""}${slugClub(S.club.n)}.png")`);
+  if(window.EdicionFicticia) r.style.setProperty("--escudo","none");else r.style.setProperty("--escudo",`url("escudos/${S.club.sel?"seleccion-":""}${slugClub(S.club.n)}.png")`);
   r.style.setProperty("--club1",c1);
   r.style.setProperty("--club2",c2);
   r.style.setProperty("--clubv",colorVisible(S.club));

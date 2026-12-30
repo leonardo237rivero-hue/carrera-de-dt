@@ -129,7 +129,7 @@ function sedeBanda25(local,visita,neutral){
    (/flamengo|al-hilal|marsella|corinthians|la-galaxy|inter-miami|liverpool-fc/.test(fondo)?'tarde':
      /milan|bayern-munchen|al-nassr/.test(fondo)?'cubierta':['noche','lluvia','noche','noche'][variante%4]);
  return {...cancha,local,visita,neutral:!!neutral,lugar:nombre,base,nivel,fondo,escala,clima,variante,
-   fotoUY:!neutral&&!base&&cancha.pais==="Uruguay"&&canchasUY25[local.n],
+   fotoUY:!window.EdicionFicticia&&!neutral&&!base&&cancha.pais==="Uruguay"&&canchasUY25[local.n],
    carbonero:!base&&cancha.especial==='penarol'};
 }
 function identificarBanda25(nodo,id){
@@ -1081,7 +1081,10 @@ function identidad25(club,division=3){
  const aPie=['al-hilal','al-nassr','flamengo','inter-miami','juventus','la-galaxy'].includes(lugar?.id);
  const predio=especial==='penarol'?'assets/escenario/aromos/ciudad.webp':(especial||aPie)?arteCantera(club):
     nivel===3?'assets/v30/entrenamiento.jpg':nivel===2?'assets/v31/ciudad-deportiva-media.jpg':arte25('encuentro-predio');
- const despacho=especial==='madrid'?arte25('bernabeu'):nivel===2?'assets/v31/oficina-media.jpg':arte25(nivel===3?'despacho-grande':'despacho-barrio');
+ const despacho=!window.EdicionFicticia&&especial==='madrid'?arte25('bernabeu'):nivel===2?'assets/v31/oficina-media.jpg':arte25(nivel===3?'despacho-grande':'despacho-barrio');
+ const ed=window.EdicionFicticia, fic=ed?.clubes.get(nombre);
+ if(fic)return {nombre:fic.n,pais,nivel,estadio:fic.est,sede:fic.sede,especial:'',primario,secundario,region,
+   fondoEstadio:arteCancha(club),predio:arteCantera(club),despacho,formativas:division<3,escudo:ed.emblema(fic)};
  return {nombre,pais,nivel,estadio,sede,especial,primario,secundario,region,fondoEstadio,predio,despacho,
    formativas:division<3,escudo:'escudos/'+slugClub(nombre)+'.png'};
 }
