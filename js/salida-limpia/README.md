@@ -23,3 +23,11 @@ python -B herramientas/generar-sl.py "RUTA/MyProject4/Content/Python"
 ```
 
 Semillas 73036, 73037 y 73038. Cada línea de casos contiene la entrada y la salida de Python. Los índices de las tres partes de cada secuencia de motor remiten a sl-pases.json desde cero. El comparador exige igualdad estructural exacta y reporta el índice del primer caso distinto. La paridad verificada corresponde al conjunto guardado.
+
+## Clásicos en Carrera de DT
+
+La pantalla de diseño se abre una vez antes del saque en los clásicos de carrera en vivo. Usa la situación salida (f:salida). Requiere HTTP o HTTPS para importar módulos ES. Si no se pueden cargar, continúa el partido.
+
+La cancha lógica usa [ancho, profundidad] en porcentajes desde la izquierda y el arco propio. Unreal usa [1450 − 27 × profundidad, 17.2 × (ancho − 50)] en UU. Así [50,0] es [1450,0], [50,100] es [−1250,0]. La vista horizontal dibuja [profundidad, 100 − ancho]. El borde del primer tercio se cruza a X ≤ 550.
+
+Criterio de diseño para probar: lectura completa al cruzar el tercio con probabilidad media de al menos 50 %, parcial si se cumple una condición, incorrecta si ninguna. Se aplica el bono de fase al mostrar y resolver cada pase, con tope de 97 %. El rival usa perfil profesional. La ejecución termina en el primer fallo. Los puntos de Salida Limpia describen esa ejecución. Para la fuerza del partido se usa el multiplicador nativo de lectura y ejecución, sin inventar goles. La memoria entre partidos queda fuera de esta primera integración.
